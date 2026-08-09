@@ -63,7 +63,7 @@ var wallpaperRegistry = {
 
 var sysConfig = JSON.parse(localStorage.getItem('cine_sys_config')) || {};
 if(sysConfig.optBg === undefined) sysConfig.optBg = false;
-if(sysConfig.shortBoot === undefined) sysConfig.shortBoot = false;
+if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
 if(sysConfig.wpLoop === undefined) sysConfig.wpLoop = false;
 if(sysConfig.idleLock === undefined) sysConfig.idleLock = false; 
 if(sysConfig.redirectConfirm === undefined) sysConfig.redirectConfirm = false; 
@@ -155,7 +155,15 @@ window.onbeforeunload = function(e) {
 document.addEventListener("DOMContentLoaded", function() {
     applyCloak();
     loadDynamicResources();
-    document.getElementById('boot-layer').style.display = 'block';
+
+    var bootLayer = document.getElementById('boot-layer');
+
+    if (sysConfig.bootMode === 'lock') {
+        skipBootSequence();
+    } else {
+        bootLayer.style.display = 'block';
+    }
+
     loadDesktop();
     updateSidebarData();
 });
@@ -243,27 +251,37 @@ document.addEventListener('keydown', function(e) {
 });
 
 function startBootSequence() {
+    if (sysConfig.bootMode === 'lock') {
+        skipBootSequence();
+        return;
+    }
+
     let cb = document.getElementById('boot-content');
     let bv = document.getElementById('boot-video');
+
     cb.style.display = 'none';
     bv.style.display = 'block';
     bv.muted = false;
     bv.volume = 1.0;
-    
-    if(sysConfig.shortBoot) {
+
+    if (sysConfig.bootMode === 'fast') {
         bv.src = "Videos/QuickBoot.mp4";
-        bv.load();
+    } else {
+        bv.src = "Videos/Boot.mp4";
     }
-    
+
+    bv.load();
+
     let p = bv.play();
-    if(p !== undefined) {
+    if (p !== undefined) {
         p.catch(function() {
             bv.muted = true;
             bv.play();
         });
     }
+
     bv.onended = function() {
-        if(bootActive) skipBootSequence();
+        if (bootActive) skipBootSequence();
     };
 }
 
@@ -562,8 +580,12 @@ function openWindow(id) {
                         <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
                     </div>
                     <div class="setting-card">
-                        <div class="setting-text"><b>Fast Boot</b><small>Skips the startup sequence</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-boot" onchange="window.parent.updateSysSetting('shortBoot',this.checked)"><span class="slider"></span></label>
+                        <div class="setting-text"><b>Startup Mode</b><small>Choose how Nullsec starts</small></div>
+                        <select id="boot-mode-select" onchange="window.parent.updateSysSetting('bootMode',this.value)">
+                            <option value="full">Full Boot</option>
+                            <option value="fast">Fast Boot</option>
+                            <option value="lock">Lock Screen Only</option>
+                        </select>
                     </div>
                     <div class="setting-card">
                         <div class="setting-text"><b>Idle Lock Screen</b><small>Locks system when away for 3 minutes</small></div>
@@ -589,7 +611,7 @@ function openWindow(id) {
                     <script>
                         var prefs = window.parent.sysConfig;
                         document.getElementById('chk-bg').checked = prefs.optBg;
-                        document.getElementById('chk-boot').checked = prefs.shortBoot;
+                        document.getElementById('boot-mode-select').value = prefs.bootMode || 'full';
                         document.getElementById('chk-idle').checked = prefs.idleLock;
                         document.getElementById('chk-redir').checked = prefs.redirectConfirm;
                         document.getElementById('cloak-select').value = prefs.cloak;
