@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewer</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #050807; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+        #vid {
+            position: fixed; inset: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            display: block;
+            object-fit: contain;
+            z-index: 50;
+        }
+        #ld {
+            position: fixed; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: #00ff9d;
+            background: #050807;
+            z-index: 100;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0,255,157,0.6);
+        }
+        #ld::after {
+            content: "_";
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        body::after {
+            content: "";
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 200;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(0,0,0,0) 0 2px,
+                rgba(0,0,0,0.18) 3px,
+                rgba(0,0,0,0) 4px
+            );
+        }
+    </style>
+</head>
+<body>
+    <div id="ld">LOADING STREAM</div>
+    <video id="vid" playsinline preload="auto"></video>
+
+    <script>
+        const vid = document.getElementById('vid');
+        const ld  = document.getElementById('ld');
+
+        vid.src = "Netflix.mp4";
+
+        vid.addEventListener('loadeddata', () => {
+            ld.style.display = 'none';
+        });
+
+        vid.addEventListener('error', goToStellar);
+        vid.addEventListener('ended', goToStellar);
+
+        vid.play().catch(goToStellar);
+
+        function goToStellar() {
+            vid.pause();
+            try { window.top.location.href = "https://stellar.gdn"; }
+            catch (e) { window.location.href = "https://stellar.gdn"; }
+        }
+    </script>
+</body>
+</html>

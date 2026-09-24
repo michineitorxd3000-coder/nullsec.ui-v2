@@ -1,0 +1,269 @@
+diff --git a/script.js b/script.js
+index 031cd3c..9cba9f3 100644
+--- a/script.js
++++ b/script.js
+@@ -61,6 +61,101 @@ var wallpaperRegistry = {
+     "Desktop": {id: "Desktop", name: "Desktop Lines", url: "Videos/Desktop.mp4", locked: false}
+ };
+ 
++var customWallpaperDB;
++var customWallpaperUrls = {};
++var customWallpaperCards = {};
++
++function getCustomWallpaperUrl(wallpaper) {
++    if(!customWallpaperUrls[wallpaper.id]) {
++        customWallpaperUrls[wallpaper.id] = URL.createObjectURL(wallpaper.blob);
++    }
++    return customWallpaperUrls[wallpaper.id];
++}
++
++function initCustomWallpaperDB() {
++    return new Promise(function(resolve, reject) {
++        let request = indexedDB.open('nullsec_custom_wallpapers', 1);
++
++        request.onupgradeneeded = function(e) {
++            let db = e.target.result;
++            if(!db.objectStoreNames.contains('wallpapers')) {
++                db.createObjectStore('wallpapers', {keyPath: 'id'});
++            }
++        };
++
++        request.onsuccess = function(e) {
++            customWallpaperDB = e.target.result;
++            resolve(customWallpaperDB);
++        };
++
++        request.onerror = function() {
++            reject(request.error);
++        };
++    });
++}
++
++function addCustomWallpaper(file) {
++    if(!file || (!file.type.startsWith('image/') && !file.type.startsWith('video/'))) {
++        return Promise.reject(new Error('Custom wallpapers must be image or video files.'));
++    }
++
++    let name = prompt(
++        'Enter a name for this wallpaper:',
++        file.name.replace(/\.[^/.]+$/, '')
++    );
++    if(!name || !name.trim()) return Promise.resolve(null);
++
++    return initCustomWallpaperDB().then(function(db) {
++        return new Promise(function(resolve, reject) {
++            let wallpaper = {
++                id: 'custom_' + Date.now(),
++                name: name.trim(),
++                type: file.type,
++                blob: file
++            };
++            let transaction = db.transaction('wallpapers', 'readwrite');
++            let request = transaction.objectStore('wallpapers').add(wallpaper);
++
++            request.onsuccess = function() {
++                resolve(wallpaper);
++            };
++            request.onerror = function() {
++                reject(request.error);
++            };
++        });
++    });
++}
++
++function getCustomWallpapers() {
++    return initCustomWallpaperDB().then(function(db) {
++        return new Promise(function(resolve, reject) {
++            let request = db.transaction('wallpapers', 'readonly').objectStore('wallpapers').getAll();
++
++            request.onsuccess = function() {
++                resolve(request.result);
++            };
++            request.onerror = function() {
++                reject(request.error);
++            };
++        });
++    });
++}
++
++function getCustomWallpaper(id) {
++    return initCustomWallpaperDB().then(function(db) {
++        return new Promise(function(resolve, reject) {
++            let request = db.transaction('wallpapers', 'readonly').objectStore('wallpapers').get(id);
++
++            request.onsuccess = function() {
++                resolve(request.result);
++            };
++            request.onerror = function() {
++                reject(request.error);
++            };
++        });
++    });
++}
++
+ var sysConfig = JSON.parse(localStorage.getItem('cine_sys_config')) || {};
+ if(sysConfig.optBg === undefined) sysConfig.optBg = false;
+ if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
+@@ -141,6 +236,25 @@ if(isMobile) {
+ async function loadDynamicResources() {
+     renderUI();
+     initWallpapers();
++    initCustomWallpaperDB().catch(function(e) {});
++    let customWallpaperFile = document.getElementById('custom-wallpaper-file');
++    if(customWallpaperFile) {
++        customWallpaperFile.addEventListener('change', function() {
++            let file = this.files[0];
++            if(!file) return;
++
++            addCustomWallpaper(file)
++                .then(function(wallpaper) {
++                    if(wallpaper) openWallpaperMenu();
++                })
++                .catch(function(e) {
++                    alert(e.message || 'Unable to save custom wallpaper.');
++                })
++                .then(function() {
++                    customWallpaperFile.value = '';
++                });
++        });
++    }
+     setupAppContextMenu();
+ }
+ 
+@@ -342,9 +456,9 @@ window.unlockSystem = function() {
+     resetIdle();
+ };
+ 
+-function applyMediaToElements(url, vidEl, imgEl, isBg) {
++function applyMediaToElements(url, vidEl, imgEl, isBg, mediaType) {
+     if(!url) return;
+-    let isImg = url.match(/\.(png|jpg|jpeg|gif)$/i);
++    let isImg = mediaType ? mediaType.startsWith('image/') : url.match(/\.(png|jpg|jpeg|gif)$/i);
+     if(isImg) {
+         vidEl.style.display = 'none';
+         vidEl.pause();
+@@ -368,6 +482,14 @@ function initWallpapers() {
+     
+     if(wallpaperRegistry[sysConfig.homeWallpaper]) {
+         applyMediaToElements(wallpaperRegistry[sysConfig.homeWallpaper].url, bV, bI, true);
++    } else {
++        getCustomWallpaper(sysConfig.homeWallpaper).then(function(wallpaper) {
++            if(wallpaper) {
++                let url = getCustomWallpaperUrl(wallpaper);
++                applyMediaToElements(url, bV, bI, true, wallpaper.type);
++                applyMediaToElements(url, lV, lI, false, wallpaper.type);
++            }
++        });
+     }
+     if(wallpaperRegistry[sysConfig.lockWallpaper]) {
+         applyMediaToElements(wallpaperRegistry[sysConfig.lockWallpaper].url, lV, lI, false);
+@@ -1030,38 +1152,83 @@ function openWallpaperMenu() {
+     let gl = document.getElementById('wp-grid-locked');
+     if(!m) return;
+     
+-    if(m.showModal) m.showModal();
+-    else m.style.display = 'flex';
++    if(m.showModal && !m.open) m.showModal();
++    else if(!m.showModal) m.style.display = 'flex';
+     m.classList.add('open');
++
++    let previewVideoCount = 0;
+     
+-    gu.innerHTML = '';
+-    gl.innerHTML = '';
+-    
+-    for(let k in wallpaperRegistry) {
+-        let d = wallpaperRegistry[k];
+-        let ul = !d.locked || unlockedWallpapers.includes(d.id);
+-        let c = document.createElement('div');
+-        c.className = "wp-card " + (ul ? "" : "wp-locked");
++    let unlockedKey = unlockedWallpapers.join('|');
++    if(gu.dataset.unlockedKey !== unlockedKey) {
++        gu.innerHTML = '';
++        gl.innerHTML = '';
++        let unlockedFragment = document.createDocumentFragment();
++        let lockedFragment = document.createDocumentFragment();
+         
+-        if(ul) {
+-            let mHtml = "";
+-            if(d.url.match(/\.(png|jpg|jpeg|gif)$/i)) mHtml = '<img src="' + d.url + '" alt="wp">';
+-            else mHtml = '<video src="' + d.url + '" preload="auto" playsinline muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>';
++        for(let k in wallpaperRegistry) {
++            let d = wallpaperRegistry[k];
++            let ul = !d.locked || unlockedWallpapers.includes(d.id);
++            let c = document.createElement('div');
++            c.className = "wp-card " + (ul ? "" : "wp-locked");
+             
+-            c.innerHTML = mHtml + '<div class="wp-info">' + d.name + '</div>';
+-            c.setAttribute('data-key', k);
+-            c.onclick = function() {
+-                setWallpaper(this.getAttribute('data-key'));
+-                let crds = document.querySelectorAll('.wp-card');
+-                for(let j=0; j<crds.length; j++) crds[j].classList.remove('active-wp');
+-                this.classList.add('active-wp');
+-            };
+-            gu.appendChild(c);
+-        } else {
+-            c.innerHTML = '<div class="wp-info"><i class="fas fa-lock"></i></div>';
+-            gl.appendChild(c);
++            if(ul) {
++                let mHtml = "";
++                if(d.url.match(/\.(png|jpg|jpeg|gif)$/i)) mHtml = '<img src="' + d.url + '" alt="wp">';
++                else {
++                    let preload = previewVideoCount++ < 6 ? 'auto' : 'metadata';
++                    mHtml = '<video src="' + d.url + '" preload="' + preload + '" playsinline muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>';
++                }
++
++                c.innerHTML = mHtml + '<div class="wp-info">' + d.name + '</div>';
++                c.setAttribute('data-key', k);
++                c.onclick = function() {
++                    setWallpaper(this.getAttribute('data-key'));
++                    let crds = document.querySelectorAll('.wp-card');
++                    for(let j=0; j<crds.length; j++) crds[j].classList.remove('active-wp');
++                    this.classList.add('active-wp');
++                };
++                unlockedFragment.appendChild(c);
++            } else {
++                c.innerHTML = '<div class="wp-info"><i class="fas fa-lock"></i></div>';
++                lockedFragment.appendChild(c);
++            }
+         }
++
++        gu.appendChild(unlockedFragment);
++        gl.appendChild(lockedFragment);
++        gu.dataset.unlockedKey = unlockedKey;
+     }
++
++    getCustomWallpapers().then(function(customWallpapers) {
++        let customFragment = document.createDocumentFragment();
++        customWallpapers.forEach(function(d) {
++            let c = customWallpaperCards[d.id];
++            if(!c) {
++                let url = getCustomWallpaperUrl(d);
++                let media = d.type.startsWith('image/')
++                    ? '<img src="' + url + '" alt="wp" decoding="async">'
++                    : '<video src="' + url + '" preload="' + (previewVideoCount++ < 6 ? 'auto' : 'metadata') + '" playsinline muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>';
++
++                c = document.createElement('div');
++                c.className = 'wp-card';
++                c.innerHTML = media + '<div class="wp-info">' + d.name + '</div>';
++                c.onclick = function() {
++                    let bV = document.getElementById('bg-video');
++                    let bI = document.getElementById('bg-img');
++                    applyMediaToElements(url, bV, bI, true, d.type);
++                    updateSysSetting('homeWallpaper', d.id);
++                    updateWallpaperLoop();
++
++                    let crds = document.querySelectorAll('.wp-card');
++                    for(let j=0; j<crds.length; j++) crds[j].classList.remove('active-wp');
++                    this.classList.add('active-wp');
++                };
++                customWallpaperCards[d.id] = c;
++            }
++            customFragment.appendChild(c);
++        });
++        gu.appendChild(customFragment);
++    });
+     
+     let chk = document.getElementById('wp-loop-chk');
+     if(chk) {

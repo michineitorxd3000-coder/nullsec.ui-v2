@@ -1,0 +1,220 @@
+<body>
+
+<div id="crash-report">
+    <h2>⚠ CRASH REPORT</h2>
+    <pre id="crash-message">(no message)</pre>
+    <div class="hint">Screenshot this and share it so it can be fixed.</div>
+</div>
+
+<script>
+(function() {
+    var shown = false;
+    function showCrash(msg) {
+        if(shown) return;
+        shown = true;
+        var el = document.getElementById('crash-report');
+        var msgEl = document.getElementById('crash-message');
+        if(el && msgEl) { msgEl.textContent = msg; el.style.display = 'block'; }
+    }
+    window.onerror = function(message, source, lineno, colno, error) {
+        var full = 'Message: ' + message + '\n\nLine: ' + lineno + ':' + colno + '\nSource: ' + (source || '?') + '\n\nStack:\n' + (error && error.stack ? error.stack : '(no stack)');
+        showCrash(full);
+        return false;
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+        var r = e.reason;
+        showCrash('Unhandled Promise Rejection\n\n' + (r && r.stack ? r.stack : String(r)));
+    });
+})();
+</script>
+
+<div id="toast-container"></div>
+
+<div id="nav-modal">
+    <div class="nav-modal-content">
+        <h2>Select Input Method</h2>
+        <div class="nav-options">
+            <div class="nav-btn" id="btn-keyboard" onclick="setNavMode('keyboard')" onmouseover="if(window.useMouse) hoverNav('keyboard')">
+                <i class="fas fa-gamepad"></i>
+                <span>Controller / Keys</span>
+            </div>
+            <div class="nav-btn" id="btn-mouse" onclick="setNavMode('mouse')" onmouseover="if(window.useMouse) hoverNav('mouse')">
+                <i class="fas fa-mouse-pointer"></i>
+                <span>Mouse</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="boot-screen">
+    <div class="boot-logo-container">
+        <div class="boot-logo"><i class="fab fa-playstation"></i> NULL-PLAY</div>
+        <div class="boot-line"></div>
+    </div>
+    <div id="boot-status">Connecting to sources…</div>
+</div>
+
+<div id="app">
+    <div class="top-bar">
+        <div class="tabs">
+            <div class="tab active" data-id="games" data-i18n="appHome" onclick="if(window.useMouse) switchTab('games')">Home</div>
+            <div class="tab" data-id="purchased" data-i18n="appLibrary" onclick="if(window.useMouse) switchTab('purchased')">Library</div>
+            <div class="tab" data-id="sources" data-i18n="appSources" onclick="if(window.useMouse) switchTab('sources')">Sources</div>
+            <div class="tab" data-id="store" data-i18n="appStore" onclick="if(window.useMouse) switchTab('store')">Store</div>
+            <div class="tab" data-id="search" data-i18n="appSearch" onclick="if(window.useMouse) switchTab('search')"><i class="fas fa-search" style="margin-right: 6px;"></i>Search</div>
+        </div>
+        <div class="sys-icons">
+            <i class="fas fa-cog"></i>
+            <i class="fas fa-mouse-pointer" id="input-toggle" onclick="toggleNavMode()" title="Toggle Input Mode"></i>
+            <i class="fas fa-user-circle" style="font-size: 22px; margin-left: 5px;"></i>
+            <span id="clock">12:00</span>
+        </div>
+    </div>
+
+    <div id="content-area">
+
+        <div class="home-scroll-view" id="carousel-view">
+            <div style="height: 50vh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 20px;">
+                <div class="game-info">
+                    <div class="game-logo-text" id="hero-title">Select Title</div>
+                    <div class="game-desc" id="hero-sub">Loading system assets...</div>
+                    <button class="play-btn" id="hero-btn" onclick="handleAction()">
+                        <i class="fas fa-play" id="btn-icon"></i> <span id="btn-text">Play</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-yours">
+                <div class="section-title" id="main-carousel-title">Your Games</div>
+                <div class="carousel-container">
+                    <div class="carousel-track" id="track"></div>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-rand">
+                <div class="section-title">Try Something New!</div>
+                <div class="marquee-container">
+                    <div class="marquee-track" id="marquee-track"></div>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-rec">
+                <div class="section-title">What We Recommend</div>
+                <div class="carousel-container">
+                    <div class="carousel-track" id="track-rec"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-view" id="store-view">
+            <div class="store-top-layout">
+                <div class="store-hero store-focusable" id="store-hero" onclick="purchaseFeatured()">
+                    <div class="store-hero-bg" id="hero-bg-layer"></div>
+                    <div class="store-hero-content">
+                        <div class="store-hero-tag">Featured Title</div>
+                        <div class="store-hero-title" id="featured-title">Loading...</div>
+                        <div class="store-hero-price">Available Now • PS5 Enhanced</div>
+                        <button class="play-btn" style="background: var(--term-accent); color: #000; padding: 10px 30px; border:none; pointer-events: none; text-shadow: none;">GET</button>
+                    </div>
+                </div>
+
+                <div class="store-random-box store-focusable" id="store-random-box" onclick="buyStoreRandomGame()">
+                    <div class="store-random-bg" id="store-random-bg"></div>
+                    <div class="store-random-content">
+                        <h3><i class="fas fa-dice"></i> Random Game</h3>
+                        <p>Can't decide? Click to instantly grab the game shown!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid" id="store-grid"></div>
+        </div>
+
+        <div class="grid-view" id="search-view">
+            <div id="search-box-container">
+                <input type="text" id="search-input" placeholder="games, apps, articles, more..." autocomplete="off">
+            </div>
+            <div class="store-section-title" id="search-status" style="font-size: 12px; color: var(--term-fg-dim); margin-top: 10px; letter-spacing: 2px;">Enter a query to search</div>
+            <div class="main-grid" id="search-grid"></div>
+        </div>
+
+        <div class="grid-view" id="sources-view">
+            <div class="sources-header">Install Methods</div>
+            <div class="source-grid">
+                <button class="source-btn" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-file-code source-btn-icon"></i>
+                    <div class="source-btn-title">Upload .html File</div>
+                    <div class="source-btn-desc">Pick a local HTML file from disk</div>
+                </button>
+                <button class="source-btn" onclick="installFromUrl()">
+                    <i class="fas fa-link source-btn-icon"></i>
+                    <div class="source-btn-title">Install from URL</div>
+                    <div class="source-btn-desc">Fetch a game from a direct URL</div>
+                </button>
+                <button class="source-btn" onclick="togglePasteArea()">
+                    <i class="fas fa-paste source-btn-icon"></i>
+                    <div class="source-btn-title">Paste HTML Code</div>
+                    <div class="source-btn-desc">Paste raw HTML to install instantly</div>
+                </button>
+                <button class="source-btn" onclick="addCustomSource()">
+                    <i class="fas fa-server source-btn-icon"></i>
+                    <div class="source-btn-title">Add Custom Source</div>
+                    <div class="source-btn-desc">Load a whole catalog from a JSON URL</div>
+                </button>
+            </div>
+
+            <div id="paste-container" style="display:none; margin-bottom: 44px;">
+                <div class="sources-header">Paste HTML</div>
+                <textarea class="paste-area" id="paste-input" placeholder="Paste the raw HTML of the game here..."></textarea>
+                <button class="source-btn" onclick="installFromPaste()" style="max-width: 300px;">
+                    <i class="fas fa-download source-btn-icon"></i>
+                    <div class="source-btn-title">Install Pasted Code</div>
+                </button>
+            </div>
+
+            <div class="sources-header">Built-In Sources</div>
+            <div class="custom-sources-list" id="builtin-sources-list"></div>
+
+            <div class="sources-header">Custom Sources</div>
+            <div class="custom-sources-list" id="custom-sources-list"></div>
+
+            <div class="sources-header">Library Backup</div>
+            <div class="source-grid">
+                <button class="source-btn" onclick="exportLibrary()">
+                    <i class="fas fa-file-export source-btn-icon"></i>
+                    <div class="source-btn-title">Export Library</div>
+                    <div class="source-btn-desc">Download a JSON backup of purchases, home, uploads, and sources</div>
+                </button>
+                <button class="source-btn" onclick="document.getElementById('import-file-input').click()">
+                    <i class="fas fa-file-import source-btn-icon"></i>
+                    <div class="source-btn-title">Import Library</div>
+                    <div class="source-btn-desc">Restore from a previous backup JSON</div>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="file" id="file-input" style="display: none;" accept=".html">
+<input type="file" id="import-file-input" style="display: none;" accept=".json,application/json">
+
+<div id="drag-overlay">
+    <div class="drag-overlay-content">
+        <i class="fas fa-download"></i>
+        <h2>Drop to Install</h2>
+        <p>.html files · .json catalogs · URL links</p>
+    </div>
+</div>
+
+<div id="session-overlay">
+    <div>NOW PLAYING</div>
+    <div class="session-timer" id="session-timer">00:00:00</div>
+    <button class="end-btn" onclick="killGame()">Close Game</button>
+</div>
+
+<script>
+/* ... TODO el JavaScript que pegaste ... */
+</script>
+</body>
+</html>

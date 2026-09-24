@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine-Play OS Ultimate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --term-bg: #050807;
+            --term-bg-panel: #0b1411;
+            --term-line: #0f2a20;
+            --term-line-hot: #1a4a38;
+            --term-fg: #7dffb0;
+            --term-fg-dim: #3a7a5c;
+            --term-accent: #00ff9d;
+            --term-danger: #ff3b5c;
+            --ps-blue: var(--term-accent);
+            --ps-glow: rgba(0, 255, 157, 0.55);
+            --text-main: var(--term-fg);
+            --text-muted: var(--term-fg-dim);
+            --glass-border: rgba(0, 255, 157, 0.18);
+        }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+            user-select: none;
+            border-radius: 0 !important;
+        }
+        *::before, *::after { border-radius: 0 !important; }
+        html, body { background-color: #050807 !important; color: var(--term-fg); }
+        body {
+            height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column;
+            text-shadow: 0 0 2px rgba(125, 255, 176, 0.25);
+        }
+        body::after {
+            content: "";
+            position: fixed; inset: 0; pointer-events: none; z-index: 999999;
+            background:
+                repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.16) 3px, rgba(0,0,0,0) 4px),
+                radial-gradient(ellipse at center, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.7) 100%);
+            mix-blend-mode: multiply; opacity: 0.75;
+        }
+        #crash-report {
+            display: none; position: fixed; inset: 0; z-index: 99999999;
+            background: #000; color: #ff3b5c;
+            font-family: 'JetBrains Mono', monospace; font-size: 13px;
+            padding: 40px; overflow: auto; white-space: pre-wrap; user-select: text;
+            border: 2px solid #ff3b5c; box-sizing: border-box;
+        }
+        #crash-report h2 { color: #ffb000; font-size: 18px; margin-bottom: 16px; letter-spacing: 3px; }
+        #crash-report pre { color: #7dffb0; white-space: pre-wrap; word-break: break-word; }
+        #crash-report .hint { margin-top: 20px; color: #3a7a5c; font-size: 11px; }
+        #boot-screen {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.2s ease, visibility 1.2s;
+        }
+        .boot-logo-container { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .boot-logo {
+            font-size: 3.4rem; font-weight: 800; letter-spacing: 14px;
+            color: var(--term-accent);
+            display: flex; align-items: center; gap: 20px;
+            opacity: 0; transform: scale(0.8);
+            animation: cinematicPop 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            text-shadow: 0 0 14px var(--term-accent), 0 0 40px rgba(0,255,157,0.4);
+        }
+        .boot-logo::before { content: "> "; color: var(--term-fg-dim); text-shadow: none; font-weight: 400; }
+        .boot-logo i { color: var(--term-accent); text-shadow: 0 0 20px var(--term-accent), 0 0 40px rgba(0,255,157,0.5); }
+        .boot-line {
+            margin-top: 30px; width: 240px; height: 2px;
+            background: var(--term-accent); box-shadow: 0 0 15px var(--term-accent);
+            transform-origin: center; transform: scaleX(0);
+            animation: lineExpand 2s cubic-bezier(0.8, 0, 0.2, 1) 0.5s forwards;
+        }
+        #boot-status { margin-top: 20px; color: var(--term-fg-dim); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; }
+        @keyframes cinematicPop {
+            0% { opacity: 0; transform: scale(0.8) translateY(30px); filter: blur(15px); }
+            40% { opacity: 1; transform: scale(1.05) translateY(0); filter: blur(0px); text-shadow: 0 0 40px var(--term-accent); }
+            100% { opacity: 1; transform: scale(1) translateY(0); text-shadow: 0 0 14px var(--term-accent); }
+        }
+        @keyframes lineExpand {
+            0% { transform: scaleX(0); opacity: 1; }
+            50% { transform: scaleX(1); opacity: 0.8; }
+            100% { transform: scaleX(0); opacity: 0; left: 100%; }
+        }
+        #nav-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.9); z-index: 10000;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .nav-modal-content { text-align: center; max-width: 640px; }
+        .nav-modal-content h2 {
+            font-weight: 800; font-size: 18px; letter-spacing: 6px; text-transform: uppercase;
+            margin-bottom: 40px; color: var(--term-accent); text-shadow: 0 0 12px rgba(0,255,157,0.5);
+        }
+        .nav-modal-content h2::before { content: "$ "; color: var(--term-fg-dim); }
+        .nav-options { display: flex; gap: 24px; justify-content: center; }
+        .nav-btn {
+            background: var(--term-bg-panel); border: 1px solid var(--term-line-hot);
+            padding: 32px 40px; color: var(--term-fg); cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            width: 220px; position: relative;
+        }
+        .nav-btn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-line-hot); transition: 0.25s; }
+        .nav-btn i { font-size: 40px; color: var(--term-fg-dim); transition: 0.25s; }
+        body.mouse-mode .nav-btn:hover, .nav-btn.focused {
+            background: rgba(0,255,157,0.06); border-color: var(--term-accent);
+            transform: translateY(-5px); box-shadow: 0 0 24px rgba(0,255,157,0.35);
+        }
+        body.mouse-mode .nav-btn:hover::before, .nav-btn.focused::before { background: var(--term-accent); box-shadow: 0 0 12px var(--term-accent); }
+        body.mouse-mode .nav-btn:hover i, .nav-btn.focused i { color: var(--term-accent); text-shadow: 0 0 12px var(--term-accent); }
+        #app {
+            width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            transition: background-image 0.8s ease;
+            display: flex; flex-direction: column; position: relative;
+        }
+        #app::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at top, rgba(0,0,0,0.15) 0%, #000 95%);
+            z-index: 1; pointer-events: none;
+        }
+        .top-bar {
+            height: 88px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 50px; z-index: 20; position: relative; flex-shrink: 0;
+            border-bottom: 1px solid var(--term-line);
+            background: linear-gradient(180deg, rgba(0,0,0,0.6), transparent);
+        }
+        .tabs { display: flex; gap: 34px; align-items: center; margin-left: 10px; }
+        .tab {
+            font-size: 13px; color: var(--term-fg-dim); cursor: pointer;
+            transition: 0.25s; padding: 8px 0; position: relative;
+            font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .tab::before { content: "▸ "; color: var(--term-line-hot); transition: 0.25s; }
+        .tab::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; width: 0%; height: 2px;
+            background: var(--term-accent); transition: 0.3s; box-shadow: 0 0 10px var(--term-accent);
+        }
+        .tab.active { color: var(--term-accent); text-shadow: 0 0 8px rgba(0,255,157,0.5); }
+        .tab.active::before { color: var(--term-accent); }
+        .tab.active::after { width: 100%; }
+        .tab.focused { color: var(--term-accent); text-shadow: 0 0 12px var(--term-accent); }
+        .tab.focused::before { color: var(--term-accent); }
+        .sys-icons { display: flex; gap: 22px; color: var(--term-fg-dim); font-size: 16px; align-items: center; }
+        .sys-icons i { transition: 0.25s; }
+        .sys-icons i:hover { color: var(--term-accent); }
+        .sys-icons span { font-size: 12px; font-weight: 800; color: var(--term-accent); letter-spacing: 1.5px; margin-left: -8px; text-shadow: 0 0 6px rgba(0,255,157,0.5); }
+        #input-toggle { transition: 0.3s; cursor: pointer; }
+        #input-toggle:hover, #input-toggle.focused { color: var(--term-accent); transform: scale(1.15); text-shadow: 0 0 12px var(--term-accent); }
+        #content-area { flex: 1; position: relative; z-index: 10; display: flex; flex-direction: column; min-height: 0; }
+        .home-scroll-view { display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-bottom: 60px; }
+        .game-info { padding: 0 70px; margin-bottom: 30px; margin-top: auto; transition: opacity 0.3s; min-height: 130px; flex-shrink: 0; }
+        .game-logo-text { font-size: 38px; font-weight: 800; letter-spacing: 2px; margin-bottom: 12px; color: var(--term-accent); text-shadow: 0 0 14px rgba(0,255,157,0.5); text-transform: uppercase; }
+        .game-logo-text::before { content: "> "; color: var(--term-fg-dim); }
+        .game-desc { color: var(--term-fg); font-size: 13px; max-width: 560px; line-height: 1.6; margin-bottom: 25px; letter-spacing: 0.5px; }
+        .play-btn {
+            background: transparent; border: 1px solid var(--term-accent);
+            padding: 14px 40px; color: var(--term-accent);
+            font-size: 13px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px;
+            transition: all 0.2s; letter-spacing: 3px; text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(0,255,157,0.4);
+        }
+        body.mouse-mode .play-btn:hover, .play-btn.focused { background: var(--term-accent); color: #000; box-shadow: 0 0 24px var(--term-accent); text-shadow: none; }
+        .home-row { margin-bottom: 34px; flex-shrink: 0; }
+        .carousel-container { padding-left: 70px; overflow: visible; height: 190px; }
+        .carousel-track { display: flex; gap: 20px; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .card {
+            width: 140px; height: 140px; background: var(--term-bg-panel);
+            border: 1px solid var(--term-line-hot);
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s ease; flex-shrink: 0; position: relative; overflow: hidden; cursor: pointer;
+        }
+        .card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.5; transition: 0.3s; filter: saturate(0.6); }
+        .card i { font-size: 30px; color: var(--term-accent); z-index: 2; opacity: 0.7; }
+        .card.active {
+            width: 180px; height: 180px; border: 2px solid var(--term-accent);
+            box-shadow: 0 0 30px rgba(0,255,157,0.35), inset 0 0 20px rgba(0,255,157,0.08);
+            transform: translateY(-20px);
+        }
+        .card.active .card-bg { opacity: 1; filter: saturate(1) brightness(0.85); }
+        .card.active i { opacity: 1; text-shadow: 0 0 15px var(--term-accent); }
+        body.mouse-mode .card:hover:not(.active) { border-color: var(--term-accent); box-shadow: 0 0 18px rgba(0,255,157,0.3); }
+        .section-title {
+            font-size: 15px; font-weight: 800; margin: 0 0 15px 70px;
+            color: var(--term-fg-dim); display: flex; align-items: center; gap: 10px;
+            letter-spacing: 4px; text-transform: uppercase;
+        }
+        .section-title::before { content: "// "; color: var(--term-line-hot); letter-spacing: 0; }
+        .marquee-container { overflow: hidden; white-space: nowrap; width: 100%; position: relative; padding-top: 10px; padding-bottom: 20px; }
+        .marquee-track { display: inline-flex; gap: 20px; animation: scrollMarquee 45s linear infinite; padding-left: 70px; }
+        body.mouse-mode .marquee-track:hover { animation-play-state: paused; }
+        .marquee-card {
+            width: 150px; height: 150px; background-size: cover; background-position: center;
+            border: 1px solid var(--term-line-hot); flex-shrink: 0; transition: transform 0.3s; cursor: pointer;
+            filter: saturate(0.7);
+        }
+        body.mouse-mode .marquee-card:hover, .marquee-card.focused {
+            transform: scale(1.08) translateY(-5px); border-color: var(--term-accent);
+            box-shadow: 0 0 24px rgba(0,255,157,0.4); filter: saturate(1);
+        }
+        @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .grid-view {
+            display: none; width: 100%; height: 100%; flex-direction: column;
+            overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+        }
+        .store-top-layout { display: flex; gap: 22px; margin: 20px 70px 40px 70px; flex-shrink: 0; height: 380px; }
+        .store-hero {
+            flex: 2; position: relative; overflow: hidden;
+            display: flex; align-items: flex-end; padding: 40px;
+            background: #000; border: 1px solid var(--term-line-hot);
+            cursor: pointer; transition: all 0.3s;
+        }
+        .store-random-box {
+            flex: 1; position: relative; overflow: hidden;
+            background: var(--term-bg-panel); border: 1px solid var(--term-line-hot);
+            cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 35px;
+            transition: all 0.3s;
+        }
+        .store-random-box::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-accent); box-shadow: 0 0 12px var(--term-accent); }
+        .store-random-bg {
+            position: absolute; inset: 0; background-size: cover; background-position: center;
+            transition: background-image 0.5s ease-in-out; opacity: 0.4; filter: saturate(0.6);
+            mask-image: linear-gradient(to bottom, transparent 20%, black 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 20%, black 100%);
+        }
+        .store-hero-bg {
+            position: absolute; inset: 0; background-size: cover; background-position: center 20%;
+            opacity: 0.65; transition: opacity 1s, background-image 0.8s;
+            filter: saturate(0.65);
+            mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+        }
+        .store-hero-content, .store-random-content { position: relative; z-index: 2; width: 100%; }
+        .store-hero-tag { color: var(--term-accent); font-size: 11px; font-weight: 800; margin-bottom: 12px; display: inline-block; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 0 8px rgba(0,255,157,0.5); }
+        .store-hero-tag::before { content: "[ "; color: var(--term-fg-dim); }
+        .store-hero-tag::after { content: " ]"; color: var(--term-fg-dim); }
+        .store-hero-title { font-size: 34px; font-weight: 800; margin-bottom: 15px; line-height: 1.15; color: var(--term-accent); text-shadow: 0 0 14px rgba(0,255,157,0.4); text-transform: uppercase; letter-spacing: 1px; }
+        .store-hero-price { font-size: 12px; color: var(--term-fg-dim); margin-bottom: 25px; font-weight: 700; letter-spacing: 2px; }
+        .store-random-content h3 { color: var(--term-accent); font-size: 18px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 10px rgba(0,255,157,0.5); letter-spacing: 2px; text-transform: uppercase; }
+        .store-random-content p { color: var(--term-fg); font-size: 12px; letter-spacing: 0.5px; line-height: 1.5; }
+        .store-focusable.focused, body.mouse-mode .store-focusable:hover { border-color: var(--term-accent); box-shadow: 0 0 28px rgba(0,255,157,0.35); z-index: 5; }
+        .store-random-box.focused, body.mouse-mode .store-random-box:hover { box-shadow: 0 0 30px rgba(0,255,157,0.4); background: rgba(0,255,157,0.06); }
+        .store-section-title { font-size: 16px; font-weight: 800; margin: 10px 0 20px 70px; color: var(--term-fg-dim); display: flex; align-items: center; gap: 10px; flex-shrink: 0; letter-spacing: 4px; text-transform: uppercase; }
+        .store-section-title::before { content: "// "; color: var(--term-line-hot); letter-spacing: 0; }
+        .main-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-flow: dense; gap: 22px; padding: 0 70px 80px 70px; flex-shrink: 0; }
+        .grid-item {
+            background: var(--term-bg-panel); overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: pointer;
+            border: 1px solid var(--term-line-hot);
+            display: flex; flex-direction: column; height: 100%; position: relative;
+        }
+        .grid-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-line-hot); transition: 0.3s; z-index: 3; }
+        .grid-item.wide { grid-column: span 2; }
+        .grid-item.large { grid-column: span 2; grid-row: span 2; }
+        .span-full { grid-column: 1 / -1; margin-top: 30px; margin-left: 0; margin-bottom: 5px; pointer-events: none; }
+        .grid-item-img-container { width: 100%; aspect-ratio: 4/3; overflow: hidden; position: relative; }
+        .grid-item.wide .grid-item-img-container { aspect-ratio: 21/9; }
+        .grid-item.large .grid-item-img-container { flex: 1; aspect-ratio: unset; min-height: 250px; }
+        .grid-item-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; opacity: 0.85; filter: saturate(0.7); }
+        .grid-item-details { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: rgba(11, 20, 17, 0.98); flex-grow: 1; justify-content: flex-end; border-top: 1px solid var(--term-line); }
+        .grid-item-title { font-weight: 800; font-size: 13px; color: var(--term-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 1px; text-transform: uppercase; }
+        .grid-item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .grid-item-cat { color: var(--term-fg-dim); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+        .grid-item-btn { background: transparent; color: var(--term-accent); border: 1px solid var(--term-accent); padding: 5px 14px; font-size: 10px; font-weight: 800; transition: 0.2s; text-transform: uppercase; letter-spacing: 2px; }
+        body.mouse-mode .grid-item:hover, .grid-item.focused { transform: scale(1.03) translateY(-4px); border-color: var(--term-accent); box-shadow: 0 0 30px rgba(0,255,157,0.35); z-index: 5; }
+        body.mouse-mode .grid-item:hover::before, .grid-item.focused::before { background: var(--term-accent); box-shadow: 0 0 12px var(--term-accent); }
+        body.mouse-mode .grid-item:hover .grid-item-img, .grid-item.focused .grid-item-img { transform: scale(1.08); opacity: 1; filter: saturate(1); }
+        body.mouse-mode .grid-item:hover .grid-item-btn, .grid-item.focused .grid-item-btn { background: var(--term-accent); color: #000; box-shadow: 0 0 12px var(--term-accent); }
+        #search-box-container { padding: 40px 70px 20px 70px; flex-shrink: 0; position: relative; }
+        #search-box-container::before {
+            content: "nullsec@hub:~$"; position: absolute; left: 100px; top: 50%;
+            transform: translateY(-40%); color: var(--term-accent);
+            font-size: 15px; font-weight: 700; pointer-events: none; z-index: 2;
+            letter-spacing: 1px; text-shadow: 0 0 6px rgba(0,255,157,0.5);
+        }
+        #search-input { width: 100%; background: var(--term-bg-panel); border: 1px solid var(--term-line-hot); color: var(--term-fg); font-size: 16px; font-weight: 600; padding: 18px 24px 18px 240px; outline: none; transition: 0.25s; user-select: auto; letter-spacing: 1px; }
+        #search-input::placeholder { color: var(--term-fg-dim); letter-spacing: 2px; }
+        #search-input:focus, #search-input.focused { border-color: var(--term-accent); box-shadow: 0 0 24px rgba(0,255,157,0.35); background: #020403; }
+        #sources-view { padding: 40px 70px 80px 70px; display: none; flex-direction: column; }
+        .sources-header { font-size: 14px; font-weight: 800; color: var(--term-fg-dim); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 18px; }
+        .sources-header::before { content: "// "; color: var(--term-line-hot); letter-spacing: 0; }
+        .source-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-bottom: 44px; }
+        .source-btn { background: var(--term-bg-panel); border: 1px solid var(--term-line-hot); color: var(--term-fg); padding: 22px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: all 0.25s; position: relative; font-family: inherit; }
+        .source-btn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-line-hot); transition: 0.25s; }
+        .source-btn:hover { border-color: var(--term-accent); box-shadow: 0 0 24px rgba(0,255,157,0.35); transform: translateY(-3px); }
+        .source-btn:hover::before { background: var(--term-accent); box-shadow: 0 0 12px var(--term-accent); }
+        .source-btn-icon { font-size: 22px; color: var(--term-accent); margin-bottom: 6px; }
+        .source-btn-title { color: var(--term-accent); font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .source-btn-desc { color: var(--term-fg-dim); font-size: 11px; line-height: 1.5; }
+        .custom-sources-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 44px; }
+        .custom-source-item { background: var(--term-bg-panel); border: 1px solid var(--term-line); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: relative; gap: 16px; }
+        .custom-source-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-accent); }
+        .custom-source-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; flex: 1; }
+        .custom-source-info strong { color: var(--term-accent); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+        .custom-source-info small { color: var(--term-fg-dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .custom-source-remove { background: transparent; border: 1px solid var(--term-danger); color: var(--term-danger); padding: 6px 12px; font-family: inherit; font-size: 10px; font-weight: 800; cursor: pointer; letter-spacing: 2px; transition: 0.2s; flex-shrink: 0; }
+        .custom-source-remove:hover { background: var(--term-danger); color: #000; box-shadow: 0 0 12px var(--term-danger); }
+        .builtin-source-item { background: var(--term-bg-panel); border: 1px solid var(--term-line); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: relative; gap: 16px; opacity: 0.85; }
+        .builtin-source-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--term-line-hot); }
+        .builtin-source-badge { color: var(--term-fg-dim); font-size: 10px; font-weight: 800; letter-spacing: 2px; border: 1px solid var(--term-line-hot); padding: 4px 10px; flex-shrink: 0; }
+        .paste-area { width: 100%; min-height: 180px; background: #020403; border: 1px solid var(--term-line-hot); color: var(--term-accent); font-family: inherit; font-size: 12px; padding: 14px; outline: none; resize: vertical; margin-bottom: 12px; user-select: text; }
+        .paste-area:focus { border-color: var(--term-accent); box-shadow: 0 0 18px rgba(0,255,157,0.35); }
+        #drag-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 25000; align-items: center; justify-content: center; pointer-events: none; }
+        #drag-overlay.active { display: flex; }
+        .drag-overlay-content { text-align: center; border: 2px dashed var(--term-accent); padding: 60px 90px; background: var(--term-bg-panel); box-shadow: 0 0 60px rgba(0,255,157,0.4); }
+        .drag-overlay-content i { font-size: 60px; color: var(--term-accent); margin-bottom: 22px; display: block; text-shadow: 0 0 24px var(--term-accent); }
+        .drag-overlay-content h2 { color: var(--term-accent); font-size: 20px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; }
+        .drag-overlay-content p { color: var(--term-fg-dim); font-size: 12px; margin-top: 14px; letter-spacing: 3px; }
+        #toast-container { position: fixed; top: 40px; right: 40px; z-index: 20000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+        .toast { background: var(--term-bg-panel); padding: 14px 22px; border: 1px solid var(--term-line-hot); border-left: 3px solid var(--term-accent); color: var(--term-fg); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 12px; animation: slideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 0 30px rgba(0,255,157,0.25); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); letter-spacing: 1px; max-width: 380px; }
+        @keyframes slideIn { from { transform: translateX(120%) scale(0.9); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+        #session-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.96); backdrop-filter: blur(30px); z-index: 15000; flex-direction: column; justify-content: center; align-items: center; }
+        #session-overlay > div:first-child { color: var(--term-accent) !important; letter-spacing: 4px !important; text-shadow: 0 0 10px rgba(0,255,157,0.5); font-size: 14px !important; }
+        #session-overlay > div:first-child::before { content: "▸ "; color: var(--term-fg-dim); }
+        .session-timer { font-size: 5.5rem; font-weight: 400; margin: 30px 0; letter-spacing: 4px; color: var(--term-accent); text-shadow: 0 0 24px rgba(0,255,157,0.5); }
+        .end-btn { background: transparent; color: var(--term-danger); border: 1px solid var(--term-danger); padding: 15px 50px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; letter-spacing: 4px; text-transform: uppercase; }
+        body.mouse-mode .end-btn:hover { background: var(--term-danger); color: #000; box-shadow: 0 0 24px var(--term-danger); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--term-line-hot); }
+        body.mouse-mode ::-webkit-scrollbar-thumb:hover { background: var(--term-accent); }
+    </style>
+</head>
+<body>
+
+<div id="crash-report">
+    <h2>⚠ CRASH REPORT</h2>
+    <pre id="crash-message">(no message)</pre>
+    <div class="hint">Screenshot this and share it so it can be fixed.</div>
+</div>
+
+<script>
+(function() {
+    var shown = false;
+    function showCrash(msg) {
+        if(shown) return;
+        shown = true;
+        var el = document.getElementById('crash-report');
+        var msgEl = document.getElementById('crash-message');
+        if(el && msgEl) { msgEl.textContent = msg; el.style.display = 'block'; }
+    }
+    window.onerror = function(message, source, lineno, colno, error) {
+        var full = 'Message: ' + message + '\n\nLine: ' + lineno + ':' + colno + '\nSource: ' + (source || '?') + '\n\nStack:\n' + (error && error.stack ? error.stack : '(no stack)');
+        showCrash(full);
+        return false;
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+        var r = e.reason;
+        showCrash('Unhandled Promise Rejection\n\n' + (r && r.stack ? r.stack : String(r)));
+    });
+})();
+</script>
+
+<div id="toast-container"></div>
+
+<div id="nav-modal">
+    <div class="nav-modal-content">
+        <h2>Select Input Method</h2>
+        <div class="nav-options">
+            <div class="nav-btn" id="btn-keyboard" onclick="setNavMode('keyboard')" onmouseover="if(window.useMouse) hoverNav('keyboard')">
+                <i class="fas fa-gamepad"></i>
+                <span>Controller / Keys</span>
+            </div>
+            <div class="nav-btn" id="btn-mouse" onclick="setNavMode('mouse')" onmouseover="if(window.useMouse) hoverNav('mouse')">
+                <i class="fas fa-mouse-pointer"></i>
+                <span>Mouse</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="boot-screen">
+    <div class="boot-logo-container">
+        <div class="boot-logo"><i class="fab fa-playstation"></i> NULL-PLAY</div>
+        <div class="boot-line"></div>
+    </div>
+    <div id="boot-status">Connecting to sources…</div>
+</div>
+
+<div id="app">
+    <div class="top-bar">
+        <div class="tabs">
+            <div class="tab active" data-id="games" data-i18n="appHome" onclick="if(window.useMouse) switchTab('games')">Home</div>
+            <div class="tab" data-id="purchased" data-i18n="appLibrary" onclick="if(window.useMouse) switchTab('purchased')">Library</div>
+            <div class="tab" data-id="sources" data-i18n="appSources" onclick="if(window.useMouse) switchTab('sources')">Sources</div>
+            <div class="tab" data-id="store" data-i18n="appStore" onclick="if(window.useMouse) switchTab('store')">Store</div>
+            <div class="tab" data-id="search" data-i18n="appSearch" onclick="if(window.useMouse) switchTab('search')"><i class="fas fa-search" style="margin-right: 6px;"></i>Search</div>
+        </div>
+        <div class="sys-icons">
+            <i class="fas fa-cog"></i>
+            <i class="fas fa-mouse-pointer" id="input-toggle" onclick="toggleNavMode()" title="Toggle Input Mode"></i>
+            <i class="fas fa-user-circle" style="font-size: 22px; margin-left: 5px;"></i>
+            <span id="clock">12:00</span>
+        </div>
+    </div>
+
+    <div id="content-area">
+
+        <div class="home-scroll-view" id="carousel-view">
+            <div style="height: 50vh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 20px;">
+                <div class="game-info">
+                    <div class="game-logo-text" id="hero-title">Select Title</div>
+                    <div class="game-desc" id="hero-sub">Loading system assets...</div>
+                    <button class="play-btn" id="hero-btn" onclick="handleAction()">
+                        <i class="fas fa-play" id="btn-icon"></i> <span id="btn-text">Play</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-yours">
+                <div class="section-title" id="main-carousel-title">Your Games</div>
+                <div class="carousel-container">
+                    <div class="carousel-track" id="track"></div>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-rand">
+                <div class="section-title">Try Something New!</div>
+                <div class="marquee-container">
+                    <div class="marquee-track" id="marquee-track"></div>
+                </div>
+            </div>
+
+            <div class="home-row" id="row-rec">
+                <div class="section-title">What We Recommend</div>
+                <div class="carousel-container">
+                    <div class="carousel-track" id="track-rec"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-view" id="store-view">
+            <div class="store-top-layout">
+                <div class="store-hero store-focusable" id="store-hero" onclick="purchaseFeatured()">
+                    <div class="store-hero-bg" id="hero-bg-layer"></div>
+                    <div class="store-hero-content">
+                        <div class="store-hero-tag">Featured Title</div>
+                        <div class="store-hero-title" id="featured-title">Loading...</div>
+                        <div class="store-hero-price">Available Now • PS5 Enhanced</div>
+                        <button class="play-btn" style="background: var(--term-accent); color: #000; padding: 10px 30px; border:none; pointer-events: none; text-shadow: none;">GET</button>
+                    </div>
+                </div>
+
+                <div class="store-random-box store-focusable" id="store-random-box" onclick="buyStoreRandomGame()">
+                    <div class="store-random-bg" id="store-random-bg"></div>
+                    <div class="store-random-content">
+                        <h3><i class="fas fa-dice"></i> Random Game</h3>
+                        <p>Can't decide? Click to instantly grab the game shown!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid" id="store-grid"></div>
+        </div>
+
+        <div class="grid-view" id="search-view">
+            <div id="search-box-container">
+                <input type="text" id="search-input" placeholder="games, apps, articles, more..." autocomplete="off">
+            </div>
+            <div class="store-section-title" id="search-status" style="font-size: 12px; color: var(--term-fg-dim); margin-top: 10px; letter-spacing: 2px;">Enter a query to search</div>
+            <div class="main-grid" id="search-grid"></div>
+        </div>
+
+        <div class="grid-view" id="sources-view">
+            <div class="sources-header">Install Methods</div>
+            <div class="source-grid">
+                <button class="source-btn" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-file-code source-btn-icon"></i>
+                    <div class="source-btn-title">Upload .html File</div>
+                    <div class="source-btn-desc">Pick a local HTML file from disk</div>
+                </button>
+                <button class="source-btn" onclick="installFromUrl()">
+                    <i class="fas fa-link source-btn-icon"></i>
+                    <div class="source-btn-title">Install from URL</div>
+                    <div class="source-btn-desc">Fetch a game from a direct URL</div>
+                </button>
+                <button class="source-btn" onclick="togglePasteArea()">
+                    <i class="fas fa-paste source-btn-icon"></i>
+                    <div class="source-btn-title">Paste HTML Code</div>
+                    <div class="source-btn-desc">Paste raw HTML to install instantly</div>
+                </button>
+                <button class="source-btn" onclick="addCustomSource()">
+                    <i class="fas fa-server source-btn-icon"></i>
+                    <div class="source-btn-title">Add Custom Source</div>
+                    <div class="source-btn-desc">Load a whole catalog from a JSON URL</div>
+                </button>
+            </div>
+
+            <div id="paste-container" style="display:none; margin-bottom: 44px;">
+                <div class="sources-header">Paste HTML</div>
+                <textarea class="paste-area" id="paste-input" placeholder="Paste the raw HTML of the game here..."></textarea>
+                <button class="source-btn" onclick="installFromPaste()" style="max-width: 300px;">
+                    <i class="fas fa-download source-btn-icon"></i>
+                    <div class="source-btn-title">Install Pasted Code</div>
+                </button>
+            </div>
+
+            <div class="sources-header">Built-In Sources</div>
+            <div class="custom-sources-list" id="builtin-sources-list"></div>
+
+            <div class="sources-header">Custom Sources</div>
+            <div class="custom-sources-list" id="custom-sources-list"></div>
+
+            <div class="sources-header">Library Backup</div>
+            <div class="source-grid">
+                <button class="source-btn" onclick="exportLibrary()">
+                    <i class="fas fa-file-export source-btn-icon"></i>
+                    <div class="source-btn-title">Export Library</div>
+                    <div class="source-btn-desc">Download a JSON backup of purchases, home, uploads, and sources</div>
+                </button>
+                <button class="source-btn" onclick="document.getElementById('import-file-input').click()">
+                    <i class="fas fa-file-import source-btn-icon"></i>
+                    <div class="source-btn-title">Import Library</div>
+                    <div class="source-btn-desc">Restore from a previous backup JSON</div>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="file" id="file-input" style="display: none;" accept=".html">
+<input type="file" id="import-file-input" style="display: none;" accept=".json,application/json">
+
+<div id="drag-overlay">
+    <div class="drag-overlay-content">
+        <i class="fas fa-download"></i>
+        <h2>Drop to Install</h2>
+        <p>.html files · .json catalogs · URL links</p>
+    </div>
+</div>
+
+<div id="session-overlay">
+    <div>NOW PLAYING</div>
+    <div class="session-timer" id="session-timer">00:00:00</div>
+    <button class="end-btn" onclick="killGame()">Close Game</button>
+</div>
+
+<script>
+/* ============================================================
+   SAFE STORAGE
+   ============================================================ */
+const SafeStorage = (function() {
+    const mem = {};
+    function test(name) {
+        try {
+            const s = window[name];
+            if(!s) return null;
+            const k = '__test__';
+            s.setItem(k, '1');
+            s.removeItem(k);
+            return s;
+        } catch(e) { return null; }
+    }
+    const lsBackend = test('localStorage');
+    const ssBackend = test('sessionStorage');
+    function makeStore(backend, prefix) {
+        return {
+            getItem: function(key) {
+                try { return backend ? backend.getItem(prefix + key) : (mem[prefix + key] || null); }
+                catch(e) { return mem[prefix + key] || null; }
+            },
+            setItem: function(key, val) {
+                try { if(backend) backend.setItem(prefix + key, val); else mem[prefix + key] = String(val); }
+                catch(e) { mem[prefix + key] = String(val); }
+            },
+            removeItem: function(key) {
+                try { if(backend) backend.removeItem(prefix + key); else delete mem[prefix + key]; }
+                catch(e) { delete mem[prefix + key]; }
+            }
+        };
+    }
+    return { local: makeStore(lsBackend, ''), session: makeStore(ssBackend, ''), available: !!(lsBackend && ssBackend) };
+})();
+
+const API_ZONES = "https://cdn.jsdelivr.net/gh/bestsabplayerox/assets@main/zones.json";
+const COVER = "https://cdn.jsdelivr.net/gh/bestsabplayerox/covers@main/";
+const HTML = "https://cdn.jsdelivr.net/gh/bestsabplayerox/html@master/";
+
+const BUILTIN_SOURCES = [
+    { name: "nullsec-zones", url: "https://cdn.jsdelivr.net/gh/bestsabplayerox/assets@main/zones.json" }
+];
+
+const NOAH_GAMES = [
+    { title: "Pizza Tower", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/394.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/388.png" },
+    { title: "Deltarune", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/110.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/234.jpg" },
+    { title: "Undertale", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/91.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/217.jpg" },
+    { title: "Balatro", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/268.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/195.jpg" },
+    { title: "Celeste", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/147.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/270.jpg" },
+    { title: "Terraria", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/165.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/271.jpg" },
+    { title: "Portal", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/135.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/253.jpg" },
+    { title: "Doom", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/133.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/255.jpg" },
+    { title: "Half Life", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/190.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/159.jpg" },
+    { title: "Superhot", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/299.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/321.jpg" },
+    { title: "Hollow Knight", url: "https://script.google.com/macros/s/AKfycbw2YH3dPJE1XWPOXBnR4UOidr3vX8fgY0ZIyWj1Bmx9Lcty0e1bfUOYwPJ02lviN2Hb/exec?game=23.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/28.jpg" },
+    { title: "OMORI", url: "https://script.google.com/macros/s/AKfycbw2YH3dPJE1XWPOXBnR4UOidr3vX8fgY0ZIyWj1Bmx9Lcty0e1bfUOYwPJ02lviN2Hb/exec?game=290.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/312.jpg" },
+    { title: "ULTRAKILL", url: "https://script.google.com/macros/s/AKfycbw2YH3dPJE1XWPOXBnR4UOidr3vX8fgY0ZIyWj1Bmx9Lcty0e1bfUOYwPJ02lviN2Hb/exec?game=48.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/57.jpg" },
+    { title: "FNAF", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/166.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/164.jpg" },
+    { title: "Plants vs Zombies", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/197.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/148.jpg" },
+    { title: "Getting Over It", url: "https://script.google.com/macros/s/AKfycbw2YH3dPJE1XWPOXBnR4UOidr3vX8fgY0ZIyWj1Bmx9Lcty0e1bfUOYwPJ02lviN2Hb/exec?game=72.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/198.jpg" },
+    { title: "Minecraft 1.12.1", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/164.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/291.jpg" },
+    { title: "Friday Night Funkin", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/195.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/151.jpg" },
+    { title: "Bendy and the Ink Machine", url: "https://script.google.com/macros/s/AKfycby_6uwHt90FuvgGfTLTHhveJVw0nEJ_bMxq8GTaA1KjFfpmu0g08RlArFt61GAw7WOw/exec?game=374", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/374.jpg" },
+    { title: "Doki Doki Literature Club", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/73.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/199.jpg" }
+];
+
+let DB = [];
+let sourceGames = [];
+let customSources = [];
+let customData = [];
+let purchasedIds = [];
+let homeIds = [];
+
+(function loadState() {
+    try { customSources = JSON.parse(SafeStorage.local.getItem('ps_sources') || '[]'); } catch(e) { customSources = []; }
+    try { customData = JSON.parse(SafeStorage.local.getItem('ps_custom') || '[]'); } catch(e) { customData = []; }
+    try { purchasedIds = JSON.parse(SafeStorage.local.getItem('ps_purchased') || '[]'); } catch(e) { purchasedIds = []; }
+    try { homeIds = JSON.parse(SafeStorage.local.getItem('ps_home') || '[]'); } catch(e) { homeIds = []; }
+})();
+
+function saveState() {
+    SafeStorage.local.setItem('ps_sources', JSON.stringify(customSources));
+    SafeStorage.local.setItem('ps_custom', JSON.stringify(customData));
+    SafeStorage.local.setItem('ps_purchased', JSON.stringify(purchasedIds));
+    SafeStorage.local.setItem('ps_home', JSON.stringify(homeIds));
+}
+
+let currentTab = 'games';
+let activeIndex = 0;
+let recIndex = 0;
+let storeIndex = 0;
+let searchIndex = 0;
+let navLayer = 'home_yours';
+let rendered = 0;
+let useMouse = true;
+window.useMouse = true;
+let featGames = [];
+let featIdx = 0;
+let searchResults = [];
+let recommendedGames = [];
+let currentStoreRandomGame = null;
+let storeCycler = null;
+let activeWin = null;
+let startT = null;
+let tInterval = null;
+
+const STORE_CATEGORIES = ["Trending Now", "Action & Adventure", "Puzzle & Strategy", "RPG Epics", "Casual Indie"];
+
+function getAll() { return [...DB, ...sourceGames, ...customData]; }
+function getStoreData() { return getAll().filter(g => g.id !== 'sys_import'); }
+function setBootStatus(txt) { var el = document.getElementById('boot-status'); if(el) el.textContent = txt; }
+
+async function loadAllSources() {
+    const allArrays = [];
+    for(const src of BUILTIN_SOURCES) {
+        try {
+            setBootStatus('Loading ' + src.name + '…');
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            const r = await fetch(src.url + "?cb=" + Date.now(), { signal: controller.signal });
+            clearTimeout(timeout);
+            if(!r.ok) throw new Error("HTTP " + r.status);
+            const data = await r.json();
+            if(!Array.isArray(data)) throw new Error("Not an array");
+            const mapped = data.map(g => ({
+                id: 'id_' + src.name + '_' + (g.name || 'x').replace(/\s+/g, '_').toLowerCase(),
+                name: g.name || g.title || 'Untitled',
+                desc: `Source: ${src.name}`,
+                img: g.cover ? g.cover.replace("{COVER_URL}", COVER).replace("{HTML_URL}", HTML) : (g.image || ''),
+                url: g.url ? g.url.replace("{HTML_URL}", HTML) : '',
+                price: 'Free',
+                featured: Math.random() < 0.2
+            }));
+            allArrays.push(mapped);
+        } catch(e) {}
+    }
+    setBootStatus('Merging catalogs…');
+    const noahDB = NOAH_GAMES.map(g => ({
+        id: 'id_noah_' + g.title.replace(/\s+/g, '_').toLowerCase(),
+        name: g.title,
+        desc: "Noah's Collection • Classic",
+        img: g.image,
+        url: g.url,
+        price: 'Free',
+        featured: Math.random() < 0.2
+    }));
+    allArrays.push(noahDB);
+    DB = allArrays.flat();
+    const seen = new Set();
+    DB = DB.filter(g => {
+        const key = g.name.toLowerCase().trim();
+        if(seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+    try { await loadCustomSources(); } catch(e) {}
+    initBoot();
+}
+
+let bootFired = false;
+function initBoot() {
+    if(bootFired) return;
+    bootFired = true;
+    setBootStatus('Ready');
+    setTimeout(() => {
+        const bs = document.getElementById('boot-screen');
+        bs.style.opacity = '0';
+        setTimeout(() => {
+            bs.style.visibility = 'hidden';
+            if(!SafeStorage.local.getItem('navSet')) {
+                document.getElementById('nav-modal').style.display = 'flex';
+                hoverNav('keyboard');
+            } else {
+                setNavMode(SafeStorage.local.getItem('navSet'));
+                startupDash();
+            }
+        }, 1200);
+    }, 1500);
+}
+
+setTimeout(() => {
+    if(!bootFired) {
+        if(!DB.length) {
+            DB = NOAH_GAMES.map(g => ({
+                id: 'id_noah_' + g.title.replace(/\s+/g, '_').toLowerCase(),
+                name: g.title,
+                desc: "Noah's Collection • Classic",
+                img: g.image,
+                url: g.url,
+                price: 'Free',
+                featured: Math.random() < 0.2
+            }));
+        }
+        initBoot();
+    }
+}, 8000);
+
+window.onload = function() {
+    document.body.classList.add('mouse-mode');
+    let wheelCooldown = false;
+    const contentArea = document.getElementById('content-area');
+    if(contentArea) {
+        contentArea.addEventListener('wheel', (e) => {
+            if (!useMouse) { e.preventDefault(); return; }
+            const trackContainer = e.target.closest('.carousel-container');
+            if (trackContainer && !e.target.closest('.marquee-container')) {
+                e.preventDefault();
+                if (wheelCooldown || Math.abs(e.deltaY) < 15) return;
+                wheelCooldown = true;
+                setTimeout(() => wheelCooldown = false, 600);
+                const isRec = trackContainer.querySelector('#track-rec');
+                if (isRec) {
+                    if (e.deltaY > 0 && recIndex < recommendedGames.length - 1) recIndex++;
+                    else if (e.deltaY < 0 && recIndex > 0) recIndex--;
+                    updateRecFocus();
+                } else {
+                    const list = getActiveList();
+                    if (e.deltaY > 0 && activeIndex < list.length - 1) activeIndex++;
+                    else if (e.deltaY < 0 && activeIndex > 0) activeIndex--;
+                    updateCarouselFocus();
+                }
+            }
+        }, { passive: false });
+    }
+    document.getElementById('store-view').addEventListener('scroll', (e) => {
+        if(e.target.scrollTop + e.target.clientHeight >= e.target.scrollHeight - 300) renderMoreStore();
+    });
+    document.getElementById('search-input').addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        if(!q) {
+            searchResults = [];
+            document.getElementById('search-status').innerText = "Enter a query to search";
+            renderSearchGrid();
+            return;
+        }
+        searchResults = getStoreData().filter(g => g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q));
+        document.getElementById('search-status').innerText = searchResults.length ? `Found ${searchResults.length} results` : "No results found";
+        searchIndex = 0;
+        renderSearchGrid();
+    });
+    loadAllSources();
+};
+
+function hoverNav(mode) {
+    document.getElementById('btn-keyboard').classList.remove('focused');
+    document.getElementById('btn-mouse').classList.remove('focused');
+    document.getElementById(`btn-${mode}`).classList.add('focused');
+}
+
+function toggleNavMode() {
+    const newMode = useMouse ? 'keyboard' : 'mouse';
+    setNavMode(newMode);
+    popMsg(newMode === 'mouse' ? "Mouse Navigation Enabled" : "Controller Navigation Enabled");
+}
+
+function setNavMode(mode) {
+    useMouse = (mode === 'mouse');
+    window.useMouse = useMouse;
+    SafeStorage.local.setItem('navSet', mode);
+    const icon = document.getElementById('input-toggle');
+    if(useMouse) {
+        document.body.classList.add('mouse-mode');
+        document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
+        icon.className = "fas fa-mouse-pointer";
+    } else {
+        document.body.classList.remove('mouse-mode');
+        icon.className = "fas fa-gamepad";
+        updateUIState();
+    }
+    document.getElementById('nav-modal').style.display = 'none';
+    if(DB.length > 0 && rendered === 0) startupDash();
+}
+
+function startupDash() {
+    setupFeatured();
+    generateRecommended();
+    renderMarquee();
+    startStoreRandomCycler();
+    renderCards();
+    updateUIState();
+    refreshSourcesView();
+    refreshBuiltinSources();
+}
+
+function generateRecommended() {
+    const unowned = getStoreData().filter(g => !homeIds.includes(g.id) && !purchasedIds.includes(g.id));
+    recommendedGames = unowned.sort(() => 0.5 - Math.random()).slice(0, 15);
+    renderRecommended();
+}
+
+function renderMarquee() {
+    const marqueeTrack = document.getElementById('marquee-track');
+    if(!marqueeTrack) return;
+    marqueeTrack.innerHTML = '';
+    const allGames = getStoreData();
+    const shuffled = [...allGames].sort(() => 0.5 - Math.random()).slice(0, 20);
+    let marqueeHtml = '';
+    shuffled.forEach(g => {
+        marqueeHtml += `<div class="marquee-card" style="background-image: url('${g.img || ''}')" onclick="buyStuffById('${g.id}')"></div>`;
+    });
+    marqueeTrack.innerHTML = marqueeHtml + marqueeHtml;
+}
+
+function startStoreRandomCycler() {
+    clearInterval(storeCycler);
+    const unowned = getStoreData().filter(g => !purchasedIds.includes(g.id));
+    if (!unowned.length) return;
+    currentStoreRandomGame = unowned[Math.floor(Math.random() * unowned.length)];
+    const bgEl = document.getElementById('store-random-bg');
+    if(bgEl) bgEl.style.backgroundImage = `url('${currentStoreRandomGame.img}')`;
+    storeCycler = setInterval(() => {
+        const unowned = getStoreData().filter(g => !purchasedIds.includes(g.id));
+        if (!unowned.length) { clearInterval(storeCycler); return; }
+        currentStoreRandomGame = unowned[Math.floor(Math.random() * unowned.length)];
+        if(bgEl) bgEl.style.backgroundImage = `url('${currentStoreRandomGame.img}')`;
+    }, 3000);
+}
+
+function buyStoreRandomGame() {
+    if(!currentStoreRandomGame) return;
+    buyStuff(currentStoreRandomGame);
+    currentStoreRandomGame = null;
+    startStoreRandomCycler();
+    generateRecommended();
+}
+
+document.addEventListener('keydown', (e) => {
+    if(document.getElementById('session-overlay').style.display === 'flex') {
+        if(e.key === 'Escape') killGame();
+        return;
+    }
+    if(document.getElementById('nav-modal').style.display === 'flex') {
+        if(e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            const isKb = document.getElementById('btn-keyboard').classList.contains('focused');
+            hoverNav(isKb ? 'mouse' : 'keyboard');
+        }
+        if(e.key === 'Enter') setNavMode(document.getElementById('btn-keyboard').classList.contains('focused') ? 'keyboard' : 'mouse');
+        return;
+    }
+    if(useMouse) return;
+    if (navLayer === 'tabs') {
+        const arr = ['games', 'purchased', 'sources', 'store', 'search'];
+        let curr = arr.indexOf(currentTab);
+        if (e.key === 'ArrowRight') switchTab(arr[(curr + 1) % arr.length]);
+        if (e.key === 'ArrowLeft') switchTab(arr[(curr - 1 + arr.length) % arr.length]);
+        if (e.key === 'ArrowDown') {
+            if(currentTab === 'store') navLayer = 'store';
+            else if(currentTab === 'search') navLayer = 'search_input';
+            else navLayer = 'home_yours';
+            updateUIState();
+        }
+    }
+    else if (navLayer === 'home_hero') {
+        if (e.key === 'ArrowUp') { navLayer = 'tabs'; updateUIState(); }
+        if (e.key === 'ArrowDown') { navLayer = 'home_yours'; updateUIState(); }
+        if (e.key === 'Enter') handleAction();
+    }
+    else if (navLayer === 'home_yours') {
+        const list = getActiveList();
+        if (e.key === 'ArrowUp') { navLayer = 'home_hero'; updateUIState(); }
+        if (e.key === 'ArrowDown') { if (currentTab === 'games' && recommendedGames.length > 0) navLayer = 'home_rec'; updateUIState(); }
+        if (e.key === 'ArrowRight' && activeIndex < list.length - 1) { activeIndex++; updateCarouselFocus(); }
+        if (e.key === 'ArrowLeft' && activeIndex > 0) { activeIndex--; updateCarouselFocus(); }
+        if (e.key === 'Enter') executeItem(list[activeIndex]);
+    }
+    else if (navLayer === 'home_rec') {
+        if (e.key === 'ArrowUp') { navLayer = 'home_yours'; updateUIState(); }
+        if (e.key === 'ArrowRight' && recIndex < recommendedGames.length - 1) { recIndex++; updateRecFocus(); }
+        if (e.key === 'ArrowLeft' && recIndex > 0) { recIndex--; updateRecFocus(); }
+        if (e.key === 'Enter') { buyStuff(recommendedGames[recIndex]); generateRecommended(); }
+    }
+    else if (navLayer === 'store') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) moveFocusStore(e.key);
+        if (e.key === 'Enter') {
+            const focusedItem = document.querySelector('.store-focusable.focused');
+            if (focusedItem) focusedItem.click();
+        }
+    }
+    else if (navLayer === 'search_input') {
+        if (e.key === 'ArrowUp') { navLayer = 'tabs'; document.getElementById('search-input').blur(); updateUIState(); }
+        if (e.key === 'ArrowDown' && searchResults.length > 0) { navLayer = 'search_grid'; document.getElementById('search-input').blur(); updateUIState(); }
+    } else if (navLayer === 'search_grid') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) moveFocusSearch(e.key);
+        if (e.key === 'Enter') handleSearchItemClick(searchResults[searchIndex]);
+    }
+});
+
+function moveFocusStore(dir) {
+    const items = Array.from(document.querySelectorAll('.store-focusable'));
+    if(!items.length) return;
+    let cur = items[storeIndex];
+    if(!cur) { storeIndex = 0; focusStore(0); return; }
+    const r1 = cur.getBoundingClientRect();
+    let best = -1, minD = Infinity;
+    items.forEach((item, i) => {
+        if(i === storeIndex) return;
+        const r2 = item.getBoundingClientRect();
+        let match = false;
+        let dx = (r2.left + r2.width/2) - (r1.left + r1.width/2);
+        let dy = (r2.top + r2.height/2) - (r1.top + r1.height/2);
+        if(dir === 'ArrowUp' && dy < -20 && Math.abs(dx) < r1.width) match = true;
+        if(dir === 'ArrowDown' && dy > 20 && Math.abs(dx) < r1.width) match = true;
+        if(dir === 'ArrowLeft' && dx < -20 && Math.abs(dy) < r1.height/2) match = true;
+        if(dir === 'ArrowRight' && dx > 20 && Math.abs(dy) < r1.height/2) match = true;
+        if(!match) {
+            if(dir === 'ArrowUp' && dy < -20) match = true;
+            if(dir === 'ArrowDown' && dy > 20) match = true;
+            if(dir === 'ArrowLeft' && dx < -20) match = true;
+            if(dir === 'ArrowRight' && dx > 20) match = true;
+        }
+        if(match) {
+            let dist = (dir === 'ArrowUp' || dir === 'ArrowDown') ? (dx*dx*4 + dy*dy) : (dx*dx + dy*dy*4);
+            if(dist < minD) { minD = dist; best = i; }
+        }
+    });
+    if(best !== -1) { storeIndex = best; focusStore(storeIndex); }
+    else if (dir === 'ArrowUp') { navLayer = 'tabs'; updateUIState(); }
+}
+
+function moveFocusSearch(dir) {
+    const items = document.querySelectorAll('#search-grid .grid-item');
+    if(!items.length) return;
+    const cur = items[searchIndex];
+    if(!cur) { searchIndex = 0; focusSearch(0); return; }
+    const r1 = cur.getBoundingClientRect();
+    let best = -1, minD = Infinity;
+    items.forEach((item, i) => {
+        if(i === searchIndex) return;
+        const r2 = item.getBoundingClientRect();
+        let match = false;
+        let dx = (r2.left + r2.width/2) - (r1.left + r1.width/2);
+        let dy = (r2.top + r2.height/2) - (r1.top + r1.height/2);
+        if(dir === 'ArrowUp' && dy < -20) match = true;
+        if(dir === 'ArrowDown' && dy > 20) match = true;
+        if(dir === 'ArrowLeft' && dx < -20) match = true;
+        if(dir === 'ArrowRight' && dx > 20) match = true;
+        if(match) {
+            let dist = (dir === 'ArrowUp' || dir === 'ArrowDown') ? (dx*dx*4 + dy*dy) : (dx*dx + dy*dy*4);
+            if(dist < minD) { minD = dist; best = i; }
+        }
+    });
+    if(best !== -1) { searchIndex = best; focusSearch(searchIndex); }
+    else if (dir === 'ArrowUp') { navLayer = 'search_input'; updateUIState(); }
+}
+
+function getActiveList() {
+    if (currentTab === 'purchased') return getAll().filter(g => purchasedIds.includes(g.id));
+    const addCard = { name: "Upload Title", desc: "Install package via USB/HTML", icon: "fas fa-folder-plus", id: "sys_import" };
+    return [addCard, ...getAll().filter(g => homeIds.includes(g.id))];
+}
+
+function switchTab(t) {
+    currentTab = t; activeIndex = 0; storeIndex = 0; searchIndex = 0; recIndex = 0;
+    document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.id === t));
+    ['carousel-view', 'store-view', 'search-view', 'sources-view'].forEach(id => {
+        var el = document.getElementById(id);
+        if(el) el.style.display = 'none';
+    });
+    document.getElementById('app').style.backgroundImage = 'none';
+    if (t === 'store') {
+        document.getElementById('store-view').style.display = 'flex';
+        if(rendered === 0) {
+            document.getElementById('store-grid').innerHTML = '';
+            renderMoreStore();
+        }
+    } else if (t === 'search') {
+        document.getElementById('search-view').style.display = 'flex';
+        if(useMouse) { document.getElementById('search-input').focus(); }
+        else { navLayer = 'search_input'; }
+    } else if (t === 'sources') {
+        document.getElementById('sources-view').style.display = 'flex';
+        refreshSourcesView();
+        refreshBuiltinSources();
+    } else {
+        document.getElementById('carousel-view').style.display = 'flex';
+        document.getElementById('main-carousel-title').innerText = t === 'games' ? "Your Games" : "Library";
+        document.getElementById('row-rec').style.display = t === 'games' ? 'block' : 'none';
+        document.getElementById('row-rand').style.display = t === 'games' ? 'block' : 'none';
+        renderCards();
+    }
+    if(!useMouse && t !== 'store' && t !== 'search') navLayer = 'home_yours';
+    updateUIState();
+}
+
+function renderCards() {
+    const track = document.getElementById('track');
+    const list = getActiveList();
+    track.innerHTML = '';
+    if (activeIndex >= list.length) activeIndex = Math.max(0, list.length - 1);
+    list.forEach((g, i) => {
+        const div = document.createElement('div');
+        div.className = `card ${i === activeIndex && navLayer === 'home_yours' ? 'active' : ''}`;
+        div.id = `carousel-card-${i}`;
+        let inner = '';
+        if(g.img) inner += `<div class="card-bg" style="background-image: url('${g.img}')"></div>`;
+        if(g.icon) inner += `<i class="${g.icon}"></i>`;
+        else if(!g.img) inner += `<i class="fas fa-gamepad"></i>`;
+        div.innerHTML = inner;
+        if(useMouse) {
+            div.onmouseenter = () => {
+                if(activeIndex !== i || navLayer !== 'home_yours') {
+                    activeIndex = i; navLayer = 'home_yours';
+                    updateCarouselFocus(); updateUIState();
+                }
+            };
+            div.onclick = () => executeItem(g);
+        }
+        track.appendChild(div);
+    });
+    updateCarouselFocus(true);
+}
+
+function renderRecommended() {
+    const track = document.getElementById('track-rec');
+    if(!track) return;
+    track.innerHTML = '';
+    if (recIndex >= recommendedGames.length) recIndex = Math.max(0, recommendedGames.length - 1);
+    recommendedGames.forEach((g, i) => {
+        const div = document.createElement('div');
+        div.className = `card ${i === recIndex && navLayer === 'home_rec' ? 'active' : ''}`;
+        div.id = `rec-card-${i}`;
+        let inner = '';
+        if(g.img) inner += `<div class="card-bg" style="background-image: url('${g.img}')"></div>`;
+        else inner += `<i class="fas fa-gamepad"></i>`;
+        div.innerHTML = inner;
+        if(useMouse) {
+            div.onmouseenter = () => {
+                if(recIndex !== i || navLayer !== 'home_rec') {
+                    recIndex = i; navLayer = 'home_rec';
+                    updateRecFocus(); updateUIState();
+                }
+            };
+            div.onclick = () => { buyStuff(g); generateRecommended(); };
+        }
+        track.appendChild(div);
+    });
+    updateRecFocus(true);
+}
+
+function updateCarouselFocus(skipClasses = false) {
+    const track = document.getElementById('track');
+    if(!skipClasses && navLayer === 'home_yours') {
+        document.querySelectorAll('#track .card').forEach((c, idx) => {
+            c.classList.toggle('active', idx === activeIndex);
+        });
+    }
+    if(navLayer === 'home_yours') updateTopUI(getActiveList()[activeIndex]);
+    const nodes = document.querySelectorAll('#track .card');
+    if(nodes[activeIndex]) {
+        const offset = activeIndex * 160;
+        track.style.transform = `translateX(-${offset}px)`;
+        if(!useMouse) nodes[activeIndex].scrollIntoView({behavior:'smooth', block:'center'});
+    }
+}
+
+function updateRecFocus(skipClasses = false) {
+    const track = document.getElementById('track-rec');
+    if(!skipClasses && navLayer === 'home_rec') {
+        document.querySelectorAll('#track-rec .card').forEach((c, idx) => {
+            c.classList.toggle('active', idx === recIndex);
+        });
+    }
+    if(navLayer === 'home_rec') updateTopUI(recommendedGames[recIndex]);
+    const nodes = document.querySelectorAll('#track-rec .card');
+    if(nodes[recIndex]) {
+        const offset = recIndex * 160;
+        track.style.transform = `translateX(-${offset}px)`;
+        if(!useMouse) nodes[recIndex].scrollIntoView({behavior:'smooth', block:'center'});
+    }
+}
+
+function updateTopUI(game) {
+    if (!game) return;
+    document.getElementById('hero-title').innerText = game.name;
+    document.getElementById('hero-sub').innerText = game.desc;
+    if(game.img) document.getElementById('app').style.backgroundImage = `url(${game.img})`;
+    else document.getElementById('app').style.backgroundImage = `none`;
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    if (game.id === 'sys_import') {
+        btnText.innerText = "Install Media"; btnIcon.className = "fas fa-download";
+    } else {
+        const isH = homeIds.includes(game.id);
+        if(navLayer === 'home_rec') {
+            btnText.innerText = "GET"; btnIcon.className = "fas fa-shopping-cart";
+        } else if (currentTab === 'games') {
+            btnText.innerText = "Remove from Home"; btnIcon.className = "fas fa-trash";
+        } else {
+            btnText.innerText = isH ? "Remove from Home" : "Add to Home";
+            btnIcon.className = isH ? "fas fa-trash" : "fas fa-plus";
+        }
+    }
+}
+
+function updateUIState() {
+    if(useMouse) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('focused', navLayer === 'tabs' && t.classList.contains('active')));
+    document.getElementById('hero-btn').classList.toggle('focused', navLayer === 'home_hero');
+    if (currentTab === 'games' || currentTab === 'purchased') {
+        document.querySelectorAll('#track .card').forEach((c, idx) => c.classList.toggle('active', idx === activeIndex && navLayer === 'home_yours'));
+        document.querySelectorAll('#track-rec .card').forEach((c, idx) => c.classList.toggle('active', idx === recIndex && navLayer === 'home_rec'));
+        if(navLayer === 'home_yours') updateCarouselFocus();
+        if(navLayer === 'home_rec') updateRecFocus();
+        if(navLayer === 'home_hero') document.getElementById('hero-title').scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    if (currentTab === 'store') {
+        if(navLayer === 'store') focusStore(storeIndex);
+        else document.querySelectorAll('.store-focusable').forEach(c => c.classList.remove('focused'));
+    } else if (currentTab === 'search') {
+        const sInput = document.getElementById('search-input');
+        if(navLayer === 'search_input') { sInput.classList.add('focused'); sInput.focus(); }
+        else { sInput.classList.remove('focused'); sInput.blur(); }
+        if(navLayer === 'search_grid') focusSearch(searchIndex);
+        else document.querySelectorAll('#search-grid .grid-item').forEach(c => c.classList.remove('focused'));
+    }
+}
+
+function executeItem(g) {
+    if (g.id === 'sys_import') document.getElementById('file-input').click();
+    else runExe(g);
+}
+
+function handleAction() {
+    let g;
+    if(navLayer === 'home_yours' || navLayer === 'home_hero') g = getActiveList()[activeIndex];
+    else if (navLayer === 'home_rec') g = recommendedGames[recIndex];
+    if (!g) return;
+    if (g.id === 'sys_import') { document.getElementById('file-input').click(); }
+    else if (navLayer === 'home_rec') {
+        buyStuff(g);
+        generateRecommended();
+    } else {
+        if (homeIds.includes(g.id)) {
+            homeIds = homeIds.filter(id => id !== g.id);
+            popMsg("Removed from Home Screen");
+        } else {
+            homeIds.push(g.id);
+            popMsg("Added to Home Screen");
+        }
+        saveState();
+        if(currentTab === 'games') activeIndex = Math.max(0, activeIndex - 1);
+        renderCards();
+    }
+}
+
+function setupFeatured() {
+    featGames = getStoreData().filter(g => g.featured);
+    if(!featGames.length) return;
+    updateHeroSlide();
+    setInterval(() => {
+        if(currentTab === 'store') {
+            featIdx = (featIdx + 1) % featGames.length;
+            updateHeroSlide();
+        }
+    }, 7000);
+}
+
+function updateHeroSlide() {
+    const g = featGames[featIdx];
+    if(!g) return;
+    const bg = document.getElementById('hero-bg-layer');
+    bg.style.opacity = '0';
+    setTimeout(() => {
+        bg.style.backgroundImage = `url(${g.img})`;
+        document.getElementById('featured-title').innerText = g.name;
+        bg.style.opacity = '0.65';
+    }, 600);
+}
+
+function purchaseFeatured() { if(featGames[featIdx]) buyStuff(featGames[featIdx]); }
+
+function renderMoreStore() {
+    const grid = document.getElementById('store-grid');
+    const db = getStoreData();
+    if(rendered >= db.length) return;
+    const slice = db.slice(rendered, rendered + 24);
+    const frag = document.createDocumentFragment();
+    slice.forEach((g, i) => {
+        const absIdx = rendered + i;
+        if (absIdx % 8 === 0) {
+            const catName = STORE_CATEGORIES[(absIdx / 8) % STORE_CATEGORIES.length];
+            const header = document.createElement('div');
+            header.className = 'store-section-title span-full';
+            header.innerHTML = `${catName}`;
+            frag.appendChild(header);
+        }
+        let sizeClass = '';
+        if (absIdx !== 0 && absIdx % 7 === 0) sizeClass = 'wide';
+        else if (absIdx !== 0 && absIdx % 11 === 0) sizeClass = 'large';
+        const owned = purchasedIds.includes(g.id);
+        const item = document.createElement('div');
+        item.className = `grid-item store-focusable ${sizeClass}`;
+        item.id = `store-card-${absIdx}`;
+        item.onclick = () => buyStuff(g);
+        item.onmouseenter = () => { if(useMouse) {
+            const items = Array.from(document.querySelectorAll('.store-focusable'));
+            storeIndex = items.indexOf(item);
+        }};
+        item.innerHTML = `
+            <div class="grid-item-img-container">
+                <img src="${g.img || ''}" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
+            </div>
+            <div class="grid-item-details">
+                <div class="grid-item-title">${g.name}</div>
+                <div class="grid-item-footer">
+                    <span class="grid-item-cat">Game</span>
+                    <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
+                </div>
+            </div>
+        `;
+        frag.appendChild(item);
+    });
+    grid.appendChild(frag);
+    rendered += slice.length;
+}
+
+function focusStore(idx) {
+    if(useMouse) return;
+    const items = Array.from(document.querySelectorAll('.store-focusable'));
+    if(idx >= items.length - 5) renderMoreStore();
+    items.forEach(c => c.classList.remove('focused'));
+    const c = items[idx];
+    if (c) { c.classList.add('focused'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
+function renderSearchGrid() {
+    const grid = document.getElementById('search-grid');
+    grid.innerHTML = '';
+    searchResults.forEach((g, i) => {
+        const owned = purchasedIds.includes(g.id);
+        const item = document.createElement('div');
+        item.className = 'grid-item';
+        item.id = `search-card-${i}`;
+        item.onclick = () => handleSearchItemClick(g);
+        item.onmouseenter = () => { if(useMouse) searchIndex = i; };
+        item.innerHTML = `
+            <div class="grid-item-img-container">
+                <img src="${g.img || ''}" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
+            </div>
+            <div class="grid-item-details">
+                <div class="grid-item-title">${g.name}</div>
+                <div class="grid-item-footer">
+                    <span class="grid-item-cat">Game</span>
+                    <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
+                </div>
+            </div>
+        `;
+        grid.appendChild(item);
+    });
+    if (!useMouse && navLayer === 'search_grid') focusSearch(searchIndex);
+}
+
+function handleSearchItemClick(g) {
+    if(purchasedIds.includes(g.id) || homeIds.includes(g.id) || g.id === 'sys_import' || g.id.startsWith('c_')) {
+        runExe(g);
+    } else {
+        buyStuff(g);
+        renderSearchGrid();
+    }
+}
+
+function focusSearch(idx) {
+    if(useMouse) return;
+    document.querySelectorAll('#search-grid .grid-item').forEach(c => c.classList.remove('focused'));
+    const c = document.getElementById(`search-card-${idx}`);
+    if (c) { c.classList.add('focused'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
+function buyStuffById(id) {
+    const g = getStoreData().find(x => x.id === id);
+    if(g) buyStuff(g);
+}
+
+function buyStuff(g) {
+    if(purchasedIds.includes(g.id)) { popMsg("Already in Library", "error"); return; }
+    purchasedIds.push(g.id);
+    saveState();
+    popMsg(`${g.name} added to Library!`);
+    const sIdx = getStoreData().findIndex(x => x.id === g.id);
+    const c = document.getElementById(`store-card-${sIdx}`);
+    if(c) {
+        const btn = c.querySelector('.grid-item-btn');
+        if(btn) btn.innerText = "OPEN";
+    }
+    if(currentTab === 'games' || currentTab === 'purchased') {
+        renderCards();
+        generateRecommended();
+    }
+}
+
+async function runExe(g) {
+    popMsg("Booting Title...");
+    try {
+        let txt = "";
+        if (g.htmlContent) { txt = g.htmlContent; }
+        else if (g.url) {
+            const res = await fetch(g.url);
+            if(!res.ok) throw new Error("fetch fail");
+            txt = await res.text();
+        } else return;
+        activeWin = window.open('about:blank', '_blank');
+        if(!activeWin) { popMsg("Browser blocked popup.", "error"); return; }
+        activeWin.document.open();
+        activeWin.document.write(txt);
+        activeWin.document.close();
+        document.getElementById('session-overlay').style.display = 'flex';
+        startT = Date.now();
+        tickTime();
+        tInterval = setInterval(tickTime, 1000);
+    } catch (err) {
+        console.error(err);
+        popMsg("Connection error.", "error");
+    }
+}
+
+function tickTime() {
+    if(!startT) return;
+    const d = new Date(Date.now() - startT);
+    document.getElementById('session-timer').innerText =
+        `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}:${String(d.getUTCSeconds()).padStart(2,'0')}`;
+}
+
+function killGame() {
+    if(activeWin) activeWin.close();
+    activeWin = null;
+    clearInterval(tInterval);
+    startT = null;
+    document.getElementById('session-overlay').style.display = 'none';
+}
+
+document.getElementById('file-input').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) {
+        const n = prompt("Enter Game Title:", f.name.split('.')[0]);
+        if(!n) return;
+        const r = new FileReader();
+        r.onload = (evt) => {
+            customData.push({
+                id: 'c_' + Date.now(), name: n, desc: "Sideloaded Title",
+                img: "", htmlContent: evt.target.result, price: 'Free', featured: false
+            });
+            saveState();
+            popMsg("Title Installed!");
+            renderCards();
+            document.getElementById('file-input').value = '';
+        };
+        r.readAsText(f);
+    }
+});
+
+function popMsg(txt, type="info") {
+    const box = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    const icon = type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle';
+    const color = type === 'error' ? 'var(--term-danger)' : 'var(--term-accent)';
+    t.innerHTML = `<i class="fas ${icon}" style="font-size: 16px; color:${color};"></i> <span>${txt}</span>`;
+    box.appendChild(t);
+    setTimeout(() => {
+        t.style.opacity = '0'; t.style.transform = 'translateX(120%) scale(0.9)';
+        setTimeout(()=>t.remove(), 400);
+    }, 3500);
+}
+
+setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}, 1000);
+document.getElementById('clock').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+async function installFromUrl() {
+    const url = prompt("Enter the game URL:");
+    if(!url) return;
+    const suggestedName = url.split('/').pop().replace(/\.html?$/i, '').replace(/[-_]/g, ' ') || 'Untitled';
+    const name = prompt("Give this game a title:", suggestedName);
+    if(!name) return;
+    customData.push({ id: 'c_url_' + Date.now(), name, desc: "Installed from URL", img: "", url, price: 'Free', featured: false });
+    saveState();
+    popMsg(`${name} installed!`);
+    renderCards();
+}
+
+function togglePasteArea() {
+    const el = document.getElementById('paste-container');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    if(el.style.display === 'block') document.getElementById('paste-input').focus();
+}
+
+function installFromPaste() {
+    const ta = document.getElementById('paste-input');
+    const html = ta.value.trim();
+    if(!html) { popMsg("Paste some HTML first", "error"); return; }
+    const name = prompt("Game title:") || 'Pasted Game';
+    customData.push({ id: 'c_paste_' + Date.now(), name, desc: "Installed from pasted code", img: "", htmlContent: html, price: 'Free', featured: false });
+    saveState();
+    ta.value = '';
+    document.getElementById('paste-container').style.display = 'none';
+    popMsg(`${name} installed!`);
+    renderCards();
+}
+
+async function addCustomSource() {
+    const url = prompt("Enter the JSON source URL (zones.json format):");
+    if(!url) return;
+    const suggestedName = url.split('/').pop().replace('.json', '') || 'Custom Source';
+    const name = prompt("Name this source:", suggestedName);
+    if(!name) return;
+    customSources.push({ id: 's_' + Date.now(), name, url });
+    saveState();
+    popMsg(`Source "${name}" added — loading…`);
+    await loadCustomSources();
+    refreshSourcesView();
+}
+
+function removeCustomSource(id) {
+    customSources = customSources.filter(s => s.id !== id);
+    saveState();
+    loadCustomSources();
+    refreshSourcesView();
+    popMsg("Source removed");
+}
+
+async function loadCustomSources() {
+    sourceGames = [];
+    for(const src of customSources) {
+        try {
+            let mapped = [];
+            if(src.games) {
+                mapped = src.games;
+            } else if(src.url && /^https?:/.test(src.url)) {
+                const r = await fetch(src.url + "?cb=" + Date.now());
+                if(!r.ok) throw new Error("HTTP " + r.status);
+                const data = await r.json();
+                if(!Array.isArray(data)) throw new Error("Not a JSON array");
+                mapped = data.map(g => ({
+                    id: 'id_src_' + src.id + '_' + (g.name || 'x').replace(/\s+/g, '_').toLowerCase(),
+                    name: g.name || g.title || 'Untitled',
+                    desc: `Source: ${src.name}`,
+                    img: g.cover ? g.cover.replace("{COVER_URL}", COVER).replace("{HTML_URL}", HTML) : (g.image || ''),
+                    url: g.url ? g.url.replace("{HTML_URL}", HTML) : '',
+                    price: 'Free',
+                    featured: false
+                }));
+            }
+            sourceGames.push(...mapped);
+        } catch(e) {}
+    }
+    if(currentTab === 'store') {
+        rendered = 0;
+        document.getElementById('store-grid').innerHTML = '';
+        renderMoreStore();
+    }
+}
+
+function refreshSourcesView() {
+    const list = document.getElementById('custom-sources-list');
+    if(!list) return;
+    if(!customSources.length) {
+        list.innerHTML = '<div style="color: var(--term-fg-dim); font-size: 12px; padding: 12px 0; letter-spacing: 1px;">No custom sources yet. Click "Add Custom Source" to get started.</div>';
+        return;
+    }
+    list.innerHTML = customSources.map(s => `
+        <div class="custom-source-item">
+            <div class="custom-source-info">
+                <strong>${s.name}</strong>
+                <small>${s.url || '(local file)'}</small>
+            </div>
+            <button class="custom-source-remove" onclick="removeCustomSource('${s.id}')">REMOVE</button>
+        </div>
+    `).join('');
+}
+
+function refreshBuiltinSources() {
+    const list = document.getElementById('builtin-sources-list');
+    if(!list) return;
+    list.innerHTML = BUILTIN_SOURCES.map(s => `
+        <div class="builtin-source-item">
+            <div class="custom-source-info">
+                <strong>${s.name}</strong>
+                <small>${s.url}</small>
+            </div>
+            <span class="builtin-source-badge">BUILT-IN</span>
+        </div>
+    `).join('');
+}
+
+function exportLibrary() {
+    const backup = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        purchased: purchasedIds,
+        home: homeIds,
+        custom: customData,
+        sources: customSources
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cine-play-backup-' + Date.now() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    popMsg("Library exported");
+}
+
+document.getElementById('import-file-input').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = (evt) => {
+        try {
+            const data = JSON.parse(evt.target.result);
+            if(data.purchased) purchasedIds = [...new Set([...purchasedIds, ...data.purchased])];
+            if(data.home) homeIds = [...new Set([...homeIds, ...data.home])];
+            if(data.custom) customData = [...customData, ...data.custom];
+            if(data.sources) customSources = [...customSources, ...data.sources.filter(s => !customSources.some(c => c.url === s.url || c.id === s.id))];
+            saveState();
+            popMsg("Library imported!");
+            renderCards();
+            refreshSourcesView();
+            loadCustomSources();
+        } catch(err) {
+            popMsg("Invalid backup file", "error");
+        }
+        e.target.value = '';
+    };
+    r.readAsText(f);
+});
+
+let dragCounter = 0;
+
+document.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    dragCounter++;
+    const types = e.dataTransfer && e.dataTransfer.types;
+    if(types && (types.includes('Files') || types.includes('text/plain'))) {
+        document.getElementById('drag-overlay').classList.add('active');
+    }
+});
+
+document.addEventListener('dragover', (e) => { e.preventDefault(); });
+
+document.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dragCounter--;
+    if(dragCounter <= 0) {
+        dragCounter = 0;
+        document.getElementById('drag-overlay').classList.remove('active');
+    }
+});
+
+document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dragCounter = 0;
+    document.getElementById('drag-overlay').classList.remove('active');
+    const files = Array.from(e.dataTransfer.files || []);
+    const text = e.dataTransfer.getData('text/plain') || e.dataTransfer.getData('text/uri-list') || '';
+    for(const file of files) {
+        await handleDroppedFile(file);
+    }
+    if(!files.length && text && /^https?:\/\//.test(text.trim())) {
+        const url = text.trim().split('\n')[0].trim();
+        if(url.endsWith('.json')) {
+            const name = prompt("Name this source:", url.split('/').pop().replace('.json',''));
+            if(name) {
+                customSources.push({ id: 's_' + Date.now(), name, url });
+                saveState();
+                await loadCustomSources();
+                refreshSourcesView();
+                popMsg(`Source "${name}" added`);
+            }
+        } else {
+            const name = prompt("Game title:", url.split('/').pop().replace(/\.html?$/i,'').replace(/[-_]/g,' ')) || 'Untitled';
+            customData.push({ id: 'c_url_' + Date.now(), name, desc: "Installed from dropped URL", img: "", url, price: 'Free', featured: false });
+            saveState();
+            popMsg(`${name} installed!`);
+            renderCards();
+        }
+    }
+});
+
+async function handleDroppedFile(file) {
+    if(file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
+        return new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = (evt) => {
+                const defaultName = file.name.replace(/\.html?$/i, '');
+                const name = prompt("Game title:", defaultName);
+                if(name) {
+                    customData.push({
+                        id: 'c_drop_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+                        name, desc: "Installed from dropped file", img: "",
+                        htmlContent: evt.target.result, price: 'Free', featured: false
+                    });
+                    saveState();
+                    popMsg(`${name} installed!`);
+                    renderCards();
+                }
+                resolve();
+            };
+            r.readAsText(file);
+        });
+    }
+    if(file.name.toLowerCase().endsWith('.json')) {
+        return new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = async (evt) => {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if(data.version && (data.purchased || data.custom || data.sources)) {
+                        if(data.purchased) purchasedIds = [...new Set([...purchasedIds, ...data.purchased])];
+                        if(data.home) homeIds = [...new Set([...homeIds, ...data.home])];
+                        if(data.custom) customData = [...customData, ...data.custom];
+                        if(data.sources) customSources = [...customSources, ...data.sources.filter(s => !customSources.some(c => c.url === s.url))];
+                        saveState();
+                        popMsg("Backup restored from drop");
+                        renderCards();
+                        await loadCustomSources();
+                        refreshSourcesView();
+                    }
+                    else if(Array.isArray(data)) {
+                        const name = prompt("Name this source:", file.name.replace('.json','')) || 'Dropped Source';
+                        const mapped = data.map(g => ({
+                            id: 'id_src_local_' + Date.now() + '_' + (g.name || 'x').replace(/\s+/g,'_').toLowerCase(),
+                            name: g.name || g.title || 'Untitled',
+                            desc: `Source: ${name}`,
+                            img: g.cover ? g.cover.replace("{COVER_URL}", COVER).replace("{HTML_URL}", HTML) : (g.image || ''),
+                            url: g.url ? g.url.replace("{HTML_URL}", HTML) : '',
+                            price: 'Free', featured: false
+                        }));
+                        customSources.push({ id: 's_local_' + Date.now(), name, url: '(local file: ' + file.name + ')', games: mapped });
+                        saveState();
+                        await loadCustomSources();
+                        refreshSourcesView();
+                        popMsg(`Source "${name}" loaded (${mapped.length} games)`);
+                    }
+                } catch(e) {
+                    popMsg("Couldn't parse dropped JSON", "error");
+                }
+                resolve();
+            };
+            r.readAsText(file);
+        });
+    }
+}
+</script>
+
+<!-- ============================================================
+     LANGUAGE + AUTH + MAIN SCRIPT
+     Order matters:
+       auth.js      → sets up NullsecAuth
+       lang.js      → sets up NullsecLang + translates [data-i18n]
+       script.js    → boots the OS
+     ============================================================ -->
+<script src="auth.js"></script>
+<script src="lang.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
