@@ -1,0 +1,4 @@
+STATUS: CREATED
+Branch: preview/folder-write-test
+Purpose: Verify GitHub folder and file creation.
+Next: Verify that this file can be updated.
