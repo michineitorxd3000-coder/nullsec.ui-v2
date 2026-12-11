@@ -237,16 +237,6 @@ function openDrawerCtx(e, id) {
     if(m) { m.style.display = 'block'; m.style.left = e.pageX + 'px'; m.style.top = e.pageY + 'px'; }
 }
 
-document.getElementById('ctx-pin-app').onclick = function() {
-    if(activeCtxId && APPS[activeCtxId]) { APPS[activeCtxId].pinned = true; syncPins(); renderUI(); }
-    hideAllCtx();
-};
-
-document.getElementById('ctx-unpin-app').onclick = function() {
-    if(activeCtxId && APPS[activeCtxId]) { APPS[activeCtxId].pinned = false; syncPins(); renderUI(); }
-    hideAllCtx();
-};
-
 function hideAllCtx() {
     var menus = ['app-context-menu','desktop-context-menu','drawer-ctx-menu','dock-ctx-menu'];
     for(var i=0; i<menus.length; i++) {
