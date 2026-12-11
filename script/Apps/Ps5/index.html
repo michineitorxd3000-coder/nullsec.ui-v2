@@ -427,7 +427,7 @@
 @media(max-width:760px){#game-settings-dialog{padding:16px}.settings-row{align-items:flex-start;flex-direction:column}.settings-row select{max-width:none;width:100%}.checkpoint-btn{font-size:9px;padding:7px 8px}}
 
 #store-source-menu,#store-preset-menu{position:fixed;z-index:99999;display:none;min-width:190px;padding:8px;background:#17212b;border:1px solid #64748b;border-radius:9px;box-shadow:0 12px 32px #0009;color:#fff;font:12px system-ui}
-#store-source-menu button,#store-preset-menu button{display:block;width:100%;margin:3px 0;padding:9px;border:0;border-radius:6px;background:#263746;color:#fff;text-align:left;cursor:pointer}
+#store-source-menu button,#store-preset-menu button{display:block;width:100%;margin:3px 0;padding:9px;border:0;border-radius:6px;background:#263746;color:#fff;text-align:left;cursor:pointer}.store-source-option{display:flex;align-items:center;gap:9px;padding:9px 7px;border-radius:6px;color:#fff;cursor:pointer}.store-source-option:hover{background:#263746}.store-source-option input{accent-color:#65d6ff;width:15px;height:15px;margin:0}.store-source-hint{padding:5px 7px;color:#a9bac8;font-size:10px}
 #store-source-menu .menu-title,#store-preset-menu .menu-title{padding:6px;color:#b8c5d1;font-size:10px;text-transform:uppercase;letter-spacing:1px}
 .store-preset-tag{display:inline-block;margin-top:5px;padding:3px 6px;border-radius:4px;background:#263747;color:#b8d7ff;font-size:9px}
 </style>
@@ -626,7 +626,7 @@
                 </button>
                 <button class="source-btn" onclick="document.getElementById('import-file-input').click()">
                     <i class="fas fa-file-import source-btn-icon"></i>
-         <div id="store-source-menu"><div class="menu-title" id="store-source-menu-title"></div><button data-mode="combine">Combine as preset</button><button data-mode="gn">GN-MATH only</button><button data-mode="app">PS5 app only</button></div><div id="store-preset-menu"><div class="menu-title">Choose version</div><div id="store-preset-options"></div></div>
+         
            <div class="source-btn-title">Import Library</div>
                     <div class="source-btn-desc">Restore from a previous backup JSON</div>
                 </button>
@@ -635,6 +635,8 @@
 
     </div>
 </div>
+
+<div id="store-source-menu" role="menu"><div class="menu-title" id="store-source-menu-title"></div><label class="store-source-option"><input type="checkbox" data-source="gn"> <span>GN-MATH</span></label><label class="store-source-option"><input type="checkbox" data-source="app"> <span>PS5 app</span></label><div class="store-source-hint">Both checked = combined preset</div></div><div id="store-preset-menu"><div class="menu-title">Choose version</div><div id="store-preset-options"></div></div>
 
 <input type="file" id="file-input" style="display: none;" accept=".html,.htm,text/html" aria-label="Choose an HTML game file">
 <input type="file" id="import-file-input" style="display: none;" accept=".json,application/json" aria-label="Choose a NULLSEC library backup">
@@ -873,16 +875,17 @@ const STORE_CATEGORIES = ["Trending Now", "Action & Adventure", "Puzzle & Strate
 
 let storeSourceModes={},storeDisplayData=[],storeContextGroup=null;
 try{storeSourceModes=JSON.parse(SafeStorage.local.getItem('ps_store_source_modes')||'{}')||{};}catch(e){storeSourceModes={};}
-function storeTitleKey(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
-function buildStoreDisplayData(){const raw=getStoreData(),groups=new Map(),out=[],done=new Set();raw.forEach(g=>{const k=storeTitleKey(g.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g);});raw.forEach(g=>{if(done.has(g.id))return;const k=storeTitleKey(g.name),grp=groups.get(k)||[g],gn=grp.filter(v=>v.source==='GN-MATH'),app=grp.filter(v=>v.source!=='GN-MATH'),mode=storeSourceModes[k];if(gn.length&&app.length&&mode){grp.forEach(v=>done.add(v.id));if(mode==='gn')out.push(...gn);else if(mode==='app')out.push(...app);else out.push({id:'preset_'+k.replace(/[^a-z0-9]+/g,'_'),name:g.name,img:(app[0]&&app[0].img)||(gn[0]&&gn[0].img)||'',isStorePreset:true,variants:[...app,...gn]});}else{done.add(g.id);out.push(g);}});return out;}
+function storeTitleKey(n){return String(n||'').trim().toLowerCase().replace(/\\s+/g,' ');}
+function getStoreSourceSelection(key){const saved=storeSourceModes[key];if(saved==='gn')return {gn:true,app:false};if(saved==='app')return {gn:false,app:true};if(saved==='combine'||!saved)return {gn:true,app:true};return {gn:saved.gn!==false,app:saved.app!==false};}
+function buildStoreDisplayData(){const raw=getStoreData(),groups=new Map(),out=[],done=new Set();raw.forEach(g=>{const k=storeTitleKey(g.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g);});raw.forEach(g=>{if(done.has(g.id))return;const k=storeTitleKey(g.name),grp=groups.get(k)||[g],gn=grp.filter(v=>v.source==='GN-MATH'),app=grp.filter(v=>v.source!=='GN-MATH');if(gn.length&&app.length){grp.forEach(v=>done.add(v.id));const selected=getStoreSourceSelection(k),variants=[...(selected.app?app:[]),...(selected.gn?gn:[])];if(selected.gn&&selected.app){out.push({id:'preset_'+k.replace(/[^a-z0-9]+/g,'_'),name:g.name,img:(app[0]&&app[0].img)||(gn[0]&&gn[0].img)||'',isStorePreset:true,variants:[...app,...gn]});}else{out.push(...variants);}}else{done.add(g.id);out.push(g);}});return out;}
 function shuffleStore(){storeDisplayData=buildStoreDisplayData();for(let i=storeDisplayData.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[storeDisplayData[i],storeDisplayData[j]]=[storeDisplayData[j],storeDisplayData[i]];}rendered=0;storeIndex=0;const grid=document.getElementById('store-grid');if(grid)grid.innerHTML='';}
 function hideStoreMenus(){['store-source-menu','store-preset-menu'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});}
-function showStoreSourceMenu(grp,x,y){storeContextGroup=grp;const el=document.getElementById('store-source-menu');document.getElementById('store-source-menu-title').textContent=grp[0].name;el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
-function applyStoreSourceMode(mode){if(!storeContextGroup)return;storeSourceModes[storeTitleKey(storeContextGroup[0].name)]=mode;SafeStorage.local.setItem('ps_store_source_modes',JSON.stringify(storeSourceModes));hideStoreMenus();shuffleStore();renderMoreStore();popMsg(mode==='combine'?'Combined preset saved':mode==='gn'?'GN-MATH only selected':'PS5 app only selected');}
+function showStoreSourceMenu(grp,x,y){storeContextGroup=grp;const key=storeTitleKey(grp[0].name),selected=getStoreSourceSelection(key),el=document.getElementById('store-source-menu');document.getElementById('store-source-menu-title').textContent=grp[0].name;el.querySelector('[data-source="gn"]').checked=selected.gn;el.querySelector('[data-source="app"]').checked=selected.app;el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
+function applyStoreSourceSelection(){if(!storeContextGroup)return;const key=storeTitleKey(storeContextGroup[0].name),gn=document.querySelector('#store-source-menu [data-source="gn"]').checked,app=document.querySelector('#store-source-menu [data-source="app"]').checked;if(!gn&&!app){const changed=document.activeElement&&document.activeElement.dataset.source;if(changed==='gn')document.querySelector('#store-source-menu [data-source="app"]').checked=true;else document.querySelector('#store-source-menu [data-source="gn"]').checked=true;}const next={gn:document.querySelector('#store-source-menu [data-source="gn"]').checked,app:document.querySelector('#store-source-menu [data-source="app"]').checked};storeSourceModes[key]=next;SafeStorage.local.setItem('ps_store_source_modes',JSON.stringify(storeSourceModes));hideStoreMenus();shuffleStore();renderMoreStore();popMsg(next.gn&&next.app?'Combined preset selected':next.gn?'GN-MATH only selected':'PS5 app only selected');}
 function openStorePreset(g,x,y){const el=document.getElementById('store-preset-menu'),opts=document.getElementById('store-preset-options');opts.innerHTML='';g.variants.forEach(v=>{const b=document.createElement('button');b.textContent=v.source==='GN-MATH'?'GN-MATH':'PS5 app';b.onclick=()=>{hideStoreMenus();buyStuff(v);};opts.appendChild(b);});el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
 document.addEventListener('click',e=>{if(!e.target.closest('#store-source-menu')&&!e.target.closest('#store-preset-menu'))hideStoreMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideStoreMenus();});
-document.getElementById('store-source-menu').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)applyStoreSourceMode(b.dataset.mode);});
+document.getElementById('store-source-menu').addEventListener('change',e=>{if(e.target.matches('input[data-source]'))applyStoreSourceSelection();});
 
 function getAll() { return [...DB, ...sourceGames, ...customData]; }
 function escapeHTML(value) {
