@@ -415,6 +415,8 @@
     const escapeHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const safeMediaURL = (value) => { try { const u = new URL(String(value || ''), location.href); return u.protocol === 'https:' ? escapeHTML(u.href) : ''; } catch(e) { return ''; } };
     const readJSON = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value == null ? fallback : value; } catch(e) { return fallback; } };
+    const readArray = (key) => { const value = readJSON(key, []); return Array.isArray(value) ? value : []; };
+    const readObject = (key) => { const value = readJSON(key, {}); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
 
     audio.crossOrigin = "anonymous"; 
     
@@ -427,9 +429,9 @@
         isPlaying: false,
         shuffle: false,
         loop: false,
-        userPlaylists: readJSON('cinify_playlists', []),
-        likedIds: readJSON('cinify_liked', []),
-        savedSongsCache: readJSON('cinify_cache', {}),
+        userPlaylists: readArray('cinify_playlists'),
+        likedIds: readArray('cinify_liked'),
+        savedSongsCache: readObject('cinify_cache'),
         ctxTarget: null 
     };
 
