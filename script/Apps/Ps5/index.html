@@ -881,7 +881,39 @@ function safeImageURL(value) {
 function getStoreData() { return getAll().filter(g => g.id !== 'sys_import'); }
 function setBootStatus(txt) { var el = document.getElementById('boot-status'); if(el) el.textContent = txt; }
 
+const GN_MATH_CATALOG_URLS = [
+    "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json",
+    "https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json",
+    "https://raw.githubusercontent.com/freebuisness/assets/refs/heads/main/zones.json"
+];
+const GN_MATH_HTML_BASE = "https://cdn.jsdelivr.net/gh/freebuisness/html@main/";
+const GN_MATH_COVER_BASE = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/";
+async function fetchGNMathCatalog() {
+    const attempts = GN_MATH_CATALOG_URLS.map(async function(url) {
+        const controller = new AbortController();
+        const timer = setTimeout(function(){ controller.abort(); }, 6500);
+        try {
+            const response = await fetch(url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now(), {signal:controller.signal});
+            if(!response.ok) throw new Error("GN-MATH catalog HTTP " + response.status);
+            const data = await response.json();
+            if(!Array.isArray(data)) throw new Error("GN-MATH catalog format is invalid");
+            return data;
+        } finally { clearTimeout(timer); }
+    });
+    return Promise.any(attempts);
+}
+async function fetchGNMathGameHTML(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(function(){ controller.abort(); }, 9000);
+    try {
+        const response = await fetch(url, {signal:controller.signal, cache:"force-cache"});
+        if(!response.ok) throw new Error("Game source HTTP " + response.status);
+        return await response.text();
+    } finally { clearTimeout(timer); }
+}
+
 async function loadAllSources() {
+    const gnCatalogPromise = fetchGNMathCatalog().catch(function(error){ console.warn('GN-MATH catalog unavailable:',error); return []; });
     const allArrays = [];
     for(const src of BUILTIN_SOURCES) {
         try {
@@ -916,6 +948,44 @@ async function loadAllSources() {
         featured: Math.random() < 0.2
     }));
     allArrays.push(noahDB);
+    setBootStatus('Preparing GN-MATH collection…');
+    const gnZones = await gnCatalogPromise;
+    const existingNames = new Set(allArrays.flat().map(function(g){ return String(g.name || '').toLowerCase().trim(); }));
+    const gnNameCounts = new Map();
+    gnZones.forEach(function(g){
+        const key = String(g && g.name || '').toLowerCase().trim();
+        if(key) gnNameCounts.set(key,(gnNameCounts.get(key)||0)+1);
+    });
+    const safeGamePattern = /\b(?:guns?|weapons?|firearms?|shooters?|shooting|snipers?|rifles?|pistols?|archers?|bows?|combat|war|battle|tanks?|bombs?|grenades?|fps)\b/i;
+    const gnMapped = gnZones.filter(function(g){
+        if(!g || !Number.isFinite(Number(g.id)) || Number(g.id)<0 || !g.name || !g.url) return false;
+        if(safeGamePattern.test(String(g.name)+' '+(Array.isArray(g.special)?g.special.join(' '):''))) return false;
+        const url=String(g.url).replace('{HTML_URL}',GN_MATH_HTML_BASE);
+        try {
+            const parsed=new URL(url);
+            return parsed.protocol==='https:' && parsed.hostname==='cdn.jsdelivr.net' && parsed.pathname.includes('/gh/freebuisness/html@');
+        } catch(e){ return false; }
+    }).map(function(g){
+        const rawName=String(g.name).trim();
+        const key=rawName.toLowerCase();
+        const duplicate=existingNames.has(key)||(gnNameCounts.get(key)||0)>1;
+        const gameUrl=String(g.url).replace('{HTML_URL}',GN_MATH_HTML_BASE);
+        const cover=String(g.cover||'').replace('{COVER_URL}',GN_MATH_COVER_BASE).replace('{HTML_URL}',GN_MATH_HTML_BASE);
+        return {
+            id:'id_gnmath_'+String(g.id),
+            name:rawName+(duplicate?' (GN-MATH)':''),
+            desc:'GN-MATH collection'+(g.author?' • '+String(g.author):''),
+            img:cover,
+            url:gameUrl,
+            price:'Free',
+            featured:false,
+            source:'GN-MATH',
+            sourceId:Number(g.id),
+            sourceAuthor:String(g.author||''),
+            sourceTags:Array.isArray(g.special)?g.special.slice(0,8):[]
+        };
+    });
+    allArrays.push(gnMapped);
     DB = allArrays.flat();
     const seen = new Set();
     DB = DB.filter(g => {
@@ -1478,7 +1548,7 @@ function renderMoreStore() {
             <div class="grid-item-details">
                 <div class="grid-item-title">${escapeHTML(g.name)}</div>
                 <div class="grid-item-footer">
-                    <span class="grid-item-cat">Game</span>
+                    <span class="grid-item-cat">${g.source === "GN-MATH" ? "GN-MATH" : "Game"}</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
                 </div>
             </div>
@@ -1515,7 +1585,7 @@ function renderSearchGrid() {
             <div class="grid-item-details">
                 <div class="grid-item-title">${escapeHTML(g.name)}</div>
                 <div class="grid-item-footer">
-                    <span class="grid-item-cat">Game</span>
+                    <span class="grid-item-cat">${g.source === "GN-MATH" ? "GN-MATH" : "Game"}</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
                 </div>
             </div>
@@ -1588,6 +1658,35 @@ async function runExe(g) {
                 note.textContent = prepared.controls.length
                     ? ('HTML Runtime loading · ' + prepared.controls.length + ' keyboard controls detected. On phones, use ⚙ to move touch buttons.')
                     : 'HTML Runtime loading · no keyboard controls detected; touch controls may need manual setup.';
+            }
+        } else if(g.source === 'GN-MATH') {
+            const note = document.querySelector('.game-player-note');
+            const target = new URL(g.url, window.location.href);
+            if(target.protocol !== 'https:' || target.hostname !== 'cdn.jsdelivr.net' || !target.pathname.includes('/gh/freebuisness/html@')) {
+                throw new Error('GN-MATH game URL failed source validation');
+            }
+            try {
+                if(note) note.textContent = 'Preparing GN-MATH game for the in-app runtime…';
+                const source = await fetchGNMathGameHTML(target.href);
+                const needsOriginStorage = /\b(?:localStorage|sessionStorage|indexedDB|caches)\b/.test(source);
+                if(needsOriginStorage) {
+                    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                    frame.src = target.href;
+                    if(note) note.textContent = 'Loaded in isolated remote mode. This title uses site storage, so custom joystick and checkpoint hooks may not be available.';
+                } else {
+                    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+                    installRuntimeDiagnostics(frame);
+                    const prepared = prepareGameHTML(source);
+                    frame.srcdoc = addRuntimeDiagnostics(injectCheckpointAPI(prepared.html));
+                    if(note) note.textContent = prepared.controls.length
+                        ? ('GN-MATH HTML Runtime · '+prepared.controls.length+' controls detected. Use ⚙ to reposition mobile controls.')
+                        : 'GN-MATH HTML Runtime · no keyboard controls detected; touch support depends on the game.';
+                }
+            } catch(fetchError) {
+                console.warn('GN-MATH source fetch fallback:',fetchError);
+                frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                frame.src = target.href;
+                if(note) note.textContent = 'Loaded as a remote game because its source could not be prepared. Custom joystick and checkpoint hooks may be unavailable.';
             }
         } else {
             const note = document.querySelector('.game-player-note');
