@@ -20,7 +20,11 @@ When Nullsec is opened from GitHub Pages, `127.0.0.1` points to each visitor's o
 
 ## Hosting
 
-GitHub Pages can serve the static frontend. It does not run a persistent Node/Ollama backend. No deployment is configured by this preview change. A backend must be hosted separately before Ciri can be offered as a shared online AI service.
+GitHub Pages is configured through `.github/workflows/pages.yml`. Every push to `main` triggers a static-site deployment.
+
+Public site: https://michineitorxd3000-coder.github.io/nullsec.ui-v2/
+
+GitHub Pages serves the static frontend; it does not run a persistent Node/Ollama backend. Ciri's current Ollama connection is local to the visitor's own device. A shared online AI service requires a separately hosted backend with server-side credentials.
 
 ## Security model
 
