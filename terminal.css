@@ -600,3 +600,14 @@ details.thought-process summary::before { content: "::"; color: var(--term-accen
 .sfx-status{flex:0 0 26px;display:flex;align-items:center;padding:0 11px;color:var(--term-accent);font:8px var(--font-main);letter-spacing:.7px;border-top:1px solid var(--term-line);background:#040a07}
 .sfx-footer{flex:0 0 22px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:#050b08;border-top:1px solid var(--term-line);color:var(--term-fg-dim);font:7px var(--font-main);letter-spacing:.5px}
 @media(max-width:600px){.sfx-launcher{right:10px;bottom:78px;padding:10px 12px}.sfx-panel{right:8px;bottom:128px;width:calc(100vw - 16px);height:min(72dvh,610px);min-height:320px}.sfx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}.sfx-pad{min-height:68px}.sfx-pad strong{font-size:7px}.sfx-volume input{width:58px}}
+
+
+/* ============================================================
+   GENMATH SOUNDBOARD — NULLSEC EMBED FRAME
+   ============================================================ */
+.sfx-panel-genmath{height:min(760px,calc(100dvh - 150px));min-height:360px}
+.sfx-panel-genmath .sfx-embed{display:block;flex:1 1 auto;width:100%;height:100%;min-height:0;border:0;background:#020604}
+@media(max-width:600px){
+ .sfx-panel-genmath{height:min(78dvh,720px);min-height:360px;bottom:112px}
+ .sfx-panel-genmath .sfx-embed{min-height:0}
+}
