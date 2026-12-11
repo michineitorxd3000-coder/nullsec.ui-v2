@@ -97,9 +97,9 @@ window.toggleFaceBg = function(on) {
    MATRIX RAIN
    ============================================================ */
 var matrixCanvas, matrixCtx, matrixCols, matrixDrops, matrixFontSize = 16, matrixChars = [];
-var matrixDropX=[],matrixDropVX=[],matrixDropVY=[],matrixBaseX=[];
-var matrixRunning = false,matrixPointer={x:-10000,y:-10000,active:false};
-function initMatrixRain() {
+var matrixDropX=[],matrixDropVX=[],matrixDropVY=[],matrixBaseX=[],matrixBaseSpeed=[];
+var matrixRunning=false,matrixPointer={x:-10000,y:-10000,active:false};
+function initMatrixRain(){
     matrixCanvas=document.getElementById('matrix-rain');
     if(!matrixCanvas)return;
     matrixCtx=matrixCanvas.getContext('2d');
@@ -114,49 +114,66 @@ function initMatrixRain() {
 }
 function resizeMatrix(){
     if(!matrixCanvas)return;
-    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    var dpr=Math.min(window.devicePixelRatio||1,1.25);
     matrixCanvas.width=Math.floor(window.innerWidth*dpr);
     matrixCanvas.height=Math.floor(window.innerHeight*dpr);
     matrixCanvas.style.width=window.innerWidth+'px';
     matrixCanvas.style.height=window.innerHeight+'px';
     matrixCtx.setTransform(dpr,0,0,dpr,0,0);
     matrixCols=Math.floor(window.innerWidth/matrixFontSize);
-    matrixDrops=[];matrixDropX=[];matrixDropVX=[];matrixDropVY=[];matrixBaseX=[];
-    for(var i=0;i<matrixCols;i++){var x=i*matrixFontSize;matrixBaseX[i]=x;matrixDropX[i]=x;matrixDrops[i]=Math.random()*-window.innerHeight;matrixDropVX[i]=0;matrixDropVY[i]=0;}
+    matrixDrops=[];matrixDropX=[];matrixDropVX=[];matrixDropVY=[];matrixBaseX=[];matrixBaseSpeed=[];
+    for(var i=0;i<matrixCols;i++){
+        var x=i*matrixFontSize;
+        matrixBaseX[i]=x;matrixDropX[i]=x;matrixDrops[i]=Math.random()*-window.innerHeight;
+        matrixDropVX[i]=0;matrixDropVY[i]=9.6;matrixBaseSpeed[i]=9.6+Math.random()*1.8;
+    }
 }
 function drawMatrix(){
     if(!matrixRunning)return;
     if(sysConfig&&sysConfig.optBg){matrixCtx.clearRect(0,0,window.innerWidth,window.innerHeight);requestAnimationFrame(drawMatrix);return;}
     var interactive=!!(sysConfig&&sysConfig.interactiveBg);
-    matrixCtx.fillStyle="rgba(0,0,0,0.075)";
-    matrixCtx.fillRect(0,0,window.innerWidth,window.innerHeight);
+    matrixCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
     matrixCtx.font=matrixFontSize+"px 'JetBrains Mono', monospace";
     matrixCtx.textBaseline="top";
-    var radius=76;
+    var radius=52,tailLength=5;
     for(var i=0;i<matrixDrops.length;i++){
         var x=matrixDropX[i],y=matrixDrops[i],dx=x-matrixPointer.x,dy=y-matrixPointer.y;
-        if(interactive&&matrixPointer.active&&Math.abs(dx)<radius&&Math.abs(dy)<radius&&matrixDropVY[i]===0){
+        if(interactive&&matrixPointer.active&&Math.abs(dx)<radius&&Math.abs(dy)<radius&&matrixDropVY[i]>=matrixBaseSpeed[i]-0.2&&Math.abs(matrixDropVX[i])<0.25){
             var dist=Math.sqrt(dx*dx+dy*dy)||1;
-            if(dist<radius){matrixDropVX[i]=(dx===0?(i%2?1:-1):Math.sign(dx))*((radius-dist)/radius*3.1+1.1);matrixDropVY[i]=-2.5-(radius-dist)/radius*2.2;}
+            if(dist<radius){
+                matrixDropVX[i]=(dx===0?(i%2?1:-1):Math.sign(dx))*(4.2+(radius-dist)/radius*2.2);
+                matrixDropVY[i]=-3.2;
+            }
         }
-        if(matrixDropVY[i]!==0||matrixDropVX[i]!==0){
-            x+=matrixDropVX[i];y+=matrixDropVY[i];matrixDropVY[i]+=0.14;matrixDropVX[i]*=0.985;
-            matrixDropX[i]=x;matrixDrops[i]=y;
-            if(y>window.innerHeight+40||Math.abs(x-matrixBaseX[i])>150){matrixDropX[i]=matrixBaseX[i];matrixDrops[i]=Math.random()*-160;matrixDropVX[i]=0;matrixDropVY[i]=0;}
-        }else{y+=0.65;matrixDrops[i]=y;}
+        if(matrixDropVY[i]<matrixBaseSpeed[i]||Math.abs(matrixDropVX[i])>0.25){
+            matrixDropX[i]+=matrixDropVX[i];
+            matrixDrops[i]+=matrixDropVY[i];
+            matrixDropVY[i]=Math.min(matrixBaseSpeed[i]+3.5,matrixDropVY[i]+0.78);
+            matrixDropVX[i]*=0.965;
+        }else{
+            matrixDrops[i]+=matrixBaseSpeed[i];
+        }
         x=matrixDropX[i];y=matrixDrops[i];
-        for(var t=5;t>=1;t--){
+        for(var t=tailLength;t>=1;t--){
             var ty=y-t*matrixFontSize;
-            if(ty>-matrixFontSize&&ty<window.innerHeight){matrixCtx.globalAlpha=(6-t)/12;matrixCtx.fillStyle="#00ff9d";matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,ty);}
+            if(ty>-matrixFontSize&&ty<window.innerHeight){
+                matrixCtx.globalAlpha=(tailLength-t+1)/(tailLength+1)*0.72;
+                matrixCtx.fillStyle="#00ff9d";
+                matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,ty);
+            }
         }
         matrixCtx.globalAlpha=1;
-        matrixCtx.fillStyle="#c8ffe0";matrixCtx.shadowColor="#00ff9d";matrixCtx.shadowBlur=8;
+        matrixCtx.fillStyle="#c8ffe0";
+        matrixCtx.shadowColor="#00ff9d";
+        matrixCtx.shadowBlur=5;
         matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,y);
         matrixCtx.shadowBlur=0;
-        if(y>window.innerHeight+20&&matrixDropVY[i]===0){matrixDrops[i]=Math.random()*-120;matrixDropX[i]=matrixBaseX[i];}
-    }
-    if(interactive&&matrixPointer.active){
-        matrixCtx.save();matrixCtx.globalCompositeOperation='destination-out';matrixCtx.beginPath();matrixCtx.arc(matrixPointer.x,matrixPointer.y,34,0,Math.PI*2);matrixCtx.fill();matrixCtx.restore();
+        if(y>window.innerHeight+tailLength*matrixFontSize||x<-80||x>window.innerWidth+80){
+            matrixDropX[i]=matrixBaseX[i];
+            matrixDrops[i]=Math.random()*-160;
+            matrixDropVX[i]=0;
+            matrixDropVY[i]=matrixBaseSpeed[i];
+        }
     }
     matrixCtx.globalAlpha=1;
     requestAnimationFrame(drawMatrix);
