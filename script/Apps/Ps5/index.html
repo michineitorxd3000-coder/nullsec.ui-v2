@@ -265,6 +265,7 @@
         .grid-item.large .grid-item-img-container { flex: 1; aspect-ratio: unset; min-height: 250px; }
         .grid-item-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; opacity: 0.85; filter: saturate(0.7); }
         .grid-item-details { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: rgba(11, 20, 17, 0.98); flex-grow: 1; justify-content: flex-end; border-top: 1px solid var(--term-line); }
+        .grid-item-source-label { color: var(--term-fg-dim); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-top: -8px; }
         .grid-item-title { font-weight: 800; font-size: 13px; color: var(--term-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 1px; text-transform: uppercase; }
         .grid-item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
         .grid-item-cat { color: var(--term-fg-dim); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
@@ -973,7 +974,7 @@ async function loadAllSources() {
         const cover=String(g.cover||'').replace('{COVER_URL}',GN_MATH_COVER_BASE).replace('{HTML_URL}',GN_MATH_HTML_BASE);
         return {
             id:'id_gnmath_'+String(g.id),
-            name:rawName+(duplicate?' (GN-MATH)':''),
+            name:rawName,
             desc:'GN-MATH collection'+(g.author?' • '+String(g.author):''),
             img:cover,
             url:gameUrl,
@@ -987,13 +988,31 @@ async function loadAllSources() {
     });
     allArrays.push(gnMapped);
     DB = allArrays.flat();
-    const seen = new Set();
-    DB = DB.filter(g => {
-        const key = g.name.toLowerCase().trim();
-        if(seen.has(key)) return false;
-        seen.add(key);
+    // Preserve same-title games from different sources; only duplicate IDs are invalid.
+    const seenIds = new Set();
+    DB = DB.filter(function(g){
+        if(seenIds.has(g.id)) return false;
+        seenIds.add(g.id);
         return true;
     });
+    // Put each GN-MATH copy immediately after a matching built-in title.
+    const baseGames = DB.filter(function(g){ return g.source !== 'GN-MATH'; });
+    const gnGames = DB.filter(function(g){ return g.source === 'GN-MATH'; });
+    const gnByName = new Map();
+    gnGames.forEach(function(g){
+        const key=String(g.name||'').toLowerCase().trim();
+        if(!gnByName.has(key)) gnByName.set(key,[]);
+        gnByName.get(key).push(g);
+    });
+    const ordered=[];
+    baseGames.forEach(function(g){
+        ordered.push(g);
+        const matches=gnByName.get(String(g.name||'').toLowerCase().trim());
+        if(matches && matches.length) ordered.push(...matches.splice(0));
+    });
+    const placed = new Set(ordered.map(function(g){ return g.id; }));
+    DB=ordered.concat(gnGames.filter(function(g){ return !placed.has(g.id); }));
+
     try { await loadCustomSources(); } catch(e) {}
     initBoot();
 }
@@ -1078,7 +1097,7 @@ window.onload = function() {
             renderSearchGrid();
             return;
         }
-        searchResults = getStoreData().filter(g => g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q));
+        searchResults = getStoreData().filter(g => g.name.toLowerCase().includes(q) || String(g.desc || '').toLowerCase().includes(q) || String(g.source || '').toLowerCase().includes(q));
         document.getElementById('search-status').innerText = searchResults.length ? `Found ${searchResults.length} results` : "No results found";
         searchIndex = 0;
         renderSearchGrid();
@@ -1547,6 +1566,7 @@ function renderMoreStore() {
             </div>
             <div class="grid-item-details">
                 <div class="grid-item-title">${escapeHTML(g.name)}</div>
+                ${g.source === "GN-MATH" ? '<div class="grid-item-source-label">GN-MATH</div>' : ''}
                 <div class="grid-item-footer">
                     <span class="grid-item-cat">${g.source === "GN-MATH" ? "GN-MATH" : "Game"}</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
@@ -1584,6 +1604,7 @@ function renderSearchGrid() {
             </div>
             <div class="grid-item-details">
                 <div class="grid-item-title">${escapeHTML(g.name)}</div>
+                ${g.source === "GN-MATH" ? '<div class="grid-item-source-label">GN-MATH</div>' : ''}
                 <div class="grid-item-footer">
                     <span class="grid-item-cat">${g.source === "GN-MATH" ? "GN-MATH" : "Game"}</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
