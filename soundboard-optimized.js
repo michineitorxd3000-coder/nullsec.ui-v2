@@ -77,7 +77,7 @@ function appendNextSounds() {
             image.classList.add('pressed');
             setTimeout(() => image.classList.remove('pressed'), 150);
         });
-        wrapper.addEventListener('contextmenu', e => rightClickPanel(e, wrapper, sound));
+        wrapper.addEventListener('contextmenu', e => rightClickPanel(e, button, sound));
         const label = document.createElement('div');
         label.className = 'sound-label';
         label.textContent = sound.name;
@@ -149,7 +149,9 @@ function rightClickPanel(event, button, sound) {
     
     download.onclick = () => {
         const link = document.createElement('a');
-        link.href = 'https://cdn.jsdelivr.net/gh/genizymath/soundboard@main/'+sound.mp3;
+        let downloadPath = String(sound.mp3 || '');
+        while(downloadPath.charAt(0) === '/') downloadPath = downloadPath.slice(1);
+        link.href = SOUND_BASE + downloadPath;
         link.download = sound.mp3.split("/").pop();
         document.body.appendChild(link);
         link.click();
