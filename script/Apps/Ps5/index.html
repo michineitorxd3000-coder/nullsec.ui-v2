@@ -1577,17 +1577,17 @@ function togglePasteArea() {
 
 function normalizeGameHTML(input) {
     let source = String(input || '').trim();
-    source = source.replace(/^\`\`\`(?:html|htm|javascript|js)?\\s*/i, '').replace(/\\s*\`\`\`$/, '');
-    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\\b/i.test(source);
-    const looksEncoded = !hasHTML && /&lt;\\s*(?:!doctype|html|head|body|canvas|script|main|div)\\b/i.test(source);
+    source = source.replace(/^\`\`\`(?:html|htm|javascript|js)?\s*/i, '').replace(/\s*\`\`\`$/, '');
+    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\b/i.test(source);
+    const looksEncoded = !hasHTML && /&lt;\s*(?:!doctype|html|head|body|canvas|script|main|div)\b/i.test(source);
     if(looksEncoded) {
         const decoder = document.createElement('textarea');
         decoder.innerHTML = source;
         source = decoder.value;
     }
-    if(!/<html\\b/i.test(source) && !/<(?:!doctype|head|body)\\b/i.test(source)) {
-        if(/(?:document\\.|window\\.|function\\s+|=>|const\\s+|let\\s+|var\\s+|class\\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
-            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script></body></html>';
+    if(!/<html\b/i.test(source) && !/<(?:!doctype|head|body)\b/i.test(source)) {
+        if(/(?:document\.|window\.|function\s+|=>|const\s+|let\s+|var\s+|class\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\\/script') + '<\/script></body></html>';
         } else {
             source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
         }
@@ -1598,10 +1598,10 @@ function normalizeGameHTML(input) {
 function analyzeGameControls(source) {
     const found = new Map();
     const patterns = [
-        /(?:event|e|evt|ev)\\.key\\s*={2,3}\\s*['"]([^'"]+)['"]/gi,
-        /(?:event|e|evt|ev)\\.code\\s*={2,3}\\s*['"]((?:Key|Digit)[A-Z0-9]|Arrow(?:Up|Down|Left|Right)|Space|Enter|ShiftLeft|ControlLeft)['"]/gi,
-        /(?:keyCode|which)\\s*={2,3}\\s*(\\d{2,3})/gi,
-        /onkeydown\\s*=\\s*['"][^'"]*?['"]/gi
+        /(?:event|e|evt|ev)\.key\s*={2,3}\s*['"]([^'"]+)['"]/gi,
+        /(?:event|e|evt|ev)\.code\s*={2,3}\s*['"]((?:Key|Digit)[A-Z0-9]|Arrow(?:Up|Down|Left|Right)|Space|Enter|ShiftLeft|ControlLeft)['"]/gi,
+        /(?:keyCode|which)\s*={2,3}\s*(\d{2,3})/gi,
+        /onkeydown\s*=\s*['"][^'"]*?['"]/gi
     ];
     const keyFromCode = value => value.startsWith('Key') ? value.slice(3).toLowerCase() : value.startsWith('Digit') ? value.slice(5) : ({ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Space:' '})[value] || value;
     const keyFromCodeNum = n => ({32:' ',13:'Enter',16:'Shift',17:'Control',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'})[n] || (n>=65&&n<=90?String.fromCharCode(n).toLowerCase():n>=48&&n<=57?String.fromCharCode(n):null);
@@ -1616,7 +1616,7 @@ function analyzeGameControls(source) {
             if(/shoot|fire|attack|weapon|bullet/.test(nearby)) label='Shoot';
             else if(/jump|hop/.test(nearby)) label='Jump';
             else if(/sprint|run|dash/.test(nearby)) label='Run';
-            else if(/interact|pickup|pick\\s*up|use\\b/.test(nearby)) label='Use';
+            else if(/interact|pickup|pick\s*up|use\b/.test(nearby)) label='Use';
             else if(/reload/.test(nearby)) label='Reload';
             else if(/crouch|slide/.test(nearby)) label='Crouch';
             else if(/inventory|backpack/.test(nearby)) label='Items';
@@ -1628,7 +1628,7 @@ function analyzeGameControls(source) {
 
 function injectMobileControls(source, controls) {
     if(!controls.length) return source;
-    const config=JSON.stringify(controls).replace(/</g,'\\\\u003c');
+    const config=JSON.stringify(controls).replace(/</g,'\\u003c');
     const runtime = `<script>(function(){try{
       if(!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
       var controls=${config}, root=document.createElement('div'); root.id='nullsec-touch-controls';
@@ -1648,8 +1648,8 @@ function injectMobileControls(source, controls) {
         b.addEventListener('pointerup',function(){dragging=false;});pad.appendChild(b);
       });
       gear.addEventListener('click',function(){root.classList.toggle('ns-edit');gear.textContent=root.classList.contains('ns-edit')?'✓':'⚙';});
-    }catch(err){console.warn('NULLSEC touch controls:',err);}})();<\\/script>`;
-    return /<\\/body\\s*>/i.test(source) ? source.replace(/<\\/body\\s*>/i,runtime+'</body>') : source+runtime;
+    }catch(err){console.warn('NULLSEC touch controls:',err);}})();<\/script>`;
+    return /<\/body\s*>/i.test(source) ? source.replace(/<\/body\s*>/i,runtime+'</body>') : source+runtime;
 }
 
 function prepareGameHTML(input) {
