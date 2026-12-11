@@ -814,8 +814,7 @@ button,[role="button"],.dock-item,.pinned-item { touch-action:manipulation; }
 #boot-layer.boot-running::before { content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,255,157,.035) 4px),radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.75) 100%);animation:bootScan 1.8s linear infinite; }
 #boot-layer.boot-running::after { content:"INITIALIZING NULLSEC // CHECKING MODULES // LOADING WORKSPACE";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,760px);text-align:center;color:#00ff9d;font:600 12px/2 monospace;letter-spacing:.18em;text-shadow:0 0 12px rgba(0,255,157,.65);animation:bootPulse .9s steps(2,end) infinite; }
 @keyframes bootScan {from{background-position:0 0,center}to{background-position:0 8px,center}} @keyframes bootPulse {50%{opacity:.45}}
-#assistant-launcher {position:fixed;right:22px;bottom:84px;z-index:calc(var(--z-dock) + 2);width:48px;height:48px;border-radius:50%;border:1px solid #00ff9d;background:rgba(0,18,12,.92);color:#00ff9d;font:800 14px monospace;box-shadow:0 0 22px rgba(0,255,157,.22);cursor:pointer;}
-#assistant-launcher:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:2px solid #00ff9d!important;outline-offset:3px;}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:2px solid #00ff9d!important;outline-offset:3px;}
 #chat-history {overscroll-behavior:contain;} #bottom-wrapper {padding-bottom:max(12px,env(safe-area-inset-bottom));}
 @media (max-width:760px),(pointer:coarse) {
  body{overflow:hidden;} #hud-top{top:max(10px,env(safe-area-inset-top));}
@@ -833,7 +832,6 @@ button,[role="button"],.dock-item,.pinned-item { touch-action:manipulation; }
  #bottom-wrapper{gap:6px;padding:8px;border-radius:16px;} #chat-input{font-size:16px;min-width:0;}
  #mode-toggle{padding:8px;font-size:10px;} #action-orb{width:42px;height:42px;}
  .message{max-width:96%;padding:12px 14px;font-size:14px;}
- #assistant-launcher{right:14px;bottom:calc(76px + env(safe-area-inset-bottom));}
  .faq-box{width:100%;max-width:100%;max-height:85dvh;overflow:auto;padding:18px;}
 }
 @media(max-width:420px){#dock-container{gap:5px;padding:0 7px}.dock-item{flex-basis:38px;width:38px;height:38px}#bottom-wrapper{gap:4px}#mode-toggle{display:none}}
@@ -913,4 +911,17 @@ button,[role="button"],.dock-item,.pinned-item { touch-action:manipulation; }
 }
 @media (prefers-reduced-motion:reduce){
  #boot-grid,.boot-ring,.boot-core,#boot-layer.boot-running:before,#boot-layer.boot-running:after{animation:none!important;}
+}
+
+
+/* Mobile app interaction: keep the taskbar and app controls reachable. */
+@media (max-width:760px),(pointer:coarse) {
+ #dock-container.dock-hidden{transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+ #windows-layer{inset:0 0 calc(66px + env(safe-area-inset-bottom)) 0;pointer-events:none;z-index:var(--z-windows);}
+ #windows-layer .window.active{pointer-events:auto!important;touch-action:pan-y;}
+ #windows-layer .window.active .win-header{position:absolute;top:0;left:0;right:0;height:48px;min-height:48px;transform:translateY(0)!important;z-index:20;touch-action:pan-y;}
+ #windows-layer .window.active .win-body{position:relative;display:block;flex:1 1 auto;margin-top:48px;height:calc(100% - 48px)!important;min-height:0;overflow:auto!important;pointer-events:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+ #windows-layer .window.active .win-body iframe{width:100%!important;height:100%!important;min-height:100%;display:block;border:0;pointer-events:auto!important;touch-action:pan-y;}
+ #windows-layer .window.active .win-controls,#windows-layer .window.active .win-btn{pointer-events:auto!important;touch-action:manipulation;}
+ #dock-container{z-index:calc(var(--z-windows) + 10);}
 }
