@@ -366,6 +366,8 @@ window.unlockSystem = function() {
     setTimeout(function() {
         scr.classList.remove('active');
         isDesktopActive = true;
+        var sfxLauncher = document.getElementById('soundboard-launcher');
+        if(sfxLauncher) sfxLauncher.style.display = 'flex';
         if(!welcomeShown) {
             showNotification(t('welcome') + ' nullsec V2', 'Workspace ready. No account required.');
             welcomeShown = true;
@@ -1903,6 +1905,7 @@ function initSoundboardOverlay() {
     launcher.id = 'soundboard-launcher';
     launcher.type = 'button';
     launcher.className = 'sfx-launcher';
+    launcher.style.display = 'none';
     launcher.setAttribute('aria-label','Open soundboard overlay');
     launcher.setAttribute('aria-expanded','false');
     launcher.innerHTML = '<i class="fas fa-wave-square" aria-hidden="true"></i><span>SFX</span>';
@@ -1952,6 +1955,7 @@ function initSoundboardOverlay() {
         }
     }
     window.toggleSoundboardOverlay = function() {
+        if(!isDesktopActive) return;
         if(panel.hidden) openPanel();
         else minimizePanel();
     };
