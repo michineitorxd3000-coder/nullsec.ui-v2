@@ -406,7 +406,25 @@
  .main-grid{gap:8px;padding-left:8px;padding-right:8px}
 }
 
-    </style>
+    
+.settings-icon{border:0;background:transparent;color:var(--term-fg-dim);font-size:17px;cursor:pointer;padding:8px;min-width:40px;min-height:40px}
+.settings-icon:hover,.settings-icon:focus-visible{color:var(--term-accent);outline:1px solid var(--term-accent)}
+#game-settings-dialog{position:fixed;inset:0;z-index:18000;margin:auto;width:min(92vw,480px);max-height:85dvh;overflow:auto;background:#07110b;color:var(--term-fg);border:1px solid var(--term-line-hot);padding:22px;box-shadow:0 0 35px #00ff9d22}
+#game-settings-dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
+.settings-heading{font-size:16px;letter-spacing:3px;margin-bottom:18px;color:var(--term-accent)}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--term-line)}
+.settings-row label{font-size:12px;line-height:1.5}
+.settings-row select{background:#020604;color:var(--term-fg);border:1px solid var(--term-line-hot);padding:10px;max-width:150px}
+.settings-help{font-size:11px;line-height:1.6;color:var(--term-fg-dim);margin:14px 0}
+.settings-close{margin-top:16px;width:100%;min-height:42px;background:transparent;color:var(--term-accent);border:1px solid var(--term-accent);cursor:pointer}
+.checkpoint-btn{background:#07110b;border:1px solid var(--term-line-hot);color:var(--term-fg);padding:8px 10px;min-height:40px;font-size:10px;letter-spacing:1px;cursor:pointer}
+.checkpoint-btn:focus-visible,.checkpoint-btn:hover{border-color:var(--term-accent);color:var(--term-accent)}
+.boot-collab{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:13px;color:var(--term-fg-dim);font-size:11px;letter-spacing:4px;text-align:center}
+.boot-collab-x{font-size:22px;line-height:1;color:var(--term-accent);text-shadow:0 0 12px var(--term-accent)}
+.boot-collab-name{font-weight:800;color:var(--term-fg);letter-spacing:3px}
+.boot-collab-tag{font-size:8px;letter-spacing:3px;color:var(--term-accent)}
+@media(max-width:760px){#game-settings-dialog{padding:16px}.settings-row{align-items:flex-start;flex-direction:column}.settings-row select{max-width:none;width:100%}.checkpoint-btn{font-size:9px;padding:7px 8px}}
+</style>
 </head>
 <body>
 
@@ -461,6 +479,11 @@
         <div class="boot-logo"><i class="fab fa-playstation"></i> NULL-PLAY</div>
         <div class="boot-line"></div>
     </div>
+    <div class="boot-collab" aria-label="NULLSEC times GN-MATH collaboration">
+        <span class="boot-collab-x">×</span>
+        <span class="boot-collab-name">GN-MATH</span>
+        <span class="boot-collab-tag">COLLAB</span>
+    </div>
     <div id="boot-status">Connecting to sources…</div>
 </div>
 
@@ -474,7 +497,7 @@
             <div class="tab" data-id="search" data-i18n="appSearch" onclick="if(window.useMouse) switchTab('search')"><i class="fas fa-search" style="margin-right: 6px;"></i>Search</div>
         </div>
         <div class="sys-icons">
-            <i class="fas fa-cog"></i>
+            <button class="settings-icon" type="button" onclick="openGameSettings()" aria-label="Game settings" title="Game settings"><i class="fas fa-cog"></i></button>
             <i class="fas fa-mouse-pointer" id="input-toggle" onclick="toggleNavMode()" title="Toggle Input Mode"></i>
             <i class="fas fa-user-circle" style="font-size: 22px; margin-left: 5px;"></i>
             <span id="clock">12:00</span>
@@ -624,11 +647,29 @@
             <strong id="game-player-title">Game</strong>
             <span class="session-timer" id="session-timer">00:00:00</span>
         </div>
-        <button class="end-btn" type="button" onclick="killGame()">CLOSE GAME</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+            <button class="checkpoint-btn" type="button" onclick="saveCurrentCheckpoint()">SAVE</button>
+            <button class="checkpoint-btn" type="button" onclick="reloadCheckpoint()">LOAD</button>
+            <button class="end-btn" type="button" onclick="killGame()">CLOSE GAME</button>
+        </div>
     </div>
     <iframe id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad; picture-in-picture; clipboard-read; clipboard-write"></iframe>
     <div class="game-player-note">Some websites block iframe embedding with browser security headers. Those titles cannot run inside this window.</div>
 </div>
+
+<dialog id="game-settings-dialog">
+    <h2 class="settings-heading">GAME SETTINGS</h2>
+    <div class="settings-row">
+        <label for="checkpoint-mode"><strong>Checkpoint mode</strong><br>Choose when NULLSEC stores game checkpoints.</label>
+        <select id="checkpoint-mode" onchange="setCheckpointMode(this.value)">
+            <option value="auto">Auto Save</option>
+            <option value="manual">Manual Save</option>
+        </select>
+    </div>
+    <p class="settings-help">Auto Save stores the latest checkpoint a compatible game sends when you close it. Manual Save stores only when you press SAVE. LOAD restores the saved checkpoint. Games must support the NULLSEC checkpoint API; games that do not expose their state cannot be rewound by the launcher.</p>
+    <p class="settings-help">Mobile controls remain available: NULLSEC detects keyboard actions, creates touch buttons, and lets you reposition them with the ⚙ control inside compatible HTML games.</p>
+    <button class="settings-close" type="button" onclick="closeGameSettings()">DONE</button>
+</dialog>
 
 <script>
 /* ============================================================
@@ -737,6 +778,89 @@ let storeCycler = null;
 let activeWin = null;
 let startT = null;
 let tInterval = null;
+let activeGame = null;
+let checkpointRequested = false;
+let checkpointClosePending = false;
+let checkpointMode = 'auto';
+try { checkpointMode = SafeStorage.local.getItem('ps_checkpoint_mode') === 'manual' ? 'manual' : 'auto'; } catch(e) {}
+function checkpointKey(game) { return 'ps_checkpoint_' + String(game && game.id || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_'); }
+function readGameCheckpoint(game) { try { return JSON.parse(SafeStorage.local.getItem(checkpointKey(game)) || 'null'); } catch(e) { return null; } }
+function writeGameCheckpoint(game, state) {
+    try {
+        var serialized=JSON.stringify(state);
+        if(typeof serialized!=='string'||serialized.length>1500000) throw new Error('Checkpoint exceeds 1.5 MB');
+        SafeStorage.local.setItem(checkpointKey(game),JSON.stringify({version:1,gameId:String(game.id),gameName:String(game.name||'Game'),savedAt:new Date().toISOString(),state:JSON.parse(serialized)}));
+        return true;
+    } catch(e) { popMsg('Checkpoint could not be saved: '+e.message,'error'); return false; }
+}
+function setCheckpointMode(mode) {
+    checkpointMode=mode==='manual'?'manual':'auto';
+    SafeStorage.local.setItem('ps_checkpoint_mode',checkpointMode);
+    popMsg(checkpointMode==='auto'?'Auto Save enabled':'Manual Save enabled');
+}
+function openGameSettings() {
+    var d=document.getElementById('game-settings-dialog'),s=document.getElementById('checkpoint-mode');
+    if(s)s.value=checkpointMode;
+    if(d&&!d.open)d.showModal();
+}
+function closeGameSettings() { var d=document.getElementById('game-settings-dialog');if(d&&d.open)d.close(); }
+function injectCheckpointAPI(source) {
+    var bridge='<script>(function(){if(window.NULLSEC_GAME)return;var listeners={save:[],restore:[]},pending={},seq=0;'+
+    'window.addEventListener("message",function(e){var d=e.data;if(!d||d.nullsecCheckpoint!==true)return;'+
+    'if(d.type==="restore")listeners.restore.forEach(function(fn){try{fn(d.state,d.savedAt)}catch(err){console.error(err)}});'+
+    'if(d.type==="load-response"){var fn=pending[d.requestId];if(fn){delete pending[d.requestId];fn(d.state||null);}}'+
+    'if(d.type==="save-request")listeners.save.forEach(function(fn){try{var state=fn();if(state!==undefined)window.NULLSEC_GAME.save(state)}catch(err){console.error(err)}});});'+
+    'window.NULLSEC_GAME={save:function(state){parent.postMessage({nullsecCheckpoint:true,type:"save",state:state},"*");},'+
+    'onSaveRequest:function(fn){if(typeof fn==="function")listeners.save.push(fn);},'+
+    'onRestore:function(fn){if(typeof fn==="function")listeners.restore.push(fn);},'+
+    'load:function(){return new Promise(function(resolve){var id="cp_"+(++seq);pending[id]=resolve;parent.postMessage({nullsecCheckpoint:true,type:"load-request",requestId:id},"*");setTimeout(function(){if(pending[id]){delete pending[id];resolve(null)}},2500);});}};'+
+    '})();<\\/script>';
+    return /<head\\b[^>]*>/i.test(source)?source.replace(/<head\\b[^>]*>/i,function(tag){return tag+bridge;}):bridge+source;
+}
+window.addEventListener('message',function(event){
+    var frame=document.getElementById('game-frame'),data=event.data;
+    if(!frame||event.source!==frame.contentWindow||!data||data.nullsecCheckpoint!==true||!activeGame)return;
+    if(data.type==='save'){
+        if(checkpointMode==='auto'||checkpointRequested){
+            if(writeGameCheckpoint(activeGame,data.state)){
+                checkpointRequested=false;
+                var note=document.querySelector('.game-player-note');
+                if(note)note.textContent='Checkpoint saved · '+new Date().toLocaleTimeString();
+                if(checkpointClosePending)finishKillGame();
+            }
+        }
+    }else if(data.type==='load-request'){
+        var saved=readGameCheckpoint(activeGame);
+        frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'load-response',requestId:data.requestId,state:saved?saved.state:null,savedAt:saved?saved.savedAt:null},'*');
+    }
+});
+function saveCurrentCheckpoint(){
+    if(!activeGame){popMsg('Launch a game first','error');return;}
+    checkpointRequested=true;
+    var frame=document.getElementById('game-frame');
+    if(frame&&frame.contentWindow)frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'save-request'},'*');
+    popMsg('Checkpoint requested · this game must implement NULLSEC_GAME.save()');
+}
+function reloadCheckpoint(){
+    if(!activeGame){popMsg('Launch a game first','error');return;}
+    var saved=readGameCheckpoint(activeGame);
+    if(!saved){popMsg('No checkpoint exists for this game yet','error');return;}
+    var frame=document.getElementById('game-frame');
+    if(frame&&frame.contentWindow){frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'restore',state:saved.state,savedAt:saved.savedAt},'*');popMsg('Checkpoint restore sent to game');}
+}
+function finishKillGame(){
+    var frame=document.getElementById('game-frame');
+    if(frame){frame.src='about:blank';frame.srcdoc='';frame.dataset.runtimeDiagnostics='';}
+    clearInterval(tInterval);startT=null;activeGame=null;checkpointRequested=false;checkpointClosePending=false;
+    var player=document.getElementById('session-overlay');if(player)player.style.display='none';
+}
+function installCheckpointRestore(frame,game){
+    frame.addEventListener('load',function(){
+        if(activeGame!==game||!frame.contentWindow)return;
+        var saved=readGameCheckpoint(game);
+        if(saved)frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'restore',state:saved.state,savedAt:saved.savedAt},'*');
+    },{once:true});
+}
 
 const STORE_CATEGORIES = ["Trending Now", "Action & Adventure", "Puzzle & Strategy", "RPG Epics", "Casual Indie"];
 
@@ -1448,6 +1572,9 @@ async function runExe(g) {
         if(!frame || !player) throw new Error("In-app player is unavailable");
         const title = document.getElementById('game-player-title');
         if(title) title.textContent = String(g.name || "Game");
+        activeGame=g;
+        checkpointRequested=false;
+        installCheckpointRestore(frame,g);
         frame.removeAttribute('src');
         frame.removeAttribute('srcdoc');
         if(g.htmlContent) {
@@ -1455,7 +1582,7 @@ async function runExe(g) {
             frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
             installRuntimeDiagnostics(frame);
             const prepared = prepareGameHTML(String(g.htmlContent));
-            frame.srcdoc = addRuntimeDiagnostics(prepared.html);
+            frame.srcdoc = addRuntimeDiagnostics(injectCheckpointAPI(prepared.html));
             const note = document.querySelector('.game-player-note');
             if(note) {
                 note.dataset.runtimeState = 'loading';
@@ -1501,16 +1628,14 @@ function tickTime() {
 }
 
 function killGame() {
-    const frame = document.getElementById('game-frame');
-    if(frame) {
-        frame.src = 'about:blank';
-        frame.srcdoc = '';
-        frame.dataset.runtimeDiagnostics = '';
+    if(activeGame&&checkpointMode==='auto'){
+        checkpointRequested=true;checkpointClosePending=true;
+        var frame=document.getElementById('game-frame');
+        if(frame&&frame.contentWindow)frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'save-request'},'*');
+        setTimeout(function(){if(checkpointClosePending)finishKillGame();},350);
+        return;
     }
-    clearInterval(tInterval);
-    startT = null;
-    const player = document.getElementById('session-overlay');
-    if(player) player.style.display = 'none';
+    finishKillGame();
 }
 
 document.getElementById('file-input').addEventListener('change', (e) => {
