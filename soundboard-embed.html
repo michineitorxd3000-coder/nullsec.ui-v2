@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020604">
-  <base href="https://cdn.jsdelivr.net/gh/genizymath/soundboard@main/">
-  <link href="style.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/gh/genizymath/soundboard@main/style.css" rel="stylesheet">
   <style>
     :root{color-scheme:dark;--ns-green:#00ff9d;--ns-fg:#c8ffe0;--ns-dim:#6c9c80;--ns-line:rgba(0,255,157,.35)}
     *{box-sizing:border-box}
@@ -17,6 +16,10 @@
     #searchInput{flex:1 1 150px;min-width:120px;min-height:34px;padding:7px 10px!important;border:1px solid var(--ns-line)!important;border-radius:2px!important;outline:none!important;background:#030a06!important;color:var(--ns-fg)!important;font:13px Rajdhani,Arial,sans-serif!important}
     input,select,textarea{accent-color:var(--ns-green)}
     #soundboard{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))!important;gap:8px!important;padding:2px!important}
+    .sound-wrapper{content-visibility:auto;contain-intrinsic-size:130px 150px}
+    .load-more-sounds{display:block;width:100%;margin:14px 0 22px;padding:12px;border:1px solid var(--ns-line);border-radius:2px;background:#07140d;color:var(--ns-green);font:700 12px Rajdhani,Arial,sans-serif;letter-spacing:1px}
+    .load-more-sounds[hidden]{display:none!important}
+
     #soundboard button,#soundboard [role="button"],#soundboard [class*="sound"],#soundboard [class*="Sound"]{border-radius:2px!important;border:1px solid rgba(0,255,157,.28)!important;background:linear-gradient(145deg,#0a1b11,#030805)!important;color:var(--ns-fg)!important;box-shadow:inset 0 0 14px rgba(0,255,157,.025)!important}
     #soundboard button:hover,#soundboard [role="button"]:hover,#soundboard [class*="sound"]:hover,#soundboard [class*="Sound"]:hover{border-color:var(--ns-green)!important;background:rgba(0,255,157,.13)!important;box-shadow:0 0 14px rgba(0,255,157,.16)!important}
     button{cursor:pointer}
@@ -33,8 +36,7 @@
     ::-webkit-scrollbar-thumb{background:#12633f;border:1px solid #00a968}
     @media(max-width:520px){body{padding:8px!important}#controls{gap:6px;padding:8px!important}#controls button{font-size:10px!important;padding:6px 8px!important}#soundboard{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}}
   </style>
-  <script src="sounds.js" type="module"></script>
-  <script src="main.js" type="module"></script>
+  <script src="soundboard-optimized.js?v=20261210-perf-33" type="module"></script>
 </head>
 <body>
   <div id="controls">
