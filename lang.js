@@ -58,9 +58,6 @@
             optimizedBg: 'Optimized Background',
             startupMode: 'Startup Mode',
             idleLock: 'Idle Lock Screen',
-            redirectConfirm: 'Redirect Confirmation',
-            tabCloak: 'Tab Cloaking',
-            panicKey: 'Panic Key',
             speakers: 'speakers'
         },
         zh: {
@@ -88,9 +85,6 @@
             optimizedBg: '优化背景',
             startupMode: '启动模式',
             idleLock: '空闲锁定',
-            redirectConfirm: '重定向确认',
-            tabCloak: '标签伪装',
-            panicKey: '紧急按键',
             speakers: '使用者'
         },
         hi: {
@@ -118,9 +112,6 @@
             optimizedBg: 'अनुकूलित पृष्ठभूमि',
             startupMode: 'स्टार्टअप मोड',
             idleLock: 'निष्क्रिय लॉक',
-            redirectConfirm: 'रीडायरेक्ट पुष्टि',
-            tabCloak: 'टैब क्लोक',
-            panicKey: 'पैनिक कुंजी',
             speakers: 'वक्ता'
         },
         es: {
@@ -148,9 +139,6 @@
             optimizedBg: 'Fondo optimizado',
             startupMode: 'Modo de inicio',
             idleLock: 'Bloqueo inactivo',
-            redirectConfirm: 'Confirmación de redirección',
-            tabCloak: 'Camuflaje de pestaña',
-            panicKey: 'Tecla de pánico',
             speakers: 'hablantes'
         },
         ar: {
@@ -178,9 +166,6 @@
             optimizedBg: 'خلفية محسّنة',
             startupMode: 'وضع البدء',
             idleLock: 'قفل الخمول',
-            redirectConfirm: 'تأكيد إعادة التوجيه',
-            tabCloak: 'تمويه التبويب',
-            panicKey: 'مفتاح الطوارئ',
             speakers: 'متحدث'
         },
         fr: {
@@ -208,9 +193,6 @@
             optimizedBg: 'Arrière-plan optimisé',
             startupMode: 'Mode de démarrage',
             idleLock: "Verrouillage d'inactivité",
-            redirectConfirm: 'Confirmation de redirection',
-            tabCloak: 'Masquage onglet',
-            panicKey: 'Touche panique',
             speakers: 'locuteurs'
         },
         bn: {
@@ -238,9 +220,6 @@
             optimizedBg: 'অপ্টিমাইজড ব্যাকগ্রাউন্ড',
             startupMode: 'স্টার্টআপ মোড',
             idleLock: 'নিষ্ক্রিয় লক',
-            redirectConfirm: 'রিডাইরেক্ট নিশ্চিতকরণ',
-            tabCloak: 'ট্যাব ক্লোক',
-            panicKey: 'প্যানিক কী',
             speakers: 'বক্তা'
         },
         pt: {
@@ -268,9 +247,6 @@
             optimizedBg: 'Fundo otimizado',
             startupMode: 'Modo de inicialização',
             idleLock: 'Bloqueio inativo',
-            redirectConfirm: 'Confirmação de redirecionamento',
-            tabCloak: 'Máscara de aba',
-            panicKey: 'Tecla de pânico',
             speakers: 'falantes'
         },
         ru: {
@@ -298,9 +274,6 @@
             optimizedBg: 'Оптимизированный фон',
             startupMode: 'Режим запуска',
             idleLock: 'Блокировка простоя',
-            redirectConfirm: 'Подтверждение перенаправления',
-            tabCloak: 'Маскировка вкладки',
-            panicKey: 'Тревожная клавиша',
             speakers: 'носителей'
         },
         ur: {
@@ -328,9 +301,6 @@
             optimizedBg: 'بہتر پس منظر',
             startupMode: 'اسٹارٹ اپ موڈ',
             idleLock: 'آئیڈل لاک',
-            redirectConfirm: 'ری ڈائریکٹ کی تصدیق',
-            tabCloak: 'ٹیب کلوک',
-            panicKey: 'پینک کی',
             speakers: 'بولنے والے'
         }
     };
