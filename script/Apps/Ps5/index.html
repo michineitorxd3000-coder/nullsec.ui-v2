@@ -910,7 +910,7 @@ async function fetchRemoteGameHTML(url) {
         const response = await fetch(url, {signal:controller.signal, cache:"no-cache"});
         if(!response.ok) throw new Error("Game source HTTP " + response.status);
         const source = await response.text();
-        if(!/<(?:!doctype\\s+html|html|head|body|canvas|script|iframe)\\b/i.test(source)) {
+        if(!/<(?:!doctype\s+html|html|head|body|canvas|script|iframe)\b/i.test(source)) {
             throw new Error("The URL returned code or text, not an HTML game document");
         }
         return source;
@@ -918,10 +918,10 @@ async function fetchRemoteGameHTML(url) {
 }
 function prepareRemoteGameDocument(source, url) {
     let html = normalizeGameHTML(source);
-    if(!/<base\\b/i.test(html)) {
+    if(!/<base\b/i.test(html)) {
         const base = '<base href="' + escapeHTML(url) + '">';
-        if(/<head\\b[^>]*>/i.test(html)) html = html.replace(/<head\\b[^>]*>/i, function(tag){ return tag + base; });
-        else html = html.replace(/<html\\b[^>]*>/i, function(tag){ return tag + '<head>' + base + '</head>'; });
+        if(/<head\b[^>]*>/i.test(html)) html = html.replace(/<head\b[^>]*>/i, function(tag){ return tag + base; });
+        else html = html.replace(/<html\b[^>]*>/i, function(tag){ return tag + '<head>' + base + '</head>'; });
     }
     return prepareGameHTML(html);
 }
@@ -1723,12 +1723,12 @@ async function runExe(g) {
         } else {
             const note = document.querySelector('.game-player-note');
             const target = new URL(g.url, window.location.href);
-            if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\\/html/i.test(target.href))) {
+            if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\/html/i.test(target.href))) {
                 throw new Error("Only HTTP, HTTPS, or HTML game content is allowed");
             }
             // CDN-hosted .html games must be fetched and parsed as HTML. Some CDNs
             // serve these files as text/plain in a direct iframe, which displays code.
-            if(target.protocol === 'https:' && target.hostname === 'cdn.jsdelivr.net' && /\\.html?$/i.test(target.pathname)) {
+            if(target.protocol === 'https:' && target.hostname === 'cdn.jsdelivr.net' && /\.html?$/i.test(target.pathname)) {
                 if(note) note.textContent = 'Preparing game HTML for the in-app runtime…';
                 try {
                     await loadRemoteHTMLGame(frame, target, note, 'Game');
