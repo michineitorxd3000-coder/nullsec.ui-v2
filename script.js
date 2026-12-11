@@ -39,18 +39,19 @@ var SafeStorage = (function() {
 
 var APPS = {
     'ciniai': {title: 'Ciri AI', path: 'script/Apps/Cini/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkLXhvns5Rrdf-XBNlWcPIRh0hlJfWnEtBWg&s', pinned: false},
-    'cine': {title: 'nullsec // HUB', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
+
     'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
-    'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html?v=20261210-mobile-18', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
-    'web': {title: 'Web Launcher', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
+    'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html?v=20261210-mobile-19', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
+
     'settings': {title: 'CONFIG', internal: true, icon: 'https://cdn.iconscout.com/icon/free/png-256/free-apple-settings-icon-svg-download-png-493162.png', pinned: true},
-    'discord': {title: 'Discord', path: 'script/Apps/Discord/index.html', icon: 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png', pinned: false},
-    'roblox': {title: 'Roblox', path: 'script/Apps/Roblox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9KvNyFWMg_bjo_q_1IVLKFWbfCeonn2qDow&s', pinned: false},
-    'VM': {title: 'Windows Virtual-Machine', path: 'script/Apps/VM/index.html', icon: 'https://static1.squarespace.com/static/68e69c83884dc82cc035a923/69454e29c6db7516b2566fca/69454e32c6db7516b256749a/1766149682532/Virtualbox_logo.png?format=original', pinned: false},
+
+
+
     'crunchyroll': {title: 'CrunchyRoll', path: 'script/Apps/Crunchy/index.html', icon: 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/a0a4547a-06c5-4740-b87a-ca9c4fa0171e/dduaesk-2b3e85d2-3116-4eb5-8260-f413d1fc670e.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9hMGE0NTQ3YS0wNmM1LTQ3NDAtYjg3YS1jYTljNGZhMDE3MWUvZGR1YWVzay0yYjNlODVkMi0zMTE2LTRlYjUtODI2MC1mNDEzZDFmYzY3MGUucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.vReffTSSKpde4w8EwFxz_CttxlLay8fXOq0goYh6rsg', pinned: false},
-    'Geforce': {title: 'GEFORCE NOW', path: 'script/Apps/Geforce/index.html', icon: 'https://play-lh.googleusercontent.com/_-b_HQXrVyyhZSHj_BoE9u_-cxkcHDH_yLX5rDjJsFMIfsCNQs9F3QP4JvEFcWaSIz0=w240-h480-rw', pinned: false},
-    'Fortnite': {title: 'Fortnite', path: 'script/Apps/Fortnite/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShiXrQ-cvZeDyQNPIZCv_hsaUCAe5j_rXJ7Q&s', pinned: false},
-    'Xbox': {title: 'Xbox', path: 'script/Apps/Xbox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRknRQh-WRK4F75YB3EAlfrsqAk66Xjn45sBg&s', pinned: false},
+    'soundboard': {title: 'Soundboard', internal: true, icon: '', pinned: false},
+
+
+
 };
 
 var savedPins = SafeStorage.local.getItem('c_pins_v2');
@@ -173,8 +174,8 @@ var activeCtxId = null;
 
 async function loadDynamicResources() {
     renderUI();
+    renderHomeApps();
     initMatrixRain();
-    setupAppContextMenu();
     applyBrightness();
 }
 
@@ -186,28 +187,39 @@ document.addEventListener("DOMContentLoaded", function() {
     } else {
         bootLayer.style.display = 'block';
     }
-    loadDesktop();
     updateSidebarData();
 });
 
 function renderUI() {
     var dock = document.getElementById('dock-container');
-    var dHTML = '<div class="dock-item" onclick="openTerminal()" title="Terminal" style="font-family:var(--font-main,\'JetBrains Mono\',monospace);font-weight:800;color:var(--term-accent,#00ff9d);font-size:20px;text-shadow:0 0 8px var(--term-accent,#00ff9d);letter-spacing:-1px;">&gt;_</div><div class="dock-sep"></div><div class="dock-item" onclick="toggleAppDrawer()"><svg width="24" height="24" viewBox="0 0 24 24" fill="#00ff9d"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg></div><div class="dock-sep"></div>';
-
-    var pGrid = document.getElementById('pinned-grid');
-    var pHTML = '';
-
-    for(var id in APPS) {
-        if(APPS[id].pinned) {
-            dHTML += '<div class="dock-item" data-id="'+id+'" onpointerdown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
-            pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
-        }
-    }
-
-    dock.innerHTML = dHTML;
-    pGrid.innerHTML = pHTML;
-    populateDrawer();
+    if(!dock) return;
+    dock.innerHTML = '<div class="dock-item home-terminal-launch" onclick="openTerminal()" title="Terminal" aria-label="Open Terminal">&gt;_</div>';
 }
+function renderHomeApps(filter) {
+    var grid=document.getElementById('home-app-grid');
+    if(!grid)return;
+    var q=String(filter||'').trim().toLowerCase();
+    grid.textContent='';
+    Object.keys(APPS).forEach(function(id){
+        var app=APPS[id];
+        if(q&&!app.title.toLowerCase().includes(q))return;
+        var tile=document.createElement('button');
+        tile.type='button';tile.className='home-app-tile';tile.dataset.id=id;
+        if(id==='soundboard'){
+            tile.innerHTML='<span class="home-app-icon soundboard-icon"><i class="fas fa-wave-square" aria-hidden="true"></i></span><span class="home-app-name">Soundboard</span><span class="home-app-state">COMING NEXT</span>';
+        }else{
+            tile.innerHTML='<span class="home-app-icon"><img src="'+app.icon+'" alt=""></span><span class="home-app-name"></span>';
+            tile.querySelector('.home-app-name').textContent=app.title;
+        }
+        tile.addEventListener('click',function(){toggleApp(id);});
+        grid.appendChild(tile);
+    });
+    var empty=document.getElementById('home-app-empty');
+    if(empty)empty.hidden=grid.children.length!==0;
+}
+var homeSearchTimer=null;
+function filterHomeApps(value){clearTimeout(homeSearchTimer);homeSearchTimer=setTimeout(function(){renderHomeApps(value);},60);}
+
 
 function openDockCtx(e, id) {
     e.preventDefault(); e.stopPropagation();
@@ -418,45 +430,10 @@ function updateSidebarData() {
 }
 setInterval(updateSidebarData, 5000);
 
-function populateDrawer() {
-    var g = document.getElementById('drawer-grid');
-    g.innerHTML = '';
-    for(var key in APPS) {
-        var a = APPS[key];
-        var d = document.createElement('div');
-        d.className = 'drawer-item';
-        d.dataset.id = key;
-        d.innerHTML = '<img src="' + a.icon + '" style="pointer-events:none;"><span>' + a.title + '</span>';
-        d.onpointerdown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
-        d.onclick = function(e) {
-            if(!DragSystem.isDragMove) { toggleApp(this.dataset.id); toggleAppDrawer(); }
-        };
-        d.oncontextmenu = function(e) { openDrawerCtx(e, this.dataset.id); };
-        g.appendChild(d);
-    }
-}
-
-function filterDrawer(val) {
-    var items = document.querySelectorAll('.drawer-item');
-    var q = val.toLowerCase();
-    for(var i=0; i<items.length; i++) {
-        var txt = items[i].innerText.toLowerCase();
-        items[i].style.display = txt.includes(q) ? 'flex' : 'none';
-    }
-}
-
-function toggleAppDrawer() {
-    var d = document.getElementById('app-drawer');
-    if(d.classList.contains('open')) {
-        d.classList.remove('open');
-        setTimeout(function(){ d.style.display='none'; }, 300);
-    } else {
-        d.style.display = 'block';
-        setTimeout(function(){ d.classList.add('open'); }, 10);
-    }
-}
 
 function toggleApp(id) {
+    if(id==='soundboard'){showNotification('Soundboard','Soundboard is the next module to build.');return;}
+    if(!APPS[id])return;
     var w = document.getElementById('win-' + id);
     if(w) {
         if(w.classList.contains('minimized')) {
@@ -496,6 +473,10 @@ function openWindow(id) {
         win.innerHTML = '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
         layer.appendChild(win);
 
+        if(dat.internal && id === 'soundboard') {
+            var sf=document.getElementById('frame-'+id);
+            if(sf)sf.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;background:#050807;color:#7dffb0;font:14px ui-monospace,monospace;display:grid;place-items:center;text-align:center}main{padding:32px}h1{color:#00ff9d;letter-spacing:4px}p{color:#78a88e}</style></head><body><main><h1>SOUNDBOARD</h1><p>MODULE RESERVED — BUILD STARTS AFTER THE HOME SCREEN REDESIGN.</p></main></body></html>';
+        }
         if(dat.internal && id === 'settings') {
             var f = document.getElementById('frame-' + id);
             if(f) {
