@@ -734,7 +734,6 @@ const NOAH_GAMES = [
     { title: "FNAF", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/166.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/164.jpg" },
     { title: "Plants vs Zombies", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/197.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/148.jpg" },
     { title: "Getting Over It", url: "https://script.google.com/macros/s/AKfycbw2YH3dPJE1XWPOXBnR4UOidr3vX8fgY0ZIyWj1Bmx9Lcty0e1bfUOYwPJ02lviN2Hb/exec?game=72.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/198.jpg" },
-    { title: "Minecraft 1.12.1", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/164.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/291.jpg" },
     { title: "Friday Night Funkin", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/195.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/151.jpg" },
     { title: "Bendy and the Ink Machine", url: "https://script.google.com/macros/s/AKfycby_6uwHt90FuvgGfTLTHhveJVw0nEJ_bMxq8GTaA1KjFfpmu0g08RlArFt61GAw7WOw/exec?game=374", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/374.jpg" },
     { title: "Doki Doki Literature Club", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/73.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/199.jpg" }
@@ -1710,16 +1709,24 @@ async function runExe(g) {
             if(target.protocol !== 'https:' || target.hostname !== 'cdn.jsdelivr.net' || !target.pathname.includes('/gh/freebuisness/html@')) {
                 throw new Error('GN-MATH game URL failed source validation');
             }
-            try {
-                if(note) note.textContent = 'Preparing GN-MATH game for the in-app HTML runtime…';
-                await loadRemoteHTMLGame(frame, target, note, 'GN-MATH');
-            } catch(fetchError) {
-                console.warn('GN-MATH source fetch fallback:',fetchError);
+            // Eaglercraft stores worlds through browser storage in external scripts.
+            // Load it at its own CDN origin so IndexedDB/localStorage are not blocked
+            // by the opaque origin of a sandboxed srcdoc document.
+            if(g.sourceAuthor === 'lax1dude' && /minecraft/i.test(String(g.name || ''))) {
                 frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
                 frame.src = target.href;
-                if(note) note.textContent = 'GN-MATH HTML fetch was blocked. Trying the original game URL; this source may not support in-app embedding.';
+                if(note) note.textContent = 'Minecraft browser client · running from its isolated game origin so world storage can work. Touch controls and checkpoints depend on the client.';
+            } else {
+                try {
+                    if(note) note.textContent = 'Preparing GN-MATH game for the in-app HTML runtime…';
+                    await loadRemoteHTMLGame(frame, target, note, 'GN-MATH');
+                } catch(fetchError) {
+                    console.warn('GN-MATH source fetch fallback:',fetchError);
+                    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                    frame.src = target.href;
+                    if(note) note.textContent = 'GN-MATH HTML fetch was blocked. Trying the original game URL; this source may not support in-app embedding.';
+                }
             }
-
         } else {
             const note = document.querySelector('.game-player-note');
             const target = new URL(g.url, window.location.href);
