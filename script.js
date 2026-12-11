@@ -253,25 +253,76 @@ document.addEventListener('keydown', function(e) {
 });
 
 var bootTimer = null;
+var bootProgressTimer = null;
+var bootHoldTimer = null;
 function startBootSequence() {
     if(!bootActive)return;
     if(sysConfig.bootMode==='lock'){skipBootSequence();return;}
-    var layer=document.getElementById('boot-layer'),content=document.getElementById('boot-content');
-    if(content)content.style.display='none';if(layer)layer.classList.add('boot-running');
-    clearTimeout(bootTimer);bootTimer=setTimeout(skipBootSequence,sysConfig.bootMode==='fast'?1400:3600);
+    var layer=document.getElementById('boot-layer');
+    var content=document.getElementById('boot-content');
+    var runtime=document.getElementById('boot-runtime');
+    if(content)content.style.display='none';
+    if(layer)layer.classList.add('boot-running');
+    if(runtime)runtime.classList.add('is-active');
+    var fill=document.getElementById('boot-progress-fill');
+    var percent=document.getElementById('boot-percent');
+    var status=document.getElementById('boot-statusline');
+    var messages=[
+        'ESTABLISHING SYSTEM ENVIRONMENT',
+        'LOADING INTERFACE MODULES',
+        'INITIALIZING MATRIX ENGINE',
+        'CALIBRATING DISPLAY LAYERS',
+        'WORKSPACE READY'
+    ];
+    var duration=sysConfig.bootMode==='fast'?1400:3600;
+    var started=Date.now();
+    clearTimeout(bootTimer);
+    clearInterval(bootProgressTimer);
+    bootProgressTimer=setInterval(function(){
+        var progress=Math.min(1,(Date.now()-started)/duration);
+        var pct=Math.round(progress*100);
+        if(fill)fill.style.width=pct+'%';
+        if(percent)percent.textContent=String(pct).padStart(2,'0')+'%';
+        var stage=Math.min(messages.length-1,Math.floor(progress*messages.length));
+        if(status&&status.textContent!==messages[stage])status.textContent=messages[stage];
+    },40);
+    bootTimer=setTimeout(skipBootSequence,duration);
 }
 function skipBootSequence() {
-    if(!bootActive)return;bootActive=false;clearTimeout(bootTimer);
+    if(!bootActive)return;
+    bootActive=false;
+    clearTimeout(bootTimer);
+    clearInterval(bootProgressTimer);
+    clearTimeout(bootHoldTimer);
     var layer=document.getElementById('boot-layer');
-    if(layer){layer.style.opacity='0';var lock=document.getElementById('lock-screen');if(lock)lock.classList.add('active');setTimeout(function(){layer.style.display='none';},600);updateClock();}
+    if(layer){
+        layer.classList.remove('boot-holding');
+        layer.style.opacity='0';
+        var lock=document.getElementById('lock-screen');
+        if(lock)lock.classList.add('active');
+        setTimeout(function(){layer.style.display='none';},600);
+        updateClock();
+    }
 }
-var bootHoldTimer=null;
 document.addEventListener('pointerdown',function(e){
     var layer=document.getElementById('boot-layer');
-    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer)return;
-    clearTimeout(bootHoldTimer);bootHoldTimer=setTimeout(skipBootSequence,2000);
+    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer||
+       !layer.classList.contains('boot-running')||!layer.contains(e.target))return;
+    clearTimeout(bootHoldTimer);
+    layer.classList.add('boot-holding');
+    bootHoldTimer=setTimeout(function(){
+        layer.classList.remove('boot-holding');
+        skipBootSequence();
+    },2500);
 });
-['pointerup','pointercancel','pointerleave'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(bootHoldTimer);bootHoldTimer=null;});});
+['pointerup','pointercancel','pointerleave'].forEach(function(type){
+    document.addEventListener(type,function(){
+        clearTimeout(bootHoldTimer);
+        bootHoldTimer=null;
+        var layer=document.getElementById('boot-layer');
+        if(layer)layer.classList.remove('boot-holding');
+    });
+});
 
 
 function showNotification(title,msg) {
