@@ -1,4 +1,7 @@
-# NULLSEC.UI V2
+# Nullsec Desktop v2.1
+
+**Current release:** `2.1.0` (Version 2.1)
+
 
 **Nullsec is a browser-based desktop/workspace experience** built around a terminal-inspired interface. It brings a desktop-style home screen, app launchers, windowed tools, a game library, media features, system-style controls, and Ciri AI into one web project. It is designed to run in a modern browser and can also be hosted as a static website.
 
