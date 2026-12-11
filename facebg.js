@@ -17,6 +17,7 @@
     var ctx = null;
     var particleCanvas = null;
     var particleCtx = null;
+    var particleLayerDirty = true;
     var running = false;
     var rafId = null;
     var lastDraw = 0;
@@ -43,7 +44,8 @@
         canvas.height = window.innerHeight;
         particleCanvas.width = canvas.width;
         particleCanvas.height = canvas.height;
-        renderParticleLayer();
+        particleLayerDirty = true;
+        if(running) renderParticleLayer();
     }
 
     /* Build the expensive particle field once per size change, not 5.5 times per second. */
@@ -115,6 +117,7 @@
             var size = Math.random() > 0.95 ? (Math.random() * 2 + 2) * scale : Math.max(1, scale);
             particleCtx.fillRect(x, y, size, size);
         }
+        particleLayerDirty = false;
     }
 
     function drawFace() {
@@ -147,7 +150,7 @@
     }
 
     function loop(ts) {
-        if(!running) return;
+        if(!running || document.hidden) { rafId = null; return; }
         if(ts - lastDraw > FRAME_INTERVAL) {
             drawFace();
             lastDraw = ts;
@@ -157,10 +160,11 @@
 
     function enable() {
         ensureCanvas();
-        canvas.style.display = 'block';
         running = true;
+        if(particleLayerDirty) renderParticleLayer();
+        canvas.style.display = 'block';
         try { localStorage.setItem(STORAGE_KEY, 'on'); } catch(e) {}
-        if(!rafId) rafId = requestAnimationFrame(loop);
+        if(!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
     }
 
     function disable() {
@@ -186,6 +190,14 @@
         try { stored = localStorage.getItem(STORAGE_KEY); } catch(e) {}
         if(stored === 'on') enable();
     }
+
+    document.addEventListener('visibilitychange', function(){
+        if(document.hidden){
+            if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+        }else if(running && !rafId){
+            rafId=requestAnimationFrame(loop);
+        }
+    });
 
     window.NullsecFaceBG = {
         enable: enable,
