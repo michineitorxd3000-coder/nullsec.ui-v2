@@ -142,7 +142,6 @@ function drawMatrix(){
         if(matrixDropVY[i]!==0||matrixDropVX[i]!==0){
             x+=matrixDropVX[i];y+=matrixDropVY[i];matrixDropVY[i]+=0.14;matrixDropVX[i]*=0.985;
             matrixDropX[i]=x;matrixDrops[i]=y;
-            if(y>matrixDrops[i-1]&&false){} 
             if(y>window.innerHeight+40||Math.abs(x-matrixBaseX[i])>150){matrixDropX[i]=matrixBaseX[i];matrixDrops[i]=Math.random()*-160;matrixDropVX[i]=0;matrixDropVY[i]=0;}
         }else{y+=0.65;matrixDrops[i]=y;}
         x=matrixDropX[i];y=matrixDrops[i];
