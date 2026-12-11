@@ -1808,8 +1808,9 @@ function runExe(game) {
         var target;
         try { target = new URL(game.url, window.location.href); } catch(e) { throw new Error('Invalid game URL'); }
         if(target.protocol !== 'https:' && target.protocol !== 'http:') throw new Error('Only HTTP and HTTPS game links are allowed');
-        var w = window.open('', '_blank', 'noopener');
+        var w = window.open('', '_blank');
         if(!w) { printTerm('Browser blocked the popup. Allow popups for this page.', 'warn'); return; }
+        w.opener = null;
         var doc = w.document;
         doc.title = String(game.name || 'Game');
         doc.documentElement.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
