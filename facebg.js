@@ -15,6 +15,8 @@
     var STORAGE_KEY = 'nullsec_facebg_v1';
     var canvas = null;
     var ctx = null;
+    var particleCanvas = null;
+    var particleCtx = null;
     var running = false;
     var rafId = null;
     var lastDraw = 0;
@@ -29,21 +31,27 @@
         /* Insert as the very first child of body so it sits behind everything */
         document.body.insertBefore(canvas, document.body.firstChild);
         ctx = canvas.getContext('2d');
+        particleCanvas = document.createElement('canvas');
+        particleCtx = particleCanvas.getContext('2d');
         resize();
         window.addEventListener('resize', resize);
     }
 
     function resize() {
-        if(!canvas) return;
+        if(!canvas || !particleCanvas) return;
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+        particleCanvas.width = canvas.width;
+        particleCanvas.height = canvas.height;
+        renderParticleLayer();
     }
 
-    function drawFace() {
-        if(!canvas || !ctx) return;
-        var w = canvas.width;
-        var h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+    /* Build the expensive particle field once per size change, not 5.5 times per second. */
+    function renderParticleLayer() {
+        if(!particleCtx || !particleCanvas) return;
+        var w = particleCanvas.width;
+        var h = particleCanvas.height;
+        particleCtx.clearRect(0, 0, w, h);
 
         var scale = Math.min(w, h) / 800;
         var cx = w / 2;
@@ -59,16 +67,14 @@
         var bodyRX = 120 * scale;
         var bodyRY = 195 * scale;
 
-        /* 1. Mass (solid ellipses for volume) */
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.ellipse(headCX, headCY, headRX, headRY, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(bodyCX, bodyCY, bodyRX, bodyRY, -0.1, 0, Math.PI * 2);
-        ctx.fill();
+        particleCtx.fillStyle = '#000000';
+        particleCtx.beginPath();
+        particleCtx.ellipse(headCX, headCY, headRX, headRY, 0.2, 0, Math.PI * 2);
+        particleCtx.fill();
+        particleCtx.beginPath();
+        particleCtx.ellipse(bodyCX, bodyCY, bodyRX, bodyRY, -0.1, 0, Math.PI * 2);
+        particleCtx.fill();
 
-        /* 2. Particles */
         for(var i = 0; i < PARTICLE_COUNT; i++) {
             var isTop = Math.random() > 0.45;
             var pcx = isTop ? headCX : bodyCX;
@@ -78,7 +84,6 @@
 
             var angle = Math.random() * Math.PI * 2;
             var r = Math.pow(Math.random(), 0.5);
-
             var x = pcx + Math.cos(angle) * prx * r;
             var y = pcy + Math.sin(angle) * pry * r;
 
@@ -88,7 +93,6 @@
 
             var distToCenter = Math.sqrt((x - pcx) * (x - pcx) + (y - pcy) * (y - pcy));
             var edgeFactor = distToCenter / prx;
-
             var color;
             var isWhite = Math.random();
             var isRed = Math.random();
@@ -107,12 +111,23 @@
                 else color = '#000000';
             }
 
-            ctx.fillStyle = color;
+            particleCtx.fillStyle = color;
             var size = Math.random() > 0.95 ? (Math.random() * 2 + 2) * scale : Math.max(1, scale);
-            ctx.fillRect(x, y, size, size);
+            particleCtx.fillRect(x, y, size, size);
         }
+    }
 
-        /* 3. Faint red glow on left edge */
+    function drawFace() {
+        if(!canvas || !ctx || !particleCanvas) return;
+        var w = canvas.width;
+        var h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(particleCanvas, 0, 0);
+
+        var scale = Math.min(w, h) / 800;
+        var cx = w / 2;
+        var cy = h / 2;
+
         var grad = ctx.createLinearGradient(0, 0, w, 0);
         grad.addColorStop(0, 'rgba(255, 0, 0, 0.15)');
         grad.addColorStop(0.4, 'rgba(0, 0, 0, 0)');
@@ -121,7 +136,6 @@
         ctx.fillRect(0, 0, w, h);
         ctx.globalCompositeOperation = 'source-over';
 
-        /* 4. Occasional glitch lines */
         for(var g = 0; g < 12; g++) {
             var gy = cy + (Math.random() - 0.5) * 600 * scale;
             var gx = cx + (Math.random() - 0.5) * 500 * scale;
