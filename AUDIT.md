@@ -69,6 +69,10 @@
 7. **Electron packaging:** The repository's `package.json` does not currently define an Electron dependency or start/build scripts. The Electron entry point was hardened, but desktop packaging still needs a reproducible dependency/build setup.
 8. **Automated tests:** The repository has no existing test suite or test scripts. A syntax/lint/build pipeline has not been run.
 
-## Release gate
+## Publication status
 
-Do not merge to `main`, enable deployment from this preview branch, or publish until the owner has inspected the preview and the remaining runtime checks have passed.
+The owner reviewed the preview and approved public testing. The preview branch was merged into `main` in pull request #1. Static GitHub repository contents are public. GitHub Pages is enabled for this repository, but the Pages build/source configuration and live site response have not been independently verified. The application has not been runtime-tested across real desktop/mobile browsers; report issues against the public `main` branch and fix them in follow-up commits.
+
+## Remaining release limitations
+
+Do not describe this build as production-validated. The remaining runtime checks, hosted AI backend, and third-party game compatibility limitations above still apply.
