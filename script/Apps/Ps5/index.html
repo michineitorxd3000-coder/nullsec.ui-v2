@@ -1582,6 +1582,10 @@ function renderMoreStore(){
   const idx=rendered+i;
   if(idx%8===0){const h=document.createElement('div');h.className='store-section-title span-full';h.textContent=STORE_CATEGORIES[(idx/8)%STORE_CATEGORIES.length];frag.appendChild(h);}
   const item=document.createElement('div');item.className='grid-item store-focusable '+(idx&&idx%7===0?'wide':idx&&idx%11===0?'large':'');item.id='store-card-'+idx;
+  let longPressTimer=null,longPressTriggered=false;
+  item.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;longPressTriggered=false;longPressTimer=setTimeout(()=>{longPressTriggered=true;const grp=getStoreData().filter(v=>storeTitleKey(v.name)===storeTitleKey(g.name));if(grp.some(v=>v.source==='GN-MATH')&&grp.some(v=>v.source!=='GN-MATH'))showStoreSourceMenu(grp,e.clientX,e.clientY);},550);});
+  ['pointerup','pointerleave','pointercancel'].forEach(type=>item.addEventListener(type,()=>clearTimeout(longPressTimer)));
+  item.addEventListener('click',e=>{if(longPressTriggered){e.preventDefault();e.stopImmediatePropagation();longPressTriggered=false;}},true);
   item.onclick=e=>g.isStorePreset?openStorePreset(g,e.clientX||innerWidth/2,e.clientY||innerHeight/2):buyStuff(g);
   item.oncontextmenu=e=>{e.preventDefault();const grp=getStoreData().filter(v=>storeTitleKey(v.name)===storeTitleKey(g.name));if(grp.some(v=>v.source==='GN-MATH')&&grp.some(v=>v.source!=='GN-MATH'))showStoreSourceMenu(grp,e.clientX,e.clientY);};
   item.onmouseenter=()=>{if(useMouse)storeIndex=Array.from(document.querySelectorAll('.store-focusable')).indexOf(item);};
