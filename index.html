@@ -243,73 +243,11 @@
   
   <section class="config__category"><i class="fas fa-microchip"></i> PERFORMANCE</section>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-film config__icon"></i>
-      <div class="config__text"><strong>Optimized Background</strong><small>Disables matrix rain to save resources</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
-  </div>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-bolt config__icon"></i>
-      <div class="config__text"><strong>Fast Boot</strong><small>Skips the startup sequence</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-boot" onchange="window.parent.updateSysSetting('shortBoot',this.checked)"><span class="slider"></span></label>
-  </div>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-lock config__icon"></i>
-      <div class="config__text"><strong>Idle Lock Screen</strong><small>Locks system when away for 3 minutes</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
-  </div>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-shield-alt config__icon"></i>
-      <div class="config__text"><strong>Redirect Confirmation</strong><small>Helps protect against GoGuardian</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-redir" onchange="window.parent.updateSysSetting('redirectConfirm',this.checked)"><span class="slider"></span></label>
-  </div>
 
   <section class="config__category"><i class="fas fa-ghost"></i> VISUALS</section>
 
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-user-secret config__icon"></i>
-      <div class="config__text"><strong>Face Background</strong><small>Particle face layer behind desktop</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-facebg" onchange="window.parent.toggleFaceBg(this.checked)"><span class="slider"></span></label>
-  </div>
-
-  <section class="config__category"><i class="fas fa-user-secret"></i> CLOAKING & STEALTH</section>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-mask config__icon"></i>
-      <div class="config__text"><strong>Tab Cloak</strong><small>Disguises the OS tab name and icon</small></div>
-    </div>
-    <select class="config__select" id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-      <option value="none">None (nullsec)</option>
-      <option value="google">Google</option>
-      <option value="drive">Google Drive</option>
-      <option value="canvas">Canvas</option>
-      <option value="classroom">Google Classroom</option>
-    </select>
-  </div>
-
-  <section class="config__category"><i class="fas fa-keyboard"></i> SHORTCUTS & LINKS</section>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-exclamation-triangle config__icon"></i>
-      <div class="config__text"><strong>Panic Key</strong><small>Quick close tab key</small></div>
-    </div>
-    <input type="text" id="panic-input" class="config__input-sm" maxlength="1" onkeyup="window.parent.updateSysSetting('panicKey',this.value)">
-  </div>
   
   <div class="config__card config__card--clickable" onclick="window.open('https://discord.gg/bQCRJgtC74','_blank')" role="button" tabindex="0">
     <div class="config__info">
