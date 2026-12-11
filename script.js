@@ -1895,7 +1895,7 @@ function applyBrightness() {
 
 
 /* ============================================================
-   FLOATING SOUNDBOARD OVERLAY
+   FLOATING SOUNDBOARD — SFXMINT REST API
    ============================================================ */
 var soundboardOverlayState = { ready:false, dragging:false, offsetX:0, offsetY:0 };
 function initSoundboardOverlay() {
@@ -1915,32 +1915,49 @@ function initSoundboardOverlay() {
     panel.className = 'sfx-panel';
     panel.hidden = true;
     panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-label','Soundboard overlay');
+    panel.setAttribute('aria-label','Sound effects deck');
     panel.innerHTML = [
         '<header class="sfx-header" id="sfx-drag-handle">',
-          '<div class="sfx-heading"><span class="sfx-live-dot"></span><div><strong>SOUND DECK</strong><small>FLOATING AUDIO PANEL</small></div></div>',
+          '<div class="sfx-heading"><span class="sfx-live-dot"></span><div><strong>SOUND DECK</strong><small>SFXMINT REST API · CC0 LIBRARY</small></div></div>',
           '<div class="sfx-controls">',
-            '<a class="sfx-control" href="https://www.lotsofsounds.com/soundboard" target="_blank" rel="noopener noreferrer" title="Open sound library" aria-label="Open sound library"><i class="fas fa-arrow-up-right-from-square"></i></a>',
+            '<a class="sfx-control" href="https://github.com/sfxmint/sfxmint-mcp" target="_blank" rel="noopener noreferrer" title="Open API source" aria-label="Open API source"><i class="fab fa-github"></i></a>',
             '<button class="sfx-control" type="button" id="sfx-minimize" aria-label="Minimize soundboard" title="Minimize">−</button>',
             '<button class="sfx-control sfx-close" type="button" id="sfx-close" aria-label="Close soundboard" title="Close">×</button>',
           '</div>',
         '</header>',
-        '<div class="sfx-source-row"><span>CC0 SOUND EFFECTS</span><a href="https://www.lotsofsounds.com/soundboard" target="_blank" rel="noopener noreferrer">LOTS OF SOUNDS ↗</a></div>',
-        '<iframe id="sfx-library-frame" title="Lots of Sounds CC0 soundboard" loading="lazy" allow="autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
+        '<div class="sfx-api-config">',
+          '<label for="sfx-api-key">API KEY <span>OPTIONAL · STAYS IN THIS TAB</span></label>',
+          '<div class="sfx-key-row"><input id="sfx-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your free SFXMint key (optional)"><button id="sfx-key-toggle" type="button">SHOW</button></div>',
+          '<small>Search and MP3 previews work without a key. A key raises the API lookup limit.</small>',
+        '</div>',
+        '<form class="sfx-search" id="sfx-search-form">',
+          '<input id="sfx-search-input" type="search" maxlength="100" placeholder="Search sounds: laugh, bruh, airhorn..." aria-label="Search sound effects" required>',
+          '<button type="submit" id="sfx-search-button">SEARCH</button>',
+        '</form>',
+        '<div class="sfx-status" id="sfx-status" role="status">READY · SEARCH THE CC0 SOUND LIBRARY</div>',
+        '<div class="sfx-results" id="sfx-results"><div class="sfx-empty">Search for a sound to load results.</div></div>',
         '<footer class="sfx-footer"><span>DRAG HEADER TO MOVE</span><span>CTRL + SHIFT + S TO TOGGLE</span></footer>'
     ].join('');
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
 
-    var frame = panel.querySelector('#sfx-library-frame');
+    var keyInput = panel.querySelector('#sfx-api-key');
+    var searchInput = panel.querySelector('#sfx-search-input');
+    var searchButton = panel.querySelector('#sfx-search-button');
+    var results = panel.querySelector('#sfx-results');
+    var status = panel.querySelector('#sfx-status');
+    var activeAudio = null;
+    var activeButton = null;
+    function setStatus(message){status.textContent=message;}
+    function stopAudio(){
+        if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;activeAudio=null;}
+        if(activeButton){activeButton.textContent='PLAY';activeButton.classList.remove('is-playing');activeButton=null;}
+    }
     function openPanel() {
         panel.hidden = false;
         launcher.setAttribute('aria-expanded','true');
         launcher.classList.add('is-active');
-        if(frame && !frame.dataset.loaded) {
-            frame.src = 'https://www.lotsofsounds.com/soundboard';
-            frame.dataset.loaded = '1';
-        }
+        if(!searchInput.value.trim()) searchInput.focus();
     }
     function minimizePanel() {
         panel.hidden = true;
@@ -1949,9 +1966,92 @@ function initSoundboardOverlay() {
     }
     function closePanel() {
         minimizePanel();
-        if(frame) {
-            frame.src = 'about:blank';
-            delete frame.dataset.loaded;
+        stopAudio();
+    }
+    function getSounds(payload){
+        if(Array.isArray(payload))return payload;
+        if(payload&&Array.isArray(payload.data))return payload.data;
+        if(payload&&Array.isArray(payload.results))return payload.results;
+        if(payload&&Array.isArray(payload.sounds))return payload.sounds;
+        if(payload&&Array.isArray(payload.candidates))return payload.candidates;
+        return [];
+    }
+    function renderSounds(sounds){
+        results.replaceChildren();
+        if(!sounds.length){
+            var empty=document.createElement('div');
+            empty.className='sfx-empty';
+            empty.textContent='No matching sounds. Try a shorter search.';
+            results.appendChild(empty);
+            return;
+        }
+        sounds.forEach(function(sound){
+            var url=sound.mp3_url||(sound.urls&&sound.urls.mp3)||sound.preview_url||'';
+            var title=sound.title||sound.name||sound.slug||'Untitled sound';
+            var duration=Number(sound.duration_ms||0);
+            var row=document.createElement('article');
+            row.className='sfx-result';
+            var info=document.createElement('div');
+            info.className='sfx-result-info';
+            var name=document.createElement('strong');
+            name.textContent=title;
+            var meta=document.createElement('small');
+            meta.textContent=(duration?((duration/1000).toFixed(1)+' SEC · '):'')+(sound.license||'CC0-1.0');
+            info.append(name,meta);
+            var actions=document.createElement('div');
+            actions.className='sfx-result-actions';
+            var play=document.createElement('button');
+            play.type='button';play.className='sfx-play';play.textContent='PLAY';
+            play.disabled=!url;
+            play.addEventListener('click',function(){
+                if(!url)return;
+                if(activeButton===play){stopAudio();return;}
+                stopAudio();
+                activeAudio=new Audio(url);
+                activeButton=play;
+                play.textContent='STOP';play.classList.add('is-playing');
+                activeAudio.addEventListener('ended',stopAudio,{once:true});
+                activeAudio.addEventListener('error',function(){stopAudio();setStatus('PLAYBACK FAILED · TRY ANOTHER RESULT');},{once:true});
+                activeAudio.play().then(function(){setStatus('PLAYING · '+title);}).catch(function(){stopAudio();setStatus('BROWSER BLOCKED PLAYBACK · PRESS PLAY AGAIN');});
+            });
+            actions.appendChild(play);
+            var page=sound.page_url||sound.url;
+            if(page){
+                var link=document.createElement('a');
+                link.className='sfx-page-link';link.href=page;link.target='_blank';link.rel='noopener noreferrer';link.textContent='INFO';
+                actions.appendChild(link);
+            }
+            row.append(info,actions);
+            results.appendChild(row);
+        });
+    }
+    async function searchSounds(query){
+        var q=String(query||'').trim();
+        if(!q)return;
+        stopAudio();
+        searchButton.disabled=true;
+        searchButton.textContent='...';
+        setStatus('QUERYING SFXMINT API...');
+        results.replaceChildren();
+        var headers={};
+        var apiKey=keyInput.value.trim();
+        if(apiKey)headers.Authorization='Bearer '+apiKey;
+        try{
+            var response=await fetch('https://sfxmint.com/api/v1/search?q='+encodeURIComponent(q)+'&limit=12',{method:'GET',headers:headers});
+            var payload=await response.json();
+            if(!response.ok)throw new Error((payload&&payload.message)||('API ERROR '+response.status));
+            var sounds=getSounds(payload);
+            renderSounds(sounds);
+            setStatus(sounds.length+' RESULTS · CC0 SOUND EFFECTS');
+        }catch(error){
+            var msg=document.createElement('div');
+            msg.className='sfx-empty';
+            msg.textContent='API request failed: '+(error&&error.message?error.message:'network error')+'. Check the connection or try again.';
+            results.replaceChildren(msg);
+            setStatus('API CONNECTION ERROR');
+        }finally{
+            searchButton.disabled=false;
+            searchButton.textContent='SEARCH';
         }
     }
     window.toggleSoundboardOverlay = function() {
@@ -1959,51 +2059,50 @@ function initSoundboardOverlay() {
         if(panel.hidden) openPanel();
         else minimizePanel();
     };
-    launcher.addEventListener('click',function() {
-        if(panel.hidden) openPanel();
-        else minimizePanel();
-    });
+    launcher.addEventListener('click',function(){if(panel.hidden)openPanel();else minimizePanel();});
     panel.querySelector('#sfx-minimize').addEventListener('click',minimizePanel);
     panel.querySelector('#sfx-close').addEventListener('click',closePanel);
+    panel.querySelector('#sfx-key-toggle').addEventListener('click',function(){
+        var visible=keyInput.type==='text';
+        keyInput.type=visible?'password':'text';
+        this.textContent=visible?'SHOW':'HIDE';
+    });
+    panel.querySelector('#sfx-search-form').addEventListener('submit',function(e){e.preventDefault();searchSounds(searchInput.value);});
 
     var handle = panel.querySelector('#sfx-drag-handle');
     handle.addEventListener('pointerdown',function(e) {
         if(e.target.closest('button,a')) return;
-        var r = panel.getBoundingClientRect();
-        soundboardOverlayState.dragging = true;
-        soundboardOverlayState.offsetX = e.clientX-r.left;
-        soundboardOverlayState.offsetY = e.clientY-r.top;
-        panel.style.left = r.left+'px';
-        panel.style.top = r.top+'px';
-        panel.style.right = 'auto';
-        panel.style.bottom = 'auto';
-        handle.setPointerCapture(e.pointerId);
-        e.preventDefault();
+        var r=panel.getBoundingClientRect();
+        soundboardOverlayState.dragging=true;
+        soundboardOverlayState.offsetX=e.clientX-r.left;
+        soundboardOverlayState.offsetY=e.clientY-r.top;
+        panel.style.left=r.left+'px';panel.style.top=r.top+'px';
+        panel.style.right='auto';panel.style.bottom='auto';
+        handle.setPointerCapture(e.pointerId);e.preventDefault();
     });
     handle.addEventListener('pointermove',function(e) {
-        if(!soundboardOverlayState.dragging) return;
-        var maxX = Math.max(8,window.innerWidth-panel.offsetWidth-8);
-        var maxY = Math.max(8,window.innerHeight-panel.offsetHeight-8);
-        panel.style.left = Math.max(8,Math.min(maxX,e.clientX-soundboardOverlayState.offsetX))+'px';
-        panel.style.top = Math.max(8,Math.min(maxY,e.clientY-soundboardOverlayState.offsetY))+'px';
+        if(!soundboardOverlayState.dragging)return;
+        var maxX=Math.max(8,window.innerWidth-panel.offsetWidth-8);
+        var maxY=Math.max(8,window.innerHeight-panel.offsetHeight-8);
+        panel.style.left=Math.max(8,Math.min(maxX,e.clientX-soundboardOverlayState.offsetX))+'px';
+        panel.style.top=Math.max(8,Math.min(maxY,e.clientY-soundboardOverlayState.offsetY))+'px';
     });
     function stopDrag(){soundboardOverlayState.dragging=false;}
     handle.addEventListener('pointerup',stopDrag);
     handle.addEventListener('pointercancel',stopDrag);
     window.addEventListener('resize',function(){
-        if(panel.hidden || !panel.style.left) return;
+        if(panel.hidden||!panel.style.left)return;
         var r=panel.getBoundingClientRect();
         panel.style.left=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,r.left))+'px';
         panel.style.top=Math.max(8,Math.min(window.innerHeight-panel.offsetHeight-8,r.top))+'px';
     },{passive:true});
     document.addEventListener('keydown',function(e){
-        if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s') {
+        if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s'){
             var tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();
-            if(tag==='input'||tag==='textarea'||tag==='select') return;
-            e.preventDefault();
-            window.toggleSoundboardOverlay();
+            if(tag==='input'||tag==='textarea'||tag==='select')return;
+            e.preventDefault();window.toggleSoundboardOverlay();
         }
-        if(e.key==='Escape'&&!panel.hidden) minimizePanel();
+        if(e.key==='Escape'&&!panel.hidden)minimizePanel();
     });
 }
 
@@ -2103,7 +2202,7 @@ function initSoundboardOverlay() {
         d.x+=d.vx;d.y+=d.vy;
         var bob=reduced?0:Math.sin(t*1.15+d.seed)*0.28;
         ctx.beginPath();
-        ctx.arc(d.x,d.y+bob,4.0*scale,0,Math.PI*2);
+        ctx.arc(d.x,d.y+bob,4.8*scale,0,Math.PI*2);
         ctx.fillStyle='#b7ffd4';
         ctx.shadowColor='#00ff88';
         ctx.shadowBlur=8*scale;
