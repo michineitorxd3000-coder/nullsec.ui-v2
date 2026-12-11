@@ -956,7 +956,7 @@ async function loadAllSources() {
         const key = String(g && g.name || '').toLowerCase().trim();
         if(key) gnNameCounts.set(key,(gnNameCounts.get(key)||0)+1);
     });
-    const safeGamePattern = /\b(?:guns?|weapons?|firearms?|shooters?|shooting|snipers?|rifles?|pistols?|archers?|bows?|combat|war|battle|tanks?|bombs?|grenades?|fps)\b/i;
+    const safeGamePattern = /\b(?:guns?|weapons?|firearms?|shooters?|shooting|snipers?|rifles?|pistols?|archers?|bows?|combat|war|battle|tanks?|bombs?|grenades?|fps)\b|bowmasters|archery/i;
     const gnMapped = gnZones.filter(function(g){
         if(!g || !Number.isFinite(Number(g.id)) || Number(g.id)<0 || !g.name || !g.url) return false;
         if(safeGamePattern.test(String(g.name)+' '+(Array.isArray(g.special)?g.special.join(' '):''))) return false;
