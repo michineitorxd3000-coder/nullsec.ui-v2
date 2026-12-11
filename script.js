@@ -195,6 +195,7 @@ if(sysConfig.optBg && document.body) document.body.classList.add('performance-mo
 window.updateSysSetting = function(key, value) {
     sysConfig[key] = value;
     SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
+    if((key==='optBg'||key==='interactiveBg')&&window.NullsecChristmasRoom) window.NullsecChristmasRoom.redraw();
     if(key==='optBg'){
         if(value){
             stopMatrixLoop(true);
