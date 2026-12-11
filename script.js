@@ -398,7 +398,7 @@ window.unlockSystem = function() {
         var sfxLauncher = document.getElementById('soundboard-launcher');
         if(sfxLauncher) sfxLauncher.style.display = 'flex';
         if(!welcomeShown) {
-            showNotification(t('welcome') + ' nullsec V2', 'Workspace ready. No account required.');
+            showNotification(t('welcome') + ' Nullsec Desktop v2.1', 'Workspace ready. No account required.');
             welcomeShown = true;
         }
     }, 600);
@@ -1793,7 +1793,7 @@ function runTermCommand(raw) {
             break;
 
         case 'about':
-            printTerm('nullsec V2 // ' + _devBuildVer, 'accent');
+            printTerm('Nullsec Desktop v2.1 // ' + _devBuildVer, 'accent');
             printTerm('A web-based OS simulation.', 'dim');
             printTerm('Lang: ' + getLang(), 'dim');
             break;
@@ -1885,7 +1885,7 @@ function runExe(game) {
 var tabSpoofProfiles=[];
 try{tabSpoofProfiles=JSON.parse(SafeStorage.local.getItem('nullsec_tab_spoof_profiles')||'[]');if(!Array.isArray(tabSpoofProfiles))tabSpoofProfiles=[];}catch(e){tabSpoofProfiles=[];}
 function setTabSpoofAppearance(profile){
-    if(!profile){document.title='nullsec V2';var old=document.querySelector('link[data-nullsec-tab-icon]');if(old)old.remove();return;}
+    if(!profile){document.title='Nullsec Desktop v2.1';var old=document.querySelector('link[data-nullsec-tab-icon]');if(old)old.remove();return;}
     document.title=String(profile.name||'NULLSEC').slice(0,48);
     var icon=document.querySelector('link[data-nullsec-tab-icon]');
     if(!icon){icon=document.createElement('link');icon.rel='icon';icon.dataset.nullsecTabIcon='1';document.head.appendChild(icon);}
