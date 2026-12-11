@@ -1,6 +1,6 @@
-# NULLSEC.UI V2 — Preview Audit
+# NULLSEC.UI V2 — Repository and Performance Audit
 
-**Status:** Staged for review only. This branch has not been deployed to GitHub Pages. The default `main` branch has not been changed.
+**Status:** The public `main` branch is deployed through GitHub Pages. The latest performance pass passed static JavaScript syntax checks for the core system and app entrypoints. No real-browser FPS benchmark has been run, so runtime performance gains have not been measured.
 
 ## Changes made
 
@@ -69,10 +69,24 @@
 7. **Electron packaging:** The repository's `package.json` does not currently define an Electron dependency or start/build scripts. The Electron entry point was hardened, but desktop packaging still needs a reproducible dependency/build setup.
 8. **Automated tests:** The repository has no existing test suite or test scripts. A syntax/lint/build pipeline has not been run.
 
-## Publication status
+## Performance pass — 2026-12-10
 
-The owner reviewed the preview and approved public testing. The preview branch was merged into `main` in pull request #1. Static GitHub repository contents are public. GitHub Pages is enabled for this repository, but the Pages build/source configuration and live site response have not been independently verified. The application has not been runtime-tested across real desktop/mobile browsers; report issues against the public `main` branch and fix them in follow-up commits.
+- Matrix rain now stops its animation loop when the optimized-background setting is enabled or the browser tab is hidden. Its glow state is applied per frame rather than toggled for every glyph.
+- The interactive NULLSEC logo remains one horizontal word with its existing 5×7 glyph patterns and diagonal N. Dot radius increased from 5.15 to 5.3; the grid pitch and letter gap were preserved. The canvas clears only the previous dot bounds and pauses while the tab is hidden.
+- Face-background particles are rendered into a cached layer on enable/resize instead of regenerating 22,000 particle positions on every animation tick. Its animation pauses in hidden tabs.
+- The media visualizer no longer runs continuously while idle. It runs only while media is playing, with a 25 FPS render cap and cached canvas sizing.
+- Removed unused global Marked and MathJax downloads from the home page.
+- Added an automatic low-FPS fallback that disables Matrix rain and expensive blur/glow effects after sustained frame drops.
+- The soundboard renderer now creates 72 pads at a time from its 1,800-entry catalog, appends more as the user scrolls, debounces search, reuses paused audio elements, and removes ended sounds from its active list.
+- Inspected all app entrypoints: Cine Hub, Ciri, Discord, Fortnite, GeForce NOW, PS5 library, Roblox, Spotify, Cloud PC, Web Launcher, and Xbox. Inline JavaScript syntax checks passed. The larger PS5 and Spotify apps load only when opened; lightweight launchers have no continuous animation loops.
 
-## Remaining release limitations
+## Verification
 
-Do not describe this build as production-validated. The remaining runtime checks, hosted AI backend, and third-party game compatibility limitations above still apply.
+- Core `script.js`, `facebg.js`, the optimized soundboard module, and inline scripts in app pages passed JavaScript syntax parsing.
+- `style.css` and `terminal.css` passed brace-balance checks.
+- GitHub Actions deployment run #13 completed successfully for commit `28d1b700caccd1b64f8fabc5ec60aa60327be2dc`.
+- Public site: https://michineitorxd3000-coder.github.io/nullsec.ui-v2/
+
+## Publication status and remaining limitations
+
+The static frontend is deployed and future pushes to `main` trigger deployment automatically. This is not a production runtime certification: no live desktop/mobile browser FPS benchmark or end-to-end sound playback test was run in this pass. Third-party app availability and compatibility remain controlled by their providers. GitHub Pages does not host the Ollama backend; Ciri still requires Ollama on the visitor's own device or a separately hosted backend.
