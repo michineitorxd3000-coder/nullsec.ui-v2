@@ -1,74 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Viewer</title>
-    <style>
-        html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #050807; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
-        #vid {
-            position: fixed; inset: 0;
-            width: 100%; height: 100%;
-            background: #000;
-            display: block;
-            object-fit: contain;
-            z-index: 50;
-        }
-        #ld {
-            position: fixed; inset: 0;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            color: #00ff9d;
-            background: #050807;
-            z-index: 100;
-            font-family: 'JetBrains Mono', monospace;
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px rgba(0,255,157,0.6);
-        }
-        #ld::after {
-            content: "_";
-            margin-left: 4px;
-            animation: blink 1s step-end infinite;
-        }
-        @keyframes blink { 50% { opacity: 0; } }
-        body::after {
-            content: "";
-            position: fixed; inset: 0;
-            pointer-events: none;
-            z-index: 200;
-            background: repeating-linear-gradient(
-                to bottom,
-                rgba(0,0,0,0) 0 2px,
-                rgba(0,0,0,0.18) 3px,
-                rgba(0,0,0,0) 4px
-            );
-        }
-    </style>
-</head>
-<body>
-    <div id="ld">LOADING STREAM</div>
-    <video id="vid" playsinline preload="auto"></video>
-
-    <script>
-        const vid = document.getElementById('vid');
-        const ld  = document.getElementById('ld');
-
-        vid.src = "Netflix.mp4";
-
-        vid.addEventListener('loadeddata', () => {
-            ld.style.display = 'none';
-        });
-
-        vid.addEventListener('error', goToStellar);
-        vid.addEventListener('ended', goToStellar);
-
-        vid.play().catch(goToStellar);
-
-        function goToStellar() {
-            vid.pause();
-            try { window.top.location.href = "https://stellar.gdn"; }
-            catch (e) { window.location.href = "https://stellar.gdn"; }
-        }
-    </script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nullsec Hub</title><style>
+:root{color-scheme:dark;--bg:#050807;--panel:#0c1510;--line:#234334;--green:#00ff9d;--text:#e8f4ee;--muted:#8ba397}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0,rgba(0,255,157,.1),transparent 45%),var(--bg);color:var(--text);font:15px system-ui;padding:clamp(18px,4vw,40px)}header{margin:0 auto 28px;max-width:900px}h1{font:800 clamp(24px,5vw,38px) ui-monospace,monospace;color:var(--green);margin:0 0 8px}p{color:var(--muted);margin:0}.grid{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{padding:20px;background:linear-gradient(145deg,#101d16,#08100c);border:1px solid var(--line);border-radius:16px;min-height:130px}.card h2{font-size:17px;margin:0 0 8px}.card p{font-size:13px;line-height:1.5;margin-bottom:16px}.card button{border:1px solid var(--green);background:#062317;color:var(--green);border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.card button:hover{background:#0b3a26}@media(max-width:480px){body{padding:16px}.grid{grid-template-columns:1fr}.card{min-height:0}}
+</style></head><body><header><h1>NULLSEC // HUB</h1><p>Local workspace shortcuts. No account profile required.</p></header><main class="grid">
+<section class="card"><h2>Ciri AI</h2><p>Ask questions, get explanations, and work through homework using your local Ollama model.</p><button onclick="parent.openCiri()">Open assistant</button></section>
+<section class="card"><h2>Game Library</h2><p>Browse the built-in game catalog and launch supported titles.</p><button onclick="parent.toggleApp('files')">Open library</button></section>
+<section class="card"><h2>Web Launcher</h2><p>Open websites in your browser. Some sites prevent embedding inside apps.</p><button onclick="parent.toggleApp('web')">Open web</button></section>
+<section class="card"><h2>Terminal</h2><p>Use the Nullsec command console and app shortcuts.</p><button onclick="parent.openTerminal()">Open terminal</button></section>
+</main></body></html>
