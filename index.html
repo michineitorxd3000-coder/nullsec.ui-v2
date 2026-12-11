@@ -2,15 +2,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="nullsec-build" content="20261210-5bedd9b">
+  <meta name="nullsec-build" content="20261210-mobile-01">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>nullsec V2</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261210-5bedd9b">
-  <link rel="stylesheet" href="terminal.css?v=20261210-5bedd9b">
+  <link rel="stylesheet" href="style.css?v=20261210-mobile-01">
+  <link rel="stylesheet" href="terminal.css?v=20261210-mobile-01">
 </head>
 
 <body id="desktop-area" role="application">
@@ -23,13 +23,28 @@
 <div id="bottom-trigger" aria-hidden="true"></div>
 
 <section id="boot-layer" aria-label="System Boot Sequence">
+  <div id="boot-grid" aria-hidden="true">
+    <span class="boot-ring boot-ring-a"></span>
+    <span class="boot-ring boot-ring-b"></span>
+    <span class="boot-core">NS</span>
+  </div>
   <div id="boot-content">
     <h1 class="boot-logo">nullsec</h1>
-    <p class="boot-sub">NULLSEC.UI V2 // PUBLIC BUILD 20261210-5bedd9b</p>
+    <p class="boot-sub">NULLSEC.UI V2 // MOBILE READY</p>
     <button id="boot-btn" onclick="startBootSequence()" tabindex="1">Enter nullsec</button>
-    <div class="boot__hint">Press Enter twice to skip • Hold anywhere for 2 seconds on mobile</div>
+    <div class="boot__hint">Press Enter twice to skip • Hold for 2.5 seconds on mobile</div>
   </div>
-  </section>
+  <div id="boot-runtime" aria-live="polite">
+    <div class="boot-runtime-brand">NULLSEC // SYSTEM INITIALIZATION</div>
+    <div id="boot-statusline">ESTABLISHING SECURE WORKSPACE</div>
+    <div class="boot-progress"><span id="boot-progress-fill"></span></div>
+    <div class="boot-runtime-meta"><span>CORE SERVICES</span><span id="boot-percent">00%</span></div>
+  </div>
+  <div id="boot-hold-hint" aria-hidden="true">
+    <span>HOLD DETECTED // RELEASE TO CANCEL</span>
+    <div class="boot-hold-meter"><i></i></div>
+  </div>
+</section>
 
 <main id="lock-screen" onclick="unlockSystem()" role="presentation">
  <article id="lock-ui">
@@ -264,8 +279,8 @@
   </div>
 </template>
 
-<script src="lang.js?v=20261210-5bedd9b"></script>
-<script src="facebg.js?v=20261210-5bedd9b"></script>
-<script src="script.js?v=20261210-5bedd9b"></script>
+<script src="lang.js?v=20261210-mobile-01"></script>
+<script src="facebg.js?v=20261210-mobile-01"></script>
+<script src="script.js?v=20261210-mobile-01"></script>
 </body>
 </html>
