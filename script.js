@@ -97,62 +97,77 @@ window.toggleFaceBg = function(on) {
    MATRIX RAIN
    ============================================================ */
 var matrixCanvas, matrixCtx, matrixCols, matrixDrops, matrixFontSize = 16, matrixChars = [];
-var matrixRunning = false;
-
+var matrixDropX=[],matrixDropVX=[],matrixDropVY=[],matrixBaseX=[];
+var matrixRunning = false,matrixPointer={x:-10000,y:-10000,active:false};
 function initMatrixRain() {
-    matrixCanvas = document.getElementById('matrix-rain');
-    if(!matrixCanvas) return;
-    matrixCtx = matrixCanvas.getContext('2d');
-    var chars = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    matrixChars = chars.split('');
+    matrixCanvas=document.getElementById('matrix-rain');
+    if(!matrixCanvas)return;
+    matrixCtx=matrixCanvas.getContext('2d');
+    var chars="アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    matrixChars=chars.split('');
     resizeMatrix();
-    window.addEventListener('resize', resizeMatrix);
-    matrixRunning = true;
+    window.addEventListener('resize',resizeMatrix);
+    window.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen'){matrixPointer.x=e.clientX;matrixPointer.y=e.clientY;matrixPointer.active=true;}});
+    window.addEventListener('pointerleave',function(){matrixPointer.active=false;});
+    matrixRunning=true;
     requestAnimationFrame(drawMatrix);
 }
-
-function resizeMatrix() {
-    if(!matrixCanvas) return;
-    matrixCanvas.width = window.innerWidth;
-    matrixCanvas.height = window.innerHeight;
-    matrixCols = Math.floor(matrixCanvas.width / matrixFontSize);
-    matrixDrops = [];
-    for(var i = 0; i < matrixCols; i++) matrixDrops[i] = Math.random() * -100;
+function resizeMatrix(){
+    if(!matrixCanvas)return;
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    matrixCanvas.width=Math.floor(window.innerWidth*dpr);
+    matrixCanvas.height=Math.floor(window.innerHeight*dpr);
+    matrixCanvas.style.width=window.innerWidth+'px';
+    matrixCanvas.style.height=window.innerHeight+'px';
+    matrixCtx.setTransform(dpr,0,0,dpr,0,0);
+    matrixCols=Math.floor(window.innerWidth/matrixFontSize);
+    matrixDrops=[];matrixDropX=[];matrixDropVX=[];matrixDropVY=[];matrixBaseX=[];
+    for(var i=0;i<matrixCols;i++){var x=i*matrixFontSize;matrixBaseX[i]=x;matrixDropX[i]=x;matrixDrops[i]=Math.random()*-window.innerHeight;matrixDropVX[i]=0;matrixDropVY[i]=0;}
 }
-
-function drawMatrix() {
-    if(!matrixRunning) return;
-    if(sysConfig && sysConfig.optBg) {
-        matrixCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-        requestAnimationFrame(drawMatrix);
-        return;
+function drawMatrix(){
+    if(!matrixRunning)return;
+    if(sysConfig&&sysConfig.optBg){matrixCtx.clearRect(0,0,window.innerWidth,window.innerHeight);requestAnimationFrame(drawMatrix);return;}
+    var interactive=!!(sysConfig&&sysConfig.interactiveBg);
+    matrixCtx.fillStyle="rgba(0,0,0,0.075)";
+    matrixCtx.fillRect(0,0,window.innerWidth,window.innerHeight);
+    matrixCtx.font=matrixFontSize+"px 'JetBrains Mono', monospace";
+    matrixCtx.textBaseline="top";
+    var radius=76;
+    for(var i=0;i<matrixDrops.length;i++){
+        var x=matrixDropX[i],y=matrixDrops[i],dx=x-matrixPointer.x,dy=y-matrixPointer.y;
+        if(interactive&&matrixPointer.active&&Math.abs(dx)<radius&&Math.abs(dy)<radius&&matrixDropVY[i]===0){
+            var dist=Math.sqrt(dx*dx+dy*dy)||1;
+            if(dist<radius){matrixDropVX[i]=(dx===0?(i%2?1:-1):Math.sign(dx))*((radius-dist)/radius*3.1+1.1);matrixDropVY[i]=-2.5-(radius-dist)/radius*2.2;}
+        }
+        if(matrixDropVY[i]!==0||matrixDropVX[i]!==0){
+            x+=matrixDropVX[i];y+=matrixDropVY[i];matrixDropVY[i]+=0.14;matrixDropVX[i]*=0.985;
+            matrixDropX[i]=x;matrixDrops[i]=y;
+            if(y>matrixDrops[i-1]&&false){} 
+            if(y>window.innerHeight+40||Math.abs(x-matrixBaseX[i])>150){matrixDropX[i]=matrixBaseX[i];matrixDrops[i]=Math.random()*-160;matrixDropVX[i]=0;matrixDropVY[i]=0;}
+        }else{y+=0.65;matrixDrops[i]=y;}
+        x=matrixDropX[i];y=matrixDrops[i];
+        for(var t=5;t>=1;t--){
+            var ty=y-t*matrixFontSize;
+            if(ty>-matrixFontSize&&ty<window.innerHeight){matrixCtx.globalAlpha=(6-t)/12;matrixCtx.fillStyle="#00ff9d";matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,ty);}
+        }
+        matrixCtx.globalAlpha=1;
+        matrixCtx.fillStyle="#c8ffe0";matrixCtx.shadowColor="#00ff9d";matrixCtx.shadowBlur=8;
+        matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,y);
+        matrixCtx.shadowBlur=0;
+        if(y>window.innerHeight+20&&matrixDropVY[i]===0){matrixDrops[i]=Math.random()*-120;matrixDropX[i]=matrixBaseX[i];}
     }
-    matrixCtx.fillStyle = "rgba(0, 0, 0, 0.07)";
-    matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-    matrixCtx.font = matrixFontSize + "px 'JetBrains Mono', monospace";
-    matrixCtx.textBaseline = "top";
-    for(var i = 0; i < matrixDrops.length; i++) {
-        var char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
-        var x = i * matrixFontSize;
-        var y = matrixDrops[i] * matrixFontSize;
-        matrixCtx.fillStyle = "#c8ffe0";
-        matrixCtx.shadowColor = "#00ff9d";
-        matrixCtx.shadowBlur = 8;
-        matrixCtx.fillText(char, x, y);
-        matrixCtx.shadowBlur = 0;
-        matrixCtx.fillStyle = "#00ff9d";
-        matrixCtx.fillText(char, x, y - matrixFontSize);
-        if(y > matrixCanvas.height && Math.random() > 0.975) matrixDrops[i] = 0;
-        matrixDrops[i] += 0.6;
+    if(interactive&&matrixPointer.active){
+        matrixCtx.save();matrixCtx.globalCompositeOperation='destination-out';matrixCtx.beginPath();matrixCtx.arc(matrixPointer.x,matrixPointer.y,34,0,Math.PI*2);matrixCtx.fill();matrixCtx.restore();
     }
+    matrixCtx.globalAlpha=1;
     requestAnimationFrame(drawMatrix);
 }
-
 /* ============================================================ */
 
 var sysConfig = {};
 try { sysConfig = JSON.parse(SafeStorage.local.getItem('cine_sys_config')) || {}; } catch(e) { sysConfig = {}; }
 if(sysConfig.optBg === undefined) sysConfig.optBg = false;
+if(sysConfig.interactiveBg === undefined) sysConfig.interactiveBg = true;
 if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
 if(sysConfig.idleLock === undefined) sysConfig.idleLock = false;
 if(sysConfig.termVolume === undefined) sysConfig.termVolume = 100;
@@ -514,6 +529,10 @@ function openWindow(id) {
                         <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
                     </div>
                     <div class="setting-card">
+                        <div class="setting-text"><b>Interactive Background</b><small>Matrix drops react to your mouse and break around the pointer. May use extra graphics performance.</small></div>
+                        <label class="switch"><input type="checkbox" id="chk-interactive-bg" onchange="window.parent.updateSysSetting('interactiveBg',this.checked)"><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-card">
                         <div class="setting-text"><b>Face Background</b><small>Particle face layer behind desktop</small></div>
                         <label class="switch"><input type="checkbox" id="chk-facebg" onchange="window.parent.toggleFaceBg(this.checked)"><span class="slider"></span></label>
                     </div>
@@ -555,6 +574,7 @@ function openWindow(id) {
                     <script>
                         var prefs = window.parent.sysConfig;
                         document.getElementById('chk-bg').checked = prefs.optBg;
+                        document.getElementById('chk-interactive-bg').checked = prefs.interactiveBg !== false;
                         document.getElementById('boot-mode-select').value = prefs.bootMode || 'full';
                         document.getElementById('chk-idle').checked = prefs.idleLock;
                         if(window.parent.renderTabSpoofProfiles) window.parent.renderTabSpoofProfiles(document.getElementById('tab-spoof-list'));
