@@ -99,6 +99,7 @@ var matrixDeflectX=[],matrixDeflectVX=[],matrixSpeedBoost=[];
 function initMatrixRain() {
     matrixCanvas = document.getElementById('matrix-rain');
     if(!matrixCanvas) return;
+    if(window.NULLSEC_CHRISTMAS_BG){matrixCanvas.style.display='none';matrixRunning=false;return;}
     matrixCtx = matrixCanvas.getContext('2d');
     var chars = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     matrixChars = chars.split('');
@@ -551,11 +552,11 @@ function openWindow(id) {
                         <select id="lang-select" onchange="window.parent.setLang(this.value)"></select>
                     </div>
                     <div class="setting-card">
-                        <div class="setting-text"><b>Optimized Background</b><small>Disables matrix rain</small></div>
+                        <div class="setting-text"><b>Reduced Background Motion</b><small>Pauses snowfall and tree movement</small></div>
                         <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
                     </div>
                     <div class="setting-card">
-                        <div class="setting-text"><b>Interactive Background</b><small>Matrix drops react to your mouse and break around the pointer. May use extra graphics performance.</small></div>
+                        <div class="setting-text"><b>Snowfall & Tree Motion</b><small>Toggle falling snow and gentle tree sway.</small></div>
                         <label class="switch"><input type="checkbox" id="chk-interactive-bg" onchange="window.parent.updateSysSetting('interactiveBg',this.checked)"><span class="slider"></span></label>
                     </div>
                     <div class="setting-card">
