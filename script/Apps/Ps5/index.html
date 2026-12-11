@@ -1358,27 +1358,37 @@ function buyStuff(g) {
 }
 
 async function runExe(g) {
-    popMsg("Booting Title...");
+    popMsg("Launching title...");
     try {
-        let txt = "";
-        if (g.htmlContent) { txt = g.htmlContent; }
-        else if (g.url) {
-            const res = await fetch(g.url);
-            if(!res.ok) throw new Error("fetch fail");
-            txt = await res.text();
-        } else return;
-        activeWin = window.open('about:blank', '_blank');
+        if(!g || (!g.url && !g.htmlContent)) throw new Error("Missing game content");
+        activeWin = window.open("about:blank", "_blank");
         if(!activeWin) { popMsg("Browser blocked popup.", "error"); return; }
-        activeWin.document.open();
-        activeWin.document.write(txt);
-        activeWin.document.close();
+        activeWin.opener = null;
+        if(g.htmlContent || (g.url && /^data:text\/html/i.test(g.url))) {
+            const doc = activeWin.document;
+            doc.title = String(g.name || "Game");
+            const frame = doc.createElement("iframe");
+            frame.title = String(g.name || "Game");
+            frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-downloads");
+            frame.allow = "autoplay; fullscreen; gamepad";
+            frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
+            if(g.htmlContent) frame.srcdoc = g.htmlContent;
+            else frame.src = g.url;
+            doc.body.style.cssText = "margin:0;background:#000";
+            doc.body.appendChild(frame);
+        } else {
+            const target = new URL(g.url, window.location.href);
+            if(target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Only HTTP and HTTPS game links are allowed");
+            activeWin.location.replace(target.href);
+        }
         document.getElementById('session-overlay').style.display = 'flex';
         startT = Date.now();
         tickTime();
         tInterval = setInterval(tickTime, 1000);
-    } catch (err) {
+    } catch(err) {
         console.error(err);
-        popMsg("Connection error.", "error");
+        if(activeWin) { activeWin.close(); activeWin = null; }
+        popMsg("Could not launch this title: " + err.message, "error");
     }
 }
 
