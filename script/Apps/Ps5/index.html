@@ -626,8 +626,8 @@
         </div>
         <button class="end-btn" type="button" onclick="killGame()">CLOSE GAME</button>
     </div>
-    <iframe id="game-frame" title="Game player" sandbox="allow-scripts allow-forms allow-pointer-lock allow-downloads" allow="autoplay; fullscreen; gamepad; picture-in-picture"></iframe>
-    <div class="game-player-note">Some websites block embedded playback. Those titles may not work inside NULLSEC.</div>
+    <iframe id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad; picture-in-picture; clipboard-read; clipboard-write"></iframe>
+    <div class="game-player-note">Some websites block iframe embedding with browser security headers. Those titles cannot run inside this window.</div>
 </div>
 
 <script>
@@ -1449,13 +1449,25 @@ async function runExe(g) {
         const title = document.getElementById('game-player-title');
         if(title) title.textContent = String(g.name || "Game");
         frame.removeAttribute('src');
-        frame.srcdoc = "";
+        frame.removeAttribute('srcdoc');
         if(g.htmlContent) {
+            // Imported files stay sandboxed because their code is user-supplied.
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
             frame.srcdoc = String(g.htmlContent);
         } else {
             const target = new URL(g.url, window.location.href);
             if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\/html/i.test(target.href))) {
                 throw new Error("Only HTTP, HTTPS, or HTML game content is allowed");
+            }
+            if(target.protocol === "data:") {
+                frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+            } else if(target.origin === window.location.origin) {
+                // Keep same-origin URLs sandboxed so imported links cannot access the NULLSEC shell.
+                frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+            } else {
+                // External game hosts need their own origin/storage and common game APIs.
+                // Cross-origin isolation still prevents them from reading the parent page.
+                frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
             }
             frame.src = target.href;
         }
