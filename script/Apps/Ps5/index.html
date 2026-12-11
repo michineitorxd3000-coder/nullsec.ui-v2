@@ -1243,7 +1243,7 @@ function updateHeroSlide() {
     const bg = document.getElementById('hero-bg-layer');
     bg.style.opacity = '0';
     setTimeout(() => {
-        bg.style.backgroundImage = `url(${g.img})`;
+        bg.style.backgroundImage = `url(${safeImageURL(g.img)})`;
         document.getElementById('featured-title').innerText = g.name;
         bg.style.opacity = '0.65';
     }, 600);
@@ -1317,10 +1317,10 @@ function renderSearchGrid() {
         item.onmouseenter = () => { if(useMouse) searchIndex = i; };
         item.innerHTML = `
             <div class="grid-item-img-container">
-                <img src="${g.img || ''}" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
+                <img src="${safeImageURL(g.img)}" alt="" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
             </div>
             <div class="grid-item-details">
-                <div class="grid-item-title">${g.name}</div>
+                <div class="grid-item-title">${escapeHTML(g.name)}</div>
                 <div class="grid-item-footer">
                     <span class="grid-item-cat">Game</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
@@ -1567,7 +1567,7 @@ function refreshBuiltinSources() {
     list.innerHTML = BUILTIN_SOURCES.map(s => `
         <div class="builtin-source-item">
             <div class="custom-source-info">
-                <strong>${s.name}</strong>
+                <strong>${escapeHTML(s.name)}</strong>
                 <small>${escapeHTML(s.url)}</small>
             </div>
             <span class="builtin-source-badge">BUILT-IN</span>
