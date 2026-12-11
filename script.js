@@ -1941,7 +1941,7 @@ function applyBrightness() {
   }
   canvas.addEventListener('pointermove',function(e){
     if(e.pointerType==='touch')return;
-    var p=point(e),dx=p.x-pointer.x,dy=p.y-pointer.y;
+    var p=point(e),dx=pointer.active?p.x-pointer.x:0,dy=pointer.active?p.y-pointer.y:0;
     pointer.vx=dx;pointer.vy=dy;pointer.px=pointer.x;pointer.py=pointer.y;
     pointer.x=p.x;pointer.y=p.y;pointer.active=true;
     var speed=Math.min(18,Math.hypot(dx,dy));
@@ -1962,12 +1962,13 @@ function applyBrightness() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     var t=performance.now()*0.001;
     dots.forEach(function(d){
+      var float=0;
       if(!reduced){
         d.vx+=(d.ax-d.x)*0.075;
         d.vy+=(d.ay-d.y)*0.075;
         d.vx*=0.84;d.vy*=0.84;
         d.x+=d.vx;d.y+=d.vy;
-        var float=Math.sin(t*1.35+d.seed)*0.45;
+        float=Math.sin(t*1.35+d.seed)*0.45;
       }else{d.x=d.ax;d.y=d.ay;}
       ctx.beginPath();
       ctx.arc(d.x,d.y+float,2.5,0,Math.PI*2);
