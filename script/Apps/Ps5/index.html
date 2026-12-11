@@ -1803,13 +1803,50 @@ function injectMobileControls(source, controls) {
     const runtime = `<script>(function(){try{
       if(!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
       var controls=${config}, root=document.createElement('div'); root.id='nullsec-touch-controls';
-      var style=document.createElement('style'); style.textContent='#nullsec-touch-controls{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:Arial,sans-serif}#nullsec-touch-controls .ns-gear{position:absolute;top:12px;right:12px;pointer-events:auto;width:42px;height:42px;border:1px solid #42e6a0;border-radius:50%;background:#07130fee;color:#b9ffdc;font-size:21px}#nullsec-touch-controls .ns-pad{position:absolute;bottom:8%;right:5%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;max-width:58%;pointer-events:none}#nullsec-touch-controls .ns-key{pointer-events:auto;touch-action:none;min-width:64px;min-height:58px;padding:8px 12px;border:1px solid #42e6a0;border-radius:14px;background:#07130fcc;color:#fff;font-weight:700;font-size:12px;box-shadow:0 3px 14px #0008;user-select:none}#nullsec-touch-controls.ns-edit .ns-key{outline:2px dashed #f6c85f}#nullsec-touch-controls .ns-help{position:absolute;top:60px;right:12px;background:#07130fef;color:#d8ffe9;border:1px solid #42e6a0;border-radius:9px;padding:8px 10px;font-size:11px;display:none}#nullsec-touch-controls.ns-edit .ns-help{display:block}';
+      var style=document.createElement('style'); style.textContent='#nullsec-touch-controls{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:Arial,sans-serif}#nullsec-touch-controls .ns-gear{position:absolute;top:12px;right:12px;pointer-events:auto;width:42px;height:42px;border:1px solid #42e6a0;border-radius:50%;background:#07130fee;color:#b9ffdc;font-size:21px}#nullsec-touch-controls .ns-pad{position:absolute;bottom:8%;right:5%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;max-width:58%;pointer-events:none}#nullsec-touch-controls .ns-stick{position:fixed;left:18px;bottom:20%;width:132px;height:132px;border:1px solid #42e6a0;border-radius:50%;background:#07130fb8;pointer-events:auto;touch-action:none;box-shadow:0 3px 18px #0008;user-select:none}#nullsec-touch-controls .ns-stick-base{position:absolute;inset:18px;border:1px solid #42e6a088;border-radius:50%;background:#42e6a01a}#nullsec-touch-controls .ns-stick-knob{position:absolute;left:42px;top:42px;width:46px;height:46px;border:1px solid #b9ffdc;border-radius:50%;background:#42e6a055;box-shadow:0 0 12px #42e6a066;pointer-events:none}#nullsec-touch-controls.ns-edit .ns-stick{outline:2px dashed #f6c85f}#nullsec-touch-controls .ns-key{pointer-events:auto;touch-action:none;min-width:64px;min-height:58px;padding:8px 12px;border:1px solid #42e6a0;border-radius:14px;background:#07130fcc;color:#fff;font-weight:700;font-size:12px;box-shadow:0 3px 14px #0008;user-select:none}#nullsec-touch-controls.ns-edit .ns-key{outline:2px dashed #f6c85f}#nullsec-touch-controls .ns-help{position:absolute;top:60px;right:12px;background:#07130fef;color:#d8ffe9;border:1px solid #42e6a0;border-radius:9px;padding:8px 10px;font-size:11px;display:none}#nullsec-touch-controls.ns-edit .ns-help{display:block}';
       document.head.appendChild(style);
       var gear=document.createElement('button'); gear.className='ns-gear'; gear.type='button'; gear.textContent='⚙'; gear.setAttribute('aria-label','Touch control settings');
       var help=document.createElement('div'); help.className='ns-help'; help.textContent='Drag buttons to move them. Tap ⚙ again to finish.';
       var pad=document.createElement('div'); pad.className='ns-pad';
       root.appendChild(gear);root.appendChild(help);root.appendChild(pad);document.body.appendChild(root);
       function send(key,type){var code=key.length===1?(key===' '?'Space':'Key'+key.toUpperCase()):key===' '?'Space':key;var keyCode=key.length===1?key.toUpperCase().charCodeAt(0):({Space:32,Enter:13,ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39})[key]||0;var ev=new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true});document.dispatchEvent(ev);}
+      var movement={
+        up:controls.find(function(x){return x.key==='w'||x.key==='ArrowUp'}),
+        down:controls.find(function(x){return x.key==='s'||x.key==='ArrowDown'}),
+        left:controls.find(function(x){return x.key==='a'||x.key==='ArrowLeft'}),
+        right:controls.find(function(x){return x.key==='d'||x.key==='ArrowRight'})
+      };
+      if(movement.up&&movement.down&&movement.left&&movement.right){
+        var stick=document.createElement('div');stick.className='ns-stick';stick.setAttribute('aria-label','Virtual game joystick');
+        var base=document.createElement('div');base.className='ns-stick-base';
+        var knob=document.createElement('div');knob.className='ns-stick-knob';stick.appendChild(base);stick.appendChild(knob);root.appendChild(stick);
+        var active=false,draggingStick=false,heldKeys=[],stickStartX=0,stickStartY=0,stickLeft=18,stickBottom=20;
+        function releaseStick(){heldKeys.forEach(function(k){send(k,'keyup')});heldKeys=[];active=false;knob.style.left='42px';knob.style.top='42px';}
+        function updateStick(e){
+          var rect=stick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+          var dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.sqrt(dx*dx+dy*dy),limit=43;
+          if(dist>limit){dx=dx/dist*limit;dy=dy/dist*limit;}
+          knob.style.left=(43+dx)+'px';knob.style.top=(43+dy)+'px';
+          var next=[];
+          if(dy< -15)next.push(movement.up.key);
+          if(dy>15)next.push(movement.down.key);
+          if(dx< -15)next.push(movement.left.key);
+          if(dx>15)next.push(movement.right.key);
+          heldKeys.filter(function(k){return next.indexOf(k)<0}).forEach(function(k){send(k,'keyup')});
+          next.filter(function(k){return heldKeys.indexOf(k)<0}).forEach(function(k){send(k,'keydown')});
+          heldKeys=next;
+        }
+        stick.addEventListener('pointerdown',function(e){
+          if(root.classList.contains('ns-edit')){draggingStick=true;stickStartX=e.clientX;stickStartY=e.clientY;var r=stick.getBoundingClientRect();stickLeft=r.left;stickBottom=innerHeight-r.bottom;stick.setPointerCapture(e.pointerId);e.preventDefault();return;}
+          active=true;stick.setPointerCapture(e.pointerId);updateStick(e);e.preventDefault();
+        });
+        stick.addEventListener('pointermove',function(e){
+          if(active)updateStick(e);
+          else if(draggingStick){var x=Math.max(0,Math.min(innerWidth-stick.offsetWidth,stickLeft+e.clientX-stickStartX));var y=Math.max(0,Math.min(innerHeight-stick.offsetHeight,innerHeight-stickBottom-stick.offsetHeight+e.clientY-stickStartY));stick.style.left=x+'px';stick.style.top=y+'px';stick.style.bottom='auto';}
+        });
+        function endStick(){if(active)releaseStick();draggingStick=false;}
+        stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);stick.addEventListener('lostpointercapture',endStick);
+      }
       controls.forEach(function(item,i){var b=document.createElement('button');b.type='button';b.className='ns-key';b.textContent=item.label;b.dataset.key=item.key;b.style.order=String(i);var held=false;
         b.addEventListener('pointerdown',function(e){e.preventDefault();if(root.classList.contains('ns-edit'))return;held=true;b.setPointerCapture(e.pointerId);send(item.key,'keydown');});
         function release(){if(held){held=false;send(item.key,'keyup');}}b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
