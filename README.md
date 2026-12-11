@@ -22,7 +22,7 @@ Features can change between versions. Some apps and integrations may require an 
 
 ### Option 1 — Download the ZIP (no Git required)
 
-1. Open the [Nullsec GitHub repository](https://github.com/michineitorxd3000-coder/nullsec.ui-v2).
+1. Open the [Nullsec GitHub repository](https://github.com/michineitorxd3000-coder/nullsec_desktop).
 2. Select **Code**, then **Download ZIP**.
 3. Extract the ZIP file to a folder on your device.
 4. Open the extracted folder and locate `index.html`.
@@ -35,11 +35,11 @@ Make sure you download from the original repository or a source you trust. Avoid
 If Git is installed, open a terminal and run:
 
 ```sh
-git clone https://github.com/michineitorxd3000-coder/nullsec.ui-v2.git
-cd nullsec.ui-v2
+git clone https://github.com/michineitorxd3000-coder/nullsec_desktop.git
+cd nullsec_desktop
 ```
 
-The repository files will be available in the `nullsec.ui-v2` folder.
+The repository files will be available in the `nullsec_desktop` folder.
 
 ## Run directly with file://
 
@@ -101,7 +101,7 @@ A shared online AI service requires a separately hosted backend and server-side 
 
 Nullsec can be hosted as a static website. The repository is configured for GitHub Pages deployment from its workflow. The public site is:
 
-**https://michineitorxd3000-coder.github.io/nullsec.ui-v2/**
+**https://michineitorxd3000-coder.github.io/nullsec_desktop/**
 
 GitHub Pages serves the frontend files; it does not run a persistent Node.js or Ollama backend. Ciri's current Ollama connection remains local to each visitor's device.
 
@@ -160,7 +160,7 @@ HOW TO RUN:
 
 ORIGINAL PROJECT CREDIT:
 Based on / inspired by Nullsec by the original creator(s).
-https://github.com/michineitorxd3000-coder/nullsec.ui-v2
+https://github.com/michineitorxd3000-coder/nullsec_desktop
 
 CHANGES MADE:
 [Describe what you built or changed.]
@@ -179,8 +179,8 @@ Nullsec is primarily a client-side browser application. It does not provide real
 
 ## Credits and project links
 
-- **Original project:** [Nullsec UI V2](https://github.com/michineitorxd3000-coder/nullsec.ui-v2)
-- **Live website:** [Nullsec on GitHub Pages](https://michineitorxd3000-coder.github.io/nullsec.ui-v2/)
+- **Original project:** [Nullsec Desktop v2.1](https://github.com/michineitorxd3000-coder/nullsec_desktop)
+- **Live website:** [Nullsec on GitHub Pages](https://michineitorxd3000-coder.github.io/nullsec_desktop/)
 - **License:** [Nullsec Community Use License](LICENSE)
 
 If you redistribute Nullsec, retain these credits and add your own modification notice.
