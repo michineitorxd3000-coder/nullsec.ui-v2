@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050807">
+<title>NULLSEC // EMOJI ENCODER</title>
+<style>
+:root{color-scheme:dark;--bg:#050807;--panel:rgba(8,18,14,.94);--line:#17432f;--green:#00ff9d;--mint:#7dffb0;--muted:#47745c;--text:#d9ffe8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:transparent;color:var(--text);font:14px 'JetBrains Mono',ui-monospace,monospace}body{padding:clamp(14px,3vw,30px);background:radial-gradient(ellipse at 50% -20%,rgba(0,255,157,.10),transparent 55%),#050807;user-select:text}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.12) 4px,transparent 5px);opacity:.5}
+main{position:relative;z-index:1;max-width:920px;margin:auto}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}.brand{font-size:clamp(18px,4vw,25px);font-weight:900;letter-spacing:.16em;color:#fff}.brand span{color:var(--green)}.status{font-size:10px;letter-spacing:.12em;color:var(--muted)}h1{font-size:clamp(22px,4vw,34px);letter-spacing:.08em;margin:26px 0 6px;color:var(--green);text-shadow:0 0 18px #00ff9d44}p.sub{margin:0 0 22px;color:#6da889;font-size:12px;line-height:1.6}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tab,.action{font:inherit;color:var(--mint);background:#09150f;border:1px solid var(--line);padding:11px 15px;cursor:pointer;letter-spacing:.08em}.tab.active,.action.primary{background:#0c2b1d;border-color:var(--green);box-shadow:0 0 14px #00ff9d1c}.tab:hover,.action:hover{border-color:var(--green);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(14px,2.5vw,22px);box-shadow:0 12px 40px #0008}.field{margin:0 0 16px}label{display:block;color:var(--mint);font-size:11px;letter-spacing:.12em;margin-bottom:8px}textarea,input{display:block;width:100%;border:1px solid #17432f;background:#030906;color:#e5ffef;padding:13px;font:13px/1.6 inherit;outline:none;user-select:text}textarea{min-height:130px;resize:vertical}textarea:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 2px #00ff9d18}input{min-height:44px}.emoji-row{display:grid;grid-template-columns:1fr auto;gap:10px}.emoji-preview{min-width:58px;display:grid;place-items:center;font-size:30px;border:1px solid var(--line);background:#030906;padding:5px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.output{min-height:86px;overflow-wrap:anywhere;white-space:pre-wrap;background:#020604;border:1px dashed #245b40;padding:14px;color:#fff;font-size:17px;user-select:text}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;color:#527e65;font-size:10px}.notice{min-height:18px;margin-top:12px;color:var(--green);font-size:11px}.hidden{display:none!important}.foot{margin-top:18px;border-top:1px solid #123522;padding-top:12px;color:#456d55;font-size:10px;line-height:1.7}.foot a{color:#7dffb0}
+@media(max-width:560px){.topline{align-items:flex-start;flex-direction:column}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px 7px;font-size:11px}.emoji-row{grid-template-columns:1fr 54px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="topline"><div class="brand">NULLSEC<span>.</span>TOOLS</div><div class="status">LOCAL MODULE // NO ACCOUNT REQUIRED</div></div>
+ <h1>EMOJI ENCODER</h1>
+ <p class="sub">Hide a text payload inside an emoji using invisible Unicode variation selectors — or inspect an emoji to reveal its hidden payload.</p>
+ <div class="tabs"><button class="tab active" id="encodeTab" type="button">01 / ENCODE</button><button class="tab" id="decodeTab" type="button">02 / DECODE</button></div>
+ <section class="panel" id="encodePanel">
+  <div class="field"><label for="message">MESSAGE TO HIDE</label><textarea id="message" placeholder="Type or paste your message here..." spellcheck="false"></textarea><div class="meta"><span id="byteCount">0 BYTES / 256 MAX</span><span>UTF-8</span></div></div>
+  <div class="field"><label for="carrier">VISIBLE EMOJI / CARRIER</label><div class="emoji-row"><input id="carrier" value="🍕" maxlength="12" aria-label="Visible emoji carrier"><div class="emoji-preview" id="emojiPreview">🍕</div></div></div>
+  <div class="actions"><button class="action primary" id="encodeBtn" type="button">ENCODE MESSAGE</button><button class="action" id="copyEncoded" type="button">COPY OUTPUT</button><button class="action" id="clearEncode" type="button">CLEAR</button></div>
+  <div class="field" style="margin-top:18px"><label for="encodedOutput">ENCODED OUTPUT</label><div class="output" id="encodedOutput" aria-live="polite">Your encoded emoji will appear here.</div><div class="meta"><span id="encodedMeta">WAITING FOR INPUT</span><span>Copy the full result, not just the visible emoji</span></div></div>
+ </section>
+ <section class="panel hidden" id="decodePanel">
+  <div class="field"><label for="encodedInput">PASTE EMOJI OR TEXT CONTAINING A HIDDEN PAYLOAD</label><textarea id="encodedInput" placeholder="Paste the complete encoded message here..." spellcheck="false"></textarea></div>
+  <div class="actions"><button class="action primary" id="decodeBtn" type="button">DECODE PAYLOAD</button><button class="action" id="copyDecoded" type="button">COPY MESSAGE</button><button class="action" id="clearDecode" type="button">CLEAR</button></div>
+  <div class="field" style="margin-top:18px"><label for="decodedOutput">DECODED MESSAGE</label><div class="output" id="decodedOutput" aria-live="polite">Decoded text will appear here.</div><div class="meta"><span id="decodedMeta">WAITING FOR INPUT</span><span>Only variation-selector payloads are read</span></div></div>
+ </section>
+ <div class="notice" id="notice" role="status"></div>
+ <div class="foot">NULLSEC // EXPERIMENTAL TEXT UTILITY<br>Based on the MIT-licensed <a href="https://github.com/paulgb/emoji-encoder" target="_blank" rel="noopener noreferrer">paulgb/emoji-encoder</a> project. This hides data; it does not encrypt it. Do not use it for passwords or sensitive information. Some apps may strip invisible Unicode characters.</div>
+</main>
+<script>
+(function(){
+'use strict';
+const VS_START=0xFE00, SUP_START=0xE0100;
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
+function toVS(byte){return byte<16?String.fromCodePoint(VS_START+byte):String.fromCodePoint(SUP_START+byte-16)}
+function fromVS(cp){if(cp>=VS_START&&cp<=0xFE0F)return cp-VS_START;if(cp>=SUP_START&&cp<=0xE01EF)return cp-SUP_START+16;return null}
+function encode(emoji,text){const bytes=enc.encode(text);if(bytes.length>256)throw new Error('Message is too large. Maximum: 256 UTF-8 bytes.');return emoji+Array.from(bytes,toVS).join('')}
+function decode(value){const points=Array.from(value);let bytes=[],started=false;for(const ch of points){const b=fromVS(ch.codePointAt(0));if(b===null){if(started)break;continue}started=true;bytes.push(b)}if(!started)throw new Error('No hidden variation-selector payload was found.');try{return dec.decode(new Uint8Array(bytes))}catch(e){throw new Error('The hidden payload is incomplete or is not valid UTF-8.')}}
+function notice(s){$('notice').textContent=s;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').textContent='',2600)}
+function switchMode(mode){const isEncode=mode==='encode';$('encodePanel').classList.toggle('hidden',!isEncode);$('decodePanel').classList.toggle('hidden',isEncode);$('encodeTab').classList.toggle('active',isEncode);$('decodeTab').classList.toggle('active',!isEncode);notice(isEncode?'ENCODE MODE ACTIVE':'DECODE MODE ACTIVE')}
+function copy(text){if(!text)return notice('NOTHING TO COPY');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>notice('COPIED TO CLIPBOARD')).catch(()=>notice('Clipboard unavailable — select and copy manually.'))}else notice('Clipboard unavailable — select and copy manually.')}
+$('encodeTab').onclick=()=>switchMode('encode');$('decodeTab').onclick=()=>switchMode('decode');
+$('carrier').addEventListener('input',()=>{$('emojiPreview').textContent=$('carrier').value||'•'});
+$('message').addEventListener('input',()=>{$('byteCount').textContent=enc.encode($('message').value).length+' BYTES / 256 MAX'});
+$('encodeBtn').onclick=()=>{try{const emoji=$('carrier').value.trim();if(!emoji)throw new Error('Enter a visible emoji or carrier first.');const result=encode(emoji,$('message').value);$('encodedOutput').textContent=result;$('encodedMeta').textContent=enc.encode($('message').value).length+' BYTES ENCODED';notice('ENCODING COMPLETE')}catch(e){$('encodedOutput').textContent='';$('encodedMeta').textContent='ENCODING FAILED';notice(e.message)}};
+$('decodeBtn').onclick=()=>{try{const result=decode($('encodedInput').value);$('decodedOutput').textContent=result;$('decodedMeta').textContent=enc.encode(result).length+' UTF-8 BYTES RECOVERED';notice('DECODING COMPLETE')}catch(e){$('decodedOutput').textContent='';$('decodedMeta').textContent='NO VALID PAYLOAD';notice(e.message)}};
+$('copyEncoded').onclick=()=>copy($('encodedOutput').textContent==='Your encoded emoji will appear here.'?'':$('encodedOutput').textContent);
+$('copyDecoded').onclick=()=>copy($('decodedOutput').textContent==='Decoded text will appear here.'?'':$('decodedOutput').textContent);
+$('clearEncode').onclick=()=>{$('message').value='';$('encodedOutput').textContent='Your encoded emoji will appear here.';$('encodedMeta').textContent='WAITING FOR INPUT';$('byteCount').textContent='0 BYTES / 256 MAX';notice('ENCODER CLEARED')};
+$('clearDecode').onclick=()=>{$('encodedInput').value='';$('decodedOutput').textContent='Decoded text will appear here.';$('decodedMeta').textContent='WAITING FOR INPUT';notice('DECODER CLEARED')};
+$('carrier').addEventListener('keydown',e=>{if(e.key==='Enter')$('encodeBtn').click()});
+})();
+</script>
+</body>
+</html>
