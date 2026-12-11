@@ -1,4 +1,4 @@
-# NULLSEC.UI V2 — Repository and Performance Audit
+# Nullsec Desktop v2.1 — Repository and Performance Audit
 
 **Status:** The public `main` branch is deployed through GitHub Pages. The latest performance pass passed static JavaScript syntax checks for the core system and app entrypoints. No real-browser FPS benchmark has been run, so runtime performance gains have not been measured.
 
