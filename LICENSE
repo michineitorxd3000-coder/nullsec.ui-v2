@@ -1,0 +1,49 @@
+NULLSEC COMMUNITY USE LICENSE
+Version 1.0 — December 11, 2026
+
+Copyright © 2026 the original Nullsec creator(s) and their respective contributors.
+
+1. PERMISSION
+
+For the portions of Nullsec that the project authors own or are authorized to license, everyone is granted permission to use, download, run, copy, study, modify, adapt, and redistribute the software and derivative versions, including for personal, educational, and commercial purposes.
+
+You may publish your modified version, host it, share it, or include it in another project, provided that you:
+
+- Keep this license and applicable copyright notices with redistributed copies.
+- Clearly credit the original Nullsec creator(s) and link to the original project:
+  https://github.com/michineitorxd3000-coder/nullsec.ui-v2
+- Clearly identify your own changes and do not claim that your fork or modifications are the original Nullsec release.
+- Do not imply that the original creator endorses, operates, or is responsible for your fork.
+
+Suggested attribution:
+"Based on Nullsec by the original Nullsec creator(s). Original project:
+https://github.com/michineitorxd3000-coder/nullsec.ui-v2
+This version has been modified by [your name or project]."
+
+2. SECURITY AND PROHIBITED BEHAVIOR
+
+You may not use, bundle, distribute, or conceal within Nullsec or a derivative version any malicious, deceptive, or unauthorized software or behavior, including (but not limited to):
+
+- Cryptocurrency miners or hidden resource-draining processes.
+- Malware, ransomware, spyware, keyloggers, or credential stealers.
+- Unauthorized surveillance, data collection, tracking, or exfiltration.
+- Hidden downloads, persistence mechanisms, backdoors, or code that damages, disrupts, or takes control of a device or account.
+- Any other suspicious payload or functionality intended to deceive, exploit, or harm users.
+
+A derivative that contains such behavior is not an approved or compliant Nullsec redistribution. The project maintainers may request its removal, publish a warning, report it to the relevant hosting or distribution platform, revoke permission for the violating use to the extent permitted by law, and pursue other remedies available under applicable law. Platforms may independently remove content or restrict accounts under their own rules.
+
+If you discover a suspicious build, stop using it, do not run it, and report the repository or download page to its host and the original project maintainers.
+
+3. THIRD-PARTY MATERIAL
+
+This license applies only to material the Nullsec project authors own or are authorized to license. Third-party libraries, fonts, icons, media, services, and other assets remain subject to their own licenses and terms. You are responsible for checking those terms before redistributing them.
+
+4. NO WARRANTY
+
+Nullsec is provided "as is", without warranty of any kind, express or implied, to the fullest extent permitted by law. The original creator(s) and contributors are not responsible for damage or loss arising from use, modification, hosting, or redistribution of the software.
+
+5. ACCEPTANCE
+
+By using, modifying, or redistributing material covered by this license, you agree to follow these conditions. If you do not agree, do not use or redistribute the covered material.
+
+This is a project-specific community license, not a representation that every bundled third-party component is open source or freely relicensable.
