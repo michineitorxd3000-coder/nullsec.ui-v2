@@ -189,13 +189,19 @@ if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
 if(sysConfig.idleLock === undefined) sysConfig.idleLock = false;
 if(sysConfig.termVolume === undefined) sysConfig.termVolume = 100;
 if(sysConfig.termBrightness === undefined) sysConfig.termBrightness = 100;
+if(sysConfig.optBg && document.body) document.body.classList.add('performance-mode');
 
 window.updateSysSetting = function(key, value) {
     sysConfig[key] = value;
     SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
     if(key==='optBg'){
-        if(value) stopMatrixLoop(true);
-        else startMatrixLoop();
+        if(value){
+            stopMatrixLoop(true);
+            if(document.body) document.body.classList.add('performance-mode');
+        }else{
+            startMatrixLoop();
+            if(document.body) document.body.classList.remove('performance-mode');
+        }
     }
 };
 
