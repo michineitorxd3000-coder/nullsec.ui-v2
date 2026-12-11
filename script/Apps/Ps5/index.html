@@ -773,19 +773,6 @@ let storeIndex = 0;
 let searchIndex = 0;
 let navLayer = 'home_yours';
 let rendered = 0;
-let storeSourceModes={};let storeDisplayData=[];let storeContextGroup=null;
-try{storeSourceModes=JSON.parse(SafeStorage.local.getItem('ps_store_source_modes')||'{}')||{};}catch(e){storeSourceModes={};}
-function storeTitleKey(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
-function buildStoreDisplayData(){const raw=getStoreData(),groups=new Map(),out=[],done=new Set();raw.forEach(g=>{const k=storeTitleKey(g.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g);});raw.forEach(g=>{if(done.has(g.id))return;const k=storeTitleKey(g.name),grp=groups.get(k)||[g],gn=grp.filter(v=>v.source==='GN-MATH'),app=grp.filter(v=>v.source!=='GN-MATH'),mode=storeSourceModes[k];if(gn.length&&app.length&&mode){grp.forEach(v=>done.add(v.id));if(mode==='gn')out.push(...gn);else if(mode==='app')out.push(...app);else out.push({id:'preset_'+k.replace(/[^a-z0-9]+/g,'_'),name:g.name,img:(app[0]&&app[0].img)||(gn[0]&&gn[0].img)||'',isStorePreset:true,variants:[...app,...gn]});}else{done.add(g.id);out.push(g);}});return out;}
-function shuffleStore(){storeDisplayData=buildStoreDisplayData();for(let i=storeDisplayData.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[storeDisplayData[i],storeDisplayData[j]]=[storeDisplayData[j],storeDisplayData[i]];}rendered=0;storeIndex=0;const grid=document.getElementById('store-grid');if(grid)grid.innerHTML='';}
-function hideStoreMenus(){['store-source-menu','store-preset-menu'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});}
-function showStoreSourceMenu(grp,x,y){storeContextGroup=grp;const el=document.getElementById('store-source-menu');document.getElementById('store-source-menu-title').textContent=grp[0].name;el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
-function applyStoreSourceMode(mode){if(!storeContextGroup)return;storeSourceModes[storeTitleKey(storeContextGroup[0].name)]=mode;SafeStorage.local.setItem('ps_store_source_modes',JSON.stringify(storeSourceModes));hideStoreMenus();shuffleStore();renderMoreStore();popMsg(mode==='combine'?'Combined preset saved':mode==='gn'?'GN-MATH only selected':'PS5 app only selected');}
-function openStorePreset(g,x,y){const el=document.getElementById('store-preset-menu'),opts=document.getElementById('store-preset-options');opts.innerHTML='';g.variants.forEach(v=>{const b=document.createElement('button');b.textContent=v.source==='GN-MATH'?'GN-MATH':'PS5 app';b.onclick=()=>{hideStoreMenus();buyStuff(v);};opts.appendChild(b);});el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
-document.addEventListener('click',e=>{if(!e.target.closest('#store-source-menu')&&!e.target.closest('#store-preset-menu'))hideStoreMenus();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideStoreMenus();});
-document.getElementById('store-source-menu').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)applyStoreSourceMode(b.dataset.mode);});
-
 let useMouse = true;
 window.useMouse = true;
 let featGames = [];
@@ -882,6 +869,20 @@ function installCheckpointRestore(frame,game){
 }
 
 const STORE_CATEGORIES = ["Trending Now", "Action & Adventure", "Puzzle & Strategy", "RPG Epics", "Casual Indie"];
+
+
+let storeSourceModes={},storeDisplayData=[],storeContextGroup=null;
+try{storeSourceModes=JSON.parse(SafeStorage.local.getItem('ps_store_source_modes')||'{}')||{};}catch(e){storeSourceModes={};}
+function storeTitleKey(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function buildStoreDisplayData(){const raw=getStoreData(),groups=new Map(),out=[],done=new Set();raw.forEach(g=>{const k=storeTitleKey(g.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g);});raw.forEach(g=>{if(done.has(g.id))return;const k=storeTitleKey(g.name),grp=groups.get(k)||[g],gn=grp.filter(v=>v.source==='GN-MATH'),app=grp.filter(v=>v.source!=='GN-MATH'),mode=storeSourceModes[k];if(gn.length&&app.length&&mode){grp.forEach(v=>done.add(v.id));if(mode==='gn')out.push(...gn);else if(mode==='app')out.push(...app);else out.push({id:'preset_'+k.replace(/[^a-z0-9]+/g,'_'),name:g.name,img:(app[0]&&app[0].img)||(gn[0]&&gn[0].img)||'',isStorePreset:true,variants:[...app,...gn]});}else{done.add(g.id);out.push(g);}});return out;}
+function shuffleStore(){storeDisplayData=buildStoreDisplayData();for(let i=storeDisplayData.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[storeDisplayData[i],storeDisplayData[j]]=[storeDisplayData[j],storeDisplayData[i]];}rendered=0;storeIndex=0;const grid=document.getElementById('store-grid');if(grid)grid.innerHTML='';}
+function hideStoreMenus(){['store-source-menu','store-preset-menu'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});}
+function showStoreSourceMenu(grp,x,y){storeContextGroup=grp;const el=document.getElementById('store-source-menu');document.getElementById('store-source-menu-title').textContent=grp[0].name;el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
+function applyStoreSourceMode(mode){if(!storeContextGroup)return;storeSourceModes[storeTitleKey(storeContextGroup[0].name)]=mode;SafeStorage.local.setItem('ps_store_source_modes',JSON.stringify(storeSourceModes));hideStoreMenus();shuffleStore();renderMoreStore();popMsg(mode==='combine'?'Combined preset saved':mode==='gn'?'GN-MATH only selected':'PS5 app only selected');}
+function openStorePreset(g,x,y){const el=document.getElementById('store-preset-menu'),opts=document.getElementById('store-preset-options');opts.innerHTML='';g.variants.forEach(v=>{const b=document.createElement('button');b.textContent=v.source==='GN-MATH'?'GN-MATH':'PS5 app';b.onclick=()=>{hideStoreMenus();buyStuff(v);};opts.appendChild(b);});el.style.display='block';el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px';}
+document.addEventListener('click',e=>{if(!e.target.closest('#store-source-menu')&&!e.target.closest('#store-preset-menu'))hideStoreMenus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideStoreMenus();});
+document.getElementById('store-source-menu').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b)applyStoreSourceMode(b.dataset.mode);});
 
 function getAll() { return [...DB, ...sourceGames, ...customData]; }
 function escapeHTML(value) {
@@ -1475,19 +1476,44 @@ function updateRecFocus(skipClasses = false) {
 
 function updateTopUI(game) {
     if (!game) return;
-    document.getElementById('hero-function renderMoreStore(){
- const grid=document.getElementById('store-grid'),db=storeDisplayData.length?storeDisplayData:(storeDisplayData=buildStoreDisplayData());
- if(rendered>=db.length)return;const slice=db.slice(rendered,rendered+24),frag=document.createDocumentFragment();
- slice.forEach((g,i)=>{const idx=rendered+i;if(idx%8===0){const h=document.createElement('div');h.className='store-section-title span-full';h.textContent=STORE_CATEGORIES[(idx/8)%STORE_CATEGORIES.length];frag.appendChild(h);}
- const item=document.createElement('div');item.className='grid-item store-focusable '+(idx&&idx%7===0?'wide':idx&&idx%11===0?'large':'');item.id='store-card-'+idx;
- item.onclick=e=>g.isStorePreset?openStorePreset(g,e.clientX||innerWidth/2,e.clientY||innerHeight/2):buyStuff(g);
- item.oncontextmenu=e=>{e.preventDefault();const grp=getStoreData().filter(v=>storeTitleKey(v.name)===storeTitleKey(g.name));if(grp.some(v=>v.source==='GN-MATH')&&grp.some(v=>v.source!=='GN-MATH'))showStoreSourceMenu(grp,e.clientX,e.clientY);};
- item.onmouseenter=()=>{if(useMouse)storeIndex=Array.from(document.querySelectorAll('.store-focusable')).indexOf(item);};
- const tag=g.isStorePreset?'<div class="store-preset-tag">COMBINED PRESET</div>':g.source==='GN-MATH'?'<div class="grid-item-source-label">GN-MATH</div>':'';
- const owned=g.isStorePreset?g.variants.some(v=>purchasedIds.includes(v.id)):purchasedIds.includes(g.id);
- item.innerHTML='<div class="grid-item-img-container"><img src="'+safeImageURL(g.img)+'" alt="" class="grid-item-img" loading="lazy"></div><div class="grid-item-details"><div class="grid-item-title">'+escapeHTML(g.name)+'</div>'+tag+'<div class="grid-item-footer"><span class="grid-item-cat">Game</span><span class="grid-item-btn">'+(owned?'OPEN':'GET')+'</span></div></div>';frag.appendChild(item);
- });grid.appendChild(frag);rendered+=slice.length;
-}sInput.classList.add('focused'); sInput.focus(); }
+    document.getElementById('hero-title').innerText = game.name;
+    document.getElementById('hero-sub').innerText = game.desc;
+    if(game.img) document.getElementById('app').style.backgroundImage = `url(${game.img})`;
+    else document.getElementById('app').style.backgroundImage = `none`;
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    if (game.id === 'sys_import') {
+        btnText.innerText = "Install Media"; btnIcon.className = "fas fa-download";
+    } else {
+        const isH = homeIds.includes(game.id);
+        if(navLayer === 'home_rec') {
+            btnText.innerText = "GET"; btnIcon.className = "fas fa-shopping-cart";
+        } else if (currentTab === 'games') {
+            btnText.innerText = "Remove from Home"; btnIcon.className = "fas fa-trash";
+        } else {
+            btnText.innerText = isH ? "Remove from Home" : "Add to Home";
+            btnIcon.className = isH ? "fas fa-trash" : "fas fa-plus";
+        }
+    }
+}
+
+function updateUIState() {
+    if(useMouse) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('focused', navLayer === 'tabs' && t.classList.contains('active')));
+    document.getElementById('hero-btn').classList.toggle('focused', navLayer === 'home_hero');
+    if (currentTab === 'games' || currentTab === 'purchased') {
+        document.querySelectorAll('#track .card').forEach((c, idx) => c.classList.toggle('active', idx === activeIndex && navLayer === 'home_yours'));
+        document.querySelectorAll('#track-rec .card').forEach((c, idx) => c.classList.toggle('active', idx === recIndex && navLayer === 'home_rec'));
+        if(navLayer === 'home_yours') updateCarouselFocus();
+        if(navLayer === 'home_rec') updateRecFocus();
+        if(navLayer === 'home_hero') document.getElementById('hero-title').scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    if (currentTab === 'store') {
+        if(navLayer === 'store') focusStore(storeIndex);
+        else document.querySelectorAll('.store-focusable').forEach(c => c.classList.remove('focused'));
+    } else if (currentTab === 'search') {
+        const sInput = document.getElementById('search-input');
+        if(navLayer === 'search_input') { sInput.classList.add('focused'); sInput.focus(); }
         else { sInput.classList.remove('focused'); sInput.blur(); }
         if(navLayer === 'search_grid') focusSearch(searchIndex);
         else document.querySelectorAll('#search-grid .grid-item').forEach(c => c.classList.remove('focused'));
@@ -1548,52 +1574,24 @@ function updateHeroSlide() {
 
 function purchaseFeatured() { if(featGames[featIdx]) buyStuff(featGames[featIdx]); }
 
-function renderMoreStore() {
-    const grid = document.getElementById('store-grid');
-    const db = getStoreData();
-    if(rendered >= db.length) return;
-    const slice = db.slice(rendered, rendered + 24);
-    const frag = document.createDocumentFragment();
-    slice.forEach((g, i) => {
-        const absIdx = rendered + i;
-        if (absIdx % 8 === 0) {
-            const catName = STORE_CATEGORIES[(absIdx / 8) % STORE_CATEGORIES.length];
-            const header = document.createElement('div');
-            header.className = 'store-section-title span-full';
-            header.innerHTML = `${catName}`;
-            frag.appendChild(header);
-        }
-        let sizeClass = '';
-        if (absIdx !== 0 && absIdx % 7 === 0) sizeClass = 'wide';
-        else if (absIdx !== 0 && absIdx % 11 === 0) sizeClass = 'large';
-        const owned = purchasedIds.includes(g.id);
-        const item = document.createElement('div');
-        item.className = `grid-item store-focusable ${sizeClass}`;
-        item.id = `store-card-${absIdx}`;
-        item.onclick = () => buyStuff(g);
-        item.onmouseenter = () => { if(useMouse) {
-            const items = Array.from(document.querySelectorAll('.store-focusable'));
-            storeIndex = items.indexOf(item);
-        }};
-        item.innerHTML = `
-            <div class="grid-item-img-container">
-                <img src="${safeImageURL(g.img)}" alt="" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
-            </div>
-            <div class="grid-item-details">
-                <div class="grid-item-title">${escapeHTML(g.name)}</div>
-                ${g.source === "GN-MATH" ? '<div class="grid-item-source-label">GN-MATH</div>' : ''}
-                <div class="grid-item-footer">
-                    <span class="grid-item-cat">Game</span>
-                    <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
-                </div>
-            </div>
-        `;
-        frag.appendChild(item);
-    });
-    grid.appendChild(frag);
-    rendered += slice.length;
+function renderMoreStore(){
+ const grid=document.getElementById('store-grid'),db=storeDisplayData.length?storeDisplayData:(storeDisplayData=buildStoreDisplayData());
+ if(rendered>=db.length)return;
+ const slice=db.slice(rendered,rendered+24),frag=document.createDocumentFragment();
+ slice.forEach((g,i)=>{
+  const idx=rendered+i;
+  if(idx%8===0){const h=document.createElement('div');h.className='store-section-title span-full';h.textContent=STORE_CATEGORIES[(idx/8)%STORE_CATEGORIES.length];frag.appendChild(h);}
+  const item=document.createElement('div');item.className='grid-item store-focusable '+(idx&&idx%7===0?'wide':idx&&idx%11===0?'large':'');item.id='store-card-'+idx;
+  item.onclick=e=>g.isStorePreset?openStorePreset(g,e.clientX||innerWidth/2,e.clientY||innerHeight/2):buyStuff(g);
+  item.oncontextmenu=e=>{e.preventDefault();const grp=getStoreData().filter(v=>storeTitleKey(v.name)===storeTitleKey(g.name));if(grp.some(v=>v.source==='GN-MATH')&&grp.some(v=>v.source!=='GN-MATH'))showStoreSourceMenu(grp,e.clientX,e.clientY);};
+  item.onmouseenter=()=>{if(useMouse)storeIndex=Array.from(document.querySelectorAll('.store-focusable')).indexOf(item);};
+  const tag=g.isStorePreset?'<div class="store-preset-tag">COMBINED PRESET</div>':(g.source==='GN-MATH'?'<div class="grid-item-source-label">GN-MATH</div>':'');
+  const owned=g.isStorePreset?g.variants.some(v=>purchasedIds.includes(v.id)):purchasedIds.includes(g.id);
+  item.innerHTML='<div class="grid-item-img-container"><img src="'+safeImageURL(g.img)+'" alt="" class="grid-item-img" loading="lazy"></div><div class="grid-item-details"><div class="grid-item-title">'+escapeHTML(g.name)+'</div>'+tag+'<div class="grid-item-footer"><span class="grid-item-cat">Game</span><span class="grid-item-btn">'+(owned?'OPEN':'GET')+'</span></div></div>';
+  frag.appendChild(item);
+ });
+ grid.appendChild(frag);rendered+=slice.length;
 }
-
 function focusStore(idx) {
     if(useMouse) return;
     const items = Array.from(document.querySelectorAll('.store-focusable'));
