@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Cine-Play OS Ultimate</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
@@ -326,6 +326,28 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--term-line-hot); }
         body.mouse-mode ::-webkit-scrollbar-thumb:hover { background: var(--term-accent); }
+    
+@media(max-width:760px){
+ html,body{height:100%;height:100dvh;overflow:hidden}
+ .top-bar{height:auto;min-height:58px;padding:10px 14px;gap:10px;flex-wrap:wrap}
+ .tabs{gap:14px;margin:0;max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{font-size:11px;letter-spacing:1px}
+ .sys-icons{gap:12px}
+ .main-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;padding:0 12px 80px}
+ .source-grid{grid-template-columns:1fr;gap:12px}
+ .nav-options{width:100%;padding:0 14px;flex-wrap:wrap;gap:12px}
+ .nav-btn{width:min(100%,220px);padding:20px}
+ .nav-modal-content{width:100%;max-width:100%}
+ #crash-report{padding:18px;font-size:12px}
+ input,textarea,select,button{font-size:16px}
+}
+@media(max-width:420px){
+ .main-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 8px 72px;gap:8px}
+ .top-bar{padding:8px}
+ .tab{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
     </style>
 </head>
 <body>
@@ -654,6 +676,19 @@ let tInterval = null;
 const STORE_CATEGORIES = ["Trending Now", "Action & Adventure", "Puzzle & Strategy", "RPG Epics", "Casual Indie"];
 
 function getAll() { return [...DB, ...sourceGames, ...customData]; }
+function escapeHTML(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+}
+function safeImageURL(value) {
+    try {
+        var url = new URL(String(value || ''), window.location.href);
+        if(url.protocol === 'https:' || (url.protocol === 'data:' && /^data:image\//i.test(url.href))) return escapeHTML(url.href);
+    } catch(e) {}
+    return '';
+}
+
 function getStoreData() { return getAll().filter(g => g.id !== 'sys_import'); }
 function setBootStatus(txt) { var el = document.getElementById('boot-status'); if(el) el.textContent = txt; }
 
@@ -843,7 +878,7 @@ function renderMarquee() {
     const shuffled = [...allGames].sort(() => 0.5 - Math.random()).slice(0, 20);
     let marqueeHtml = '';
     shuffled.forEach(g => {
-        marqueeHtml += `<div class="marquee-card" style="background-image: url('${g.img || ''}')" onclick="buyStuffById('${g.id}')"></div>`;
+        marqueeHtml += `<div class="marquee-card" style="background-image: url('${safeImageURL(g.img)}')" onclick="buyStuffById(decodeURIComponent('${encodeURIComponent(String(g.id))}'))"></div>`;
     });
     marqueeTrack.innerHTML = marqueeHtml + marqueeHtml;
 }
@@ -854,7 +889,7 @@ function startStoreRandomCycler() {
     if (!unowned.length) return;
     currentStoreRandomGame = unowned[Math.floor(Math.random() * unowned.length)];
     const bgEl = document.getElementById('store-random-bg');
-    if(bgEl) bgEl.style.backgroundImage = `url('${currentStoreRandomGame.img}')`;
+    if(bgEl) bgEl.style.backgroundImage = `url('${safeImageURL(currentStoreRandomGame.img)}')`;
     storeCycler = setInterval(() => {
         const unowned = getStoreData().filter(g => !purchasedIds.includes(g.id));
         if (!unowned.length) { clearInterval(storeCycler); return; }
@@ -1039,8 +1074,8 @@ function renderCards() {
         div.className = `card ${i === activeIndex && navLayer === 'home_yours' ? 'active' : ''}`;
         div.id = `carousel-card-${i}`;
         let inner = '';
-        if(g.img) inner += `<div class="card-bg" style="background-image: url('${g.img}')"></div>`;
-        if(g.icon) inner += `<i class="${g.icon}"></i>`;
+        if(g.img) inner += `<div class="card-bg" style="background-image: url('${safeImageURL(g.img)}')"></div>`;
+        if(g.icon) inner += `<i class="${escapeHTML(g.icon)}"></i>`;
         else if(!g.img) inner += `<i class="fas fa-gamepad"></i>`;
         div.innerHTML = inner;
         if(useMouse) {
@@ -1067,7 +1102,7 @@ function renderRecommended() {
         div.className = `card ${i === recIndex && navLayer === 'home_rec' ? 'active' : ''}`;
         div.id = `rec-card-${i}`;
         let inner = '';
-        if(g.img) inner += `<div class="card-bg" style="background-image: url('${g.img}')"></div>`;
+        if(g.img) inner += `<div class="card-bg" style="background-image: url('${safeImageURL(g.img)}')"></div>`;
         else inner += `<i class="fas fa-gamepad"></i>`;
         div.innerHTML = inner;
         if(useMouse) {
@@ -1208,7 +1243,7 @@ function updateHeroSlide() {
     const bg = document.getElementById('hero-bg-layer');
     bg.style.opacity = '0';
     setTimeout(() => {
-        bg.style.backgroundImage = `url(${g.img})`;
+        bg.style.backgroundImage = `url(${safeImageURL(g.img)})`;
         document.getElementById('featured-title').innerText = g.name;
         bg.style.opacity = '0.65';
     }, 600);
@@ -1245,10 +1280,10 @@ function renderMoreStore() {
         }};
         item.innerHTML = `
             <div class="grid-item-img-container">
-                <img src="${g.img || ''}" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
+                <img src="${safeImageURL(g.img)}" alt="" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
             </div>
             <div class="grid-item-details">
-                <div class="grid-item-title">${g.name}</div>
+                <div class="grid-item-title">${escapeHTML(g.name)}</div>
                 <div class="grid-item-footer">
                     <span class="grid-item-cat">Game</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
@@ -1282,10 +1317,10 @@ function renderSearchGrid() {
         item.onmouseenter = () => { if(useMouse) searchIndex = i; };
         item.innerHTML = `
             <div class="grid-item-img-container">
-                <img src="${g.img || ''}" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
+                <img src="${safeImageURL(g.img)}" alt="" class="grid-item-img" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzIyMiIvPjwvc3ZnPg=='">
             </div>
             <div class="grid-item-details">
-                <div class="grid-item-title">${g.name}</div>
+                <div class="grid-item-title">${escapeHTML(g.name)}</div>
                 <div class="grid-item-footer">
                     <span class="grid-item-cat">Game</span>
                     <span class="grid-item-btn">${owned ? 'OPEN' : 'GET'}</span>
@@ -1336,27 +1371,37 @@ function buyStuff(g) {
 }
 
 async function runExe(g) {
-    popMsg("Booting Title...");
+    popMsg("Launching title...");
     try {
-        let txt = "";
-        if (g.htmlContent) { txt = g.htmlContent; }
-        else if (g.url) {
-            const res = await fetch(g.url);
-            if(!res.ok) throw new Error("fetch fail");
-            txt = await res.text();
-        } else return;
-        activeWin = window.open('about:blank', '_blank');
+        if(!g || (!g.url && !g.htmlContent)) throw new Error("Missing game content");
+        activeWin = window.open("about:blank", "_blank");
         if(!activeWin) { popMsg("Browser blocked popup.", "error"); return; }
-        activeWin.document.open();
-        activeWin.document.write(txt);
-        activeWin.document.close();
+        activeWin.opener = null;
+        if(g.htmlContent || (g.url && /^data:text\/html/i.test(g.url))) {
+            const doc = activeWin.document;
+            doc.title = String(g.name || "Game");
+            const frame = doc.createElement("iframe");
+            frame.title = String(g.name || "Game");
+            frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-downloads");
+            frame.allow = "autoplay; fullscreen; gamepad";
+            frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
+            if(g.htmlContent) frame.srcdoc = g.htmlContent;
+            else frame.src = g.url;
+            doc.body.style.cssText = "margin:0;background:#000";
+            doc.body.appendChild(frame);
+        } else {
+            const target = new URL(g.url, window.location.href);
+            if(target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Only HTTP and HTTPS game links are allowed");
+            activeWin.location.replace(target.href);
+        }
         document.getElementById('session-overlay').style.display = 'flex';
         startT = Date.now();
         tickTime();
         tInterval = setInterval(tickTime, 1000);
-    } catch (err) {
+    } catch(err) {
         console.error(err);
-        popMsg("Connection error.", "error");
+        if(activeWin) { activeWin.close(); activeWin = null; }
+        popMsg("Could not launch this title: " + err.message, "error");
     }
 }
 
@@ -1401,7 +1446,7 @@ function popMsg(txt, type="info") {
     t.className = 'toast';
     const icon = type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle';
     const color = type === 'error' ? 'var(--term-danger)' : 'var(--term-accent)';
-    t.innerHTML = `<i class="fas ${icon}" style="font-size: 16px; color:${color};"></i> <span>${txt}</span>`;
+    t.innerHTML = `<i class="fas ${escapeHTML(icon)}" style="font-size: 16px; color:${escapeHTML(color)};"></i> <span>${escapeHTML(txt)}</span>`;
     box.appendChild(t);
     setTimeout(() => {
         t.style.opacity = '0'; t.style.transform = 'translateX(120%) scale(0.9)';
@@ -1508,10 +1553,10 @@ function refreshSourcesView() {
     list.innerHTML = customSources.map(s => `
         <div class="custom-source-item">
             <div class="custom-source-info">
-                <strong>${s.name}</strong>
-                <small>${s.url || '(local file)'}</small>
+                <strong>${escapeHTML(s.name)}</strong>
+                <small>${escapeHTML(s.url || '(local file)')}</small>
             </div>
-            <button class="custom-source-remove" onclick="removeCustomSource('${s.id}')">REMOVE</button>
+            <button class="custom-source-remove" onclick="removeCustomSource(decodeURIComponent('${encodeURIComponent(String(s.id))}'))">REMOVE</button>
         </div>
     `).join('');
 }
@@ -1522,8 +1567,8 @@ function refreshBuiltinSources() {
     list.innerHTML = BUILTIN_SOURCES.map(s => `
         <div class="builtin-source-item">
             <div class="custom-source-info">
-                <strong>${s.name}</strong>
-                <small>${s.url}</small>
+                <strong>${escapeHTML(s.name)}</strong>
+                <small>${escapeHTML(s.url)}</small>
             </div>
             <span class="builtin-source-badge">BUILT-IN</span>
         </div>
@@ -1690,15 +1735,5 @@ async function handleDroppedFile(file) {
 }
 </script>
 
-<!-- ============================================================
-     LANGUAGE + AUTH + MAIN SCRIPT
-     Order matters:
-       auth.js      → sets up NullsecAuth
-       lang.js      → sets up NullsecLang + translates [data-i18n]
-       script.js    → boots the OS
-     ============================================================ -->
-<script src="auth.js"></script>
-<script src="lang.js"></script>
-<script src="script.js"></script>
 </body>
 </html>

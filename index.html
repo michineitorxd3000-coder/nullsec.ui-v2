@@ -1,7 +1,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>nullsec V2</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -17,14 +17,6 @@
 
 <div id="fps-counter" aria-live="polite"><span id="fps-val">60</span> FPS</div>
 
-<dialog id="mobile-warning" aria-modal="true">
-  <div class="mobile-box">
-    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-    <h2>Device is not fully supported</h2>
-    <p>Double tap anywhere to continue</p>
-  </div>
-</dialog>
-
 <div id="top-trigger" aria-hidden="true"></div>
 <div id="bottom-trigger" aria-hidden="true"></div>
 
@@ -33,10 +25,9 @@
     <h1 class="boot-logo">nullsec</h1>
     <p class="boot-sub">nullsec Hub Softwares // V2</p>
     <button id="boot-btn" onclick="startBootSequence()" tabindex="1">Enter nullsec</button>
-    <div class="boot__hint">Double-Tap ENTER to skip sequence</div>
+    <div class="boot__hint">Press Enter twice to skip • Hold anywhere for 2 seconds on mobile</div>
   </div>
-  <video id="boot-video" playsinline aria-hidden="true"><source src="Videos/Boot.mp4" type="video/mp4"></video>
-</section>
+  </section>
 
 <main id="lock-screen" onclick="unlockSystem()" role="presentation">
  <article id="lock-ui">
@@ -94,6 +85,7 @@
 </div>
 
 <nav id="dock-container" aria-label="System Taskbar"></nav>
+<button id="assistant-launcher" type="button" onclick="openCiri()" aria-label="Open Ciri AI">AI</button>
 <section id="windows-layer" aria-live="assertive"></section>
 
 <aside id="start-menu" class="os-menu" aria-label="Start Menu">
@@ -106,10 +98,6 @@
   </header>
   <div class="pinned-grid" id="pinned-grid"></div>
   <footer class="start-footer">
-    <div class="user-profile">
-      <div class="user-avatar"><i class="fas fa-user" aria-hidden="true"></i></div>
-      <span class="user-role" id="start-user-role">Administrator</span>
-    </div>
     <i class="fas fa-power-off power-btn" role="button" tabindex="0" onclick="location.reload()" aria-label="Restart OS"></i>
   </footer>
 </aside>
@@ -151,8 +139,8 @@
     <div id="boot-sub-text" class="boot-sub">nullsec HUB SOFTWARES</div>
     <div id="boot-loader" class="boot-loader">
       <div id="boot-spinner" class="spinner"></div>
-      <div id="boot-status-text" class="boot-status">Connecting To Gemini...</div>
-      <div class="boot-warning">If network restricts Gemini, This webOS needs to be launched through a proxy giving up LIVE mode.</div>
+      <div id="boot-status-text" class="boot-status">Connecting to local Ollama...</div>
+      <div class="boot-warning">Local AI requires Ollama running on this device. Hosted visitors need a configured backend.</div>
     </div>
   </div>
 
@@ -164,14 +152,6 @@
   <main id="chat-history" aria-live="polite"></main>
 
   <footer id="bottom-wrapper">
-    <div id="img-preview-box">
-      <img id="img-preview" src="" alt="preview">
-      <span onclick="clearImage()" role="button" tabindex="0">✕</span>
-    </div>
-    <input type="file" id="file-upload" accept="image/*" class="hidden-input" onchange="handleFileUpload(event)">
-    <button class="icon-btn" onclick="document.getElementById('file-upload').click()" aria-label="Upload Image">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
-    </button>
     <textarea id="chat-input" placeholder="Message Ciri..." rows="1" oninput="autoGrow(this)" aria-label="Chat Input"></textarea>
     <div id="mode-toggle" onclick="cycleMode()" role="button" tabindex="0">FAST</div>
     <div id="action-orb" onclick="handleSend()" role="button" tabindex="0" aria-label="Send Message"></div>
@@ -232,9 +212,7 @@
       <li>Matrix rain background engine.</li>
       <li>Removed legacy wallpaper system.</li>
       <li>Terminal theme across entire OS.</li>
-      <li>User authentication system.</li>
       <li>Face background layer.</li>
-      <li>A-90 ransom entity (fake virus).</li>
       <li>Added Taskbar Pin/Unpin capability for all apps.</li>
     </ul>
     <button class="modal__btn" onclick="document.getElementById('update-modal').style.display='none'">Dismiss</button>
@@ -256,84 +234,18 @@
         <h3>TOO MANY GAMES</h3>
         <p>If you downloaded too many games and want to start fresh, open a new tab in your normal browser, press Ctrl + H, and clear your cache. This resets your saved data so you can start over.</p>
       </article>
-      <article class="faq-item">
-        <h3>WHAT IS A-90?</h3>
-        <p>A-90 is a fake virus entity that occasionally hijacks the screen. Do not move when the stop sign appears. If the ransom popup appears, collect gold from the desktop and pay before time runs out — or your profile will be deleted.</p>
-      </article>
-    </div>
+      </div>
   </dialog>
   
   <h2 class="config__main-header">SYSTEM CONFIG</h2>
   
   <section class="config__category"><i class="fas fa-microchip"></i> PERFORMANCE</section>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-film config__icon"></i>
-      <div class="config__text"><strong>Optimized Background</strong><small>Disables matrix rain to save resources</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
-  </div>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-bolt config__icon"></i>
-      <div class="config__text"><strong>Fast Boot</strong><small>Skips the startup sequence</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-boot" onchange="window.parent.updateSysSetting('shortBoot',this.checked)"><span class="slider"></span></label>
-  </div>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-lock config__icon"></i>
-      <div class="config__text"><strong>Idle Lock Screen</strong><small>Locks system when away for 3 minutes</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
-  </div>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-shield-alt config__icon"></i>
-      <div class="config__text"><strong>Redirect Confirmation</strong><small>Helps protect against GoGuardian</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-redir" onchange="window.parent.updateSysSetting('redirectConfirm',this.checked)"><span class="slider"></span></label>
-  </div>
 
   <section class="config__category"><i class="fas fa-ghost"></i> VISUALS</section>
 
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-user-secret config__icon"></i>
-      <div class="config__text"><strong>Face Background</strong><small>Particle face layer behind desktop</small></div>
-    </div>
-    <label class="switch"><input type="checkbox" id="chk-facebg" onchange="window.parent.toggleFaceBg(this.checked)"><span class="slider"></span></label>
-  </div>
-
-  <section class="config__category"><i class="fas fa-user-secret"></i> CLOAKING & STEALTH</section>
   
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-mask config__icon"></i>
-      <div class="config__text"><strong>Tab Cloak</strong><small>Disguises the OS tab name and icon</small></div>
-    </div>
-    <select class="config__select" id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-      <option value="none">None (nullsec)</option>
-      <option value="google">Google</option>
-      <option value="drive">Google Drive</option>
-      <option value="canvas">Canvas</option>
-      <option value="classroom">Google Classroom</option>
-    </select>
-  </div>
-
-  <section class="config__category"><i class="fas fa-keyboard"></i> SHORTCUTS & LINKS</section>
-  
-  <div class="config__card">
-    <div class="config__info">
-      <i class="fas fa-exclamation-triangle config__icon"></i>
-      <div class="config__text"><strong>Panic Key</strong><small>Quick close tab key</small></div>
-    </div>
-    <input type="text" id="panic-input" class="config__input-sm" maxlength="1" onkeyup="window.parent.updateSysSetting('panicKey',this.value)">
-  </div>
   
   <div class="config__card config__card--clickable" onclick="window.open('https://discord.gg/bQCRJgtC74','_blank')" role="button" tabindex="0">
     <div class="config__info">
@@ -350,10 +262,8 @@
   </div>
 </template>
 
-<script src="auth.js"></script>
 <script src="lang.js"></script>
 <script src="facebg.js"></script>
-<script src="a90.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

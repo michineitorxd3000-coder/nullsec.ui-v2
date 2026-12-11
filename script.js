@@ -41,17 +41,15 @@ var APPS = {
     'cine': {title: 'nullsec // HUB', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
     'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
     'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
-    'web': {title: 'nullsec-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
+    'web': {title: 'Web Launcher', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
     'settings': {title: 'CONFIG', internal: true, icon: 'https://cdn.iconscout.com/icon/free/png-256/free-apple-settings-icon-svg-download-png-493162.png', pinned: true},
     'discord': {title: 'Discord', path: 'script/Apps/Discord/index.html', icon: 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png', pinned: false},
     'roblox': {title: 'Roblox', path: 'script/Apps/Roblox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9KvNyFWMg_bjo_q_1IVLKFWbfCeonn2qDow&s', pinned: false},
-    'android': {title: 'Android', path: 'script/Apps/Android/index.html', icon: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/android-icon.png', pinned: false},
-    'ciniai': {title: 'Cini AI', path: 'script/Apps/Cini/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkLXhvns5Rrdf-XBNlWcPIRh0hlJfWnEtBWg&s', pinned: false},
+    'ciniai': {title: 'Ciri AI', path: 'script/Apps/Cini/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkLXhvns5Rrdf-XBNlWcPIRh0hlJfWnEtBWg&s', pinned: false},
     'VM': {title: 'Windows Virtual-Machine', path: 'script/Apps/VM/index.html', icon: 'https://static1.squarespace.com/static/68e69c83884dc82cc035a923/69454e29c6db7516b2566fca/69454e32c6db7516b256749a/1766149682532/Virtualbox_logo.png?format=original', pinned: false},
     'crunchyroll': {title: 'CrunchyRoll', path: 'script/Apps/Crunchy/index.html', icon: 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/a0a4547a-06c5-4740-b87a-ca9c4fa0171e/dduaesk-2b3e85d2-3116-4eb5-8260-f413d1fc670e.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9hMGE0NTQ3YS0wNmM1LTQ3NDAtYjg3YS1jYTljNGZhMDE3MWUvZGR1YWVzay0yYjNlODVkMi0zMTE2LTRlYjUtODI2MC1mNDEzZDFmYzY3MGUucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.vReffTSSKpde4w8EwFxz_CttxlLay8fXOq0goYh6rsg', pinned: false},
     'Geforce': {title: 'GEFORCE NOW', path: 'script/Apps/Geforce/index.html', icon: 'https://play-lh.googleusercontent.com/_-b_HQXrVyyhZSHj_BoE9u_-cxkcHDH_yLX5rDjJsFMIfsCNQs9F3QP4JvEFcWaSIz0=w240-h480-rw', pinned: false},
     'Fortnite': {title: 'Fortnite', path: 'script/Apps/Fortnite/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShiXrQ-cvZeDyQNPIZCv_hsaUCAe5j_rXJ7Q&s', pinned: false},
-    'RocketL': {title: 'Rocket League', path: 'script/Apps/RocketL/index.html', icon: 'https://ygo-assets-entities-us.yougov.net/87bb7a16-2b62-11e8-82b1-37bb0d207ced.jpg?zcw=518&zch=518&zct=10&zcl=0', pinned: false},
     'Xbox': {title: 'Xbox', path: 'script/Apps/Xbox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRknRQh-WRK4F75YB3EAlfrsqAk66Xjn45sBg&s', pinned: false},
 };
 
@@ -92,16 +90,6 @@ window.toggleFaceBg = function(on) {
     if(!window.NullsecFaceBG) return;
     if(on) window.NullsecFaceBG.enable();
     else window.NullsecFaceBG.disable();
-};
-
-/* ============================================================
-   A-90 TOGGLE HELPER
-   ============================================================ */
-window._a90AutoEnabled = true;
-window.toggleA90Auto = function(on) {
-    if(!window.NullsecA90) return;
-    window._a90AutoEnabled = !!on;
-    window.NullsecA90.setAutoTrigger(on);
 };
 
 /* ============================================================
@@ -166,9 +154,6 @@ try { sysConfig = JSON.parse(SafeStorage.local.getItem('cine_sys_config')) || {}
 if(sysConfig.optBg === undefined) sysConfig.optBg = false;
 if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
 if(sysConfig.idleLock === undefined) sysConfig.idleLock = false;
-if(sysConfig.redirectConfirm === undefined) sysConfig.redirectConfirm = false;
-if(!sysConfig.panicKey) sysConfig.panicKey = '`';
-if(!sysConfig.cloak) sysConfig.cloak = 'none';
 if(sysConfig.termVolume === undefined) sysConfig.termVolume = 100;
 if(sysConfig.termBrightness === undefined) sysConfig.termBrightness = 100;
 
@@ -176,38 +161,6 @@ window.updateSysSetting = function(key, value) {
     sysConfig[key] = value;
     SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
 };
-
-var cloaks = {
-    none: {title: "nullsec", icon: ""},
-    google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
-    drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
-    canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
-    classroom: {title: "Classes", icon: "https://ssl.gstatic.com/classroom/favicon.png"}
-};
-
-window.updateCloak = function(key) {
-    sysConfig.cloak = key;
-    SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
-    applyCloak();
-};
-
-function applyCloak() {
-    var k = sysConfig.cloak || 'none';
-    var sel = cloaks[k];
-    var icons = document.querySelectorAll("link[rel*='icon']");
-    for(var i=0; i<icons.length; i++) icons[i].remove();
-    if(sel && k !== 'none') {
-        document.title = sel.title;
-        var n = document.createElement('link');
-        n.type = 'image/x-icon';
-        n.rel = 'shortcut icon';
-        n.href = sel.icon;
-        document.getElementsByTagName('head')[0].appendChild(n);
-    } else {
-        document.title = "nullsec";
-    }
-}
-setInterval(applyCloak, 2000);
 
 var isDesktopActive = false;
 var bootActive = true;
@@ -218,22 +171,6 @@ var isMediaPlaying = false;
 var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 var activeCtxId = null;
 
-if(isMobile) {
-    var mobWarn = document.getElementById('mobile-warning');
-    if(mobWarn && mobWarn.showModal) mobWarn.showModal();
-    else if(mobWarn) mobWarn.style.display = 'flex';
-    var lastTap = 0;
-    document.addEventListener('touchstart', function(e) {
-        var tt = new Date().getTime();
-        var tl = tt - lastTap;
-        if(tl < 500 && tl > 0) {
-            if(mobWarn && mobWarn.close) mobWarn.close();
-            else if(mobWarn) mobWarn.style.display = 'none';
-        }
-        lastTap = tt;
-    });
-}
-
 async function loadDynamicResources() {
     renderUI();
     initMatrixRain();
@@ -241,16 +178,7 @@ async function loadDynamicResources() {
     applyBrightness();
 }
 
-window.onbeforeunload = function(e) {
-    if(sysConfig.redirectConfirm) {
-        var msg = "Are you sure you want to leave? This helps block GoGuardian redirects.";
-        e.returnValue = msg;
-        return msg;
-    }
-};
-
 document.addEventListener("DOMContentLoaded", function() {
-    applyCloak();
     loadDynamicResources();
     var bootLayer = document.getElementById('boot-layer');
     if (sysConfig.bootMode === 'lock') {
@@ -260,15 +188,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     loadDesktop();
     updateSidebarData();
-    try {
-        if(window.NullsecAuth) {
-            var u = window.NullsecAuth.getCurrentUser();
-            var roleEl = document.getElementById('start-user-role');
-            if(roleEl && u) {
-                roleEl.textContent = (window.NullsecAuth.isGuest && window.NullsecAuth.isGuest()) ? 'Guest' : u;
-            }
-        }
-    } catch(e) {}
 });
 
 function renderUI() {
@@ -280,7 +199,7 @@ function renderUI() {
 
     for(var id in APPS) {
         if(APPS[id].pinned) {
-            dHTML += '<div class="dock-item" data-id="'+id+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
+            dHTML += '<div class="dock-item" data-id="'+id+'" onpointerdown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
             pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
         }
     }
@@ -331,50 +250,43 @@ document.addEventListener('keydown', function(e) {
         if(enterCount >= 2) skipBootSequence();
         setTimeout(function(){ enterCount = 0; }, 500);
     }
-    if(e.key && sysConfig.panicKey && e.key.toLowerCase() === sysConfig.panicKey.toLowerCase()) {
-        window.location.href = "https://google.com";
-    }
 });
 
+var bootTimer = null;
 function startBootSequence() {
-    if (sysConfig.bootMode === 'lock') { skipBootSequence(); return; }
-    var cb = document.getElementById('boot-content');
-    var bv = document.getElementById('boot-video');
-    cb.style.display = 'none';
-    bv.style.display = 'block';
-    bv.muted = false;
-    bv.volume = 1.0;
-    if (sysConfig.bootMode === 'fast') bv.src = "Videos/QuickBoot.mp4";
-    else bv.src = "Videos/Boot.mp4";
-    bv.load();
-    var p = bv.play();
-    if (p !== undefined) p.catch(function() { bv.muted = true; bv.play(); });
-    bv.onended = function() { if (bootActive) skipBootSequence(); };
+    if(!bootActive)return;
+    if(sysConfig.bootMode==='lock'){skipBootSequence();return;}
+    var layer=document.getElementById('boot-layer'),content=document.getElementById('boot-content');
+    if(content)content.style.display='none';if(layer)layer.classList.add('boot-running');
+    clearTimeout(bootTimer);bootTimer=setTimeout(skipBootSequence,sysConfig.bootMode==='fast'?1400:3600);
 }
-
 function skipBootSequence() {
-    if(!bootActive) return;
-    bootActive = false;
-    var lay = document.getElementById('boot-layer');
-    var bv = document.getElementById('boot-video');
-    if(bv) bv.pause();
-    if(lay) {
-        lay.style.opacity = '0';
-        document.getElementById('lock-screen').classList.add('active');
-        setTimeout(function() { lay.style.display = 'none'; }, 600);
-        updateClock();
-    }
+    if(!bootActive)return;bootActive=false;clearTimeout(bootTimer);
+    var layer=document.getElementById('boot-layer');
+    if(layer){layer.style.opacity='0';var lock=document.getElementById('lock-screen');if(lock)lock.classList.add('active');setTimeout(function(){layer.style.display='none';},600);updateClock();}
 }
+var bootHoldTimer=null;
+document.addEventListener('pointerdown',function(e){
+    var layer=document.getElementById('boot-layer');
+    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer)return;
+    clearTimeout(bootHoldTimer);bootHoldTimer=setTimeout(skipBootSequence,2000);
+});
+['pointerup','pointercancel','pointerleave'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(bootHoldTimer);bootHoldTimer=null;});});
 
-function showNotification(title, msg) {
-    var c = document.getElementById('toast-container');
-    var tm = document.createElement('div');
-    tm.className = 'toast-notification';
-    tm.innerHTML = '<div class="toast-header"><div class="toast-app-info"><div class="toast-icon"><i class="fas fa-bell"></i></div><span>System</span></div><i class="fas fa-times toast-close"></i></div><div class="toast-title">' + title + '</div><div class="toast-body">' + msg + '</div>';
-    c.appendChild(tm);
-    setTimeout(function(){ tm.classList.add('show'); }, 100);
-    tm.onclick = function() { tm.classList.remove('show'); setTimeout(function(){ tm.remove(); }, 400); };
-    setTimeout(tm.onclick, 6000);
+
+function showNotification(title,msg) {
+    var c=document.getElementById('toast-container');if(!c)return;
+    var tm=document.createElement('div');tm.className='toast-notification';
+    var head=document.createElement('div');head.className='toast-header';
+    var app=document.createElement('div');app.className='toast-app-info';
+    var icon=document.createElement('div');icon.className='toast-icon';icon.textContent='•';
+    var label=document.createElement('span');label.textContent='System';app.appendChild(icon);app.appendChild(label);head.appendChild(app);
+    var close=document.createElement('span');close.className='toast-close';close.textContent='×';head.appendChild(close);
+    var titleEl=document.createElement('div');titleEl.className='toast-title';titleEl.textContent=String(title||'Notification');
+    var body=document.createElement('div');body.className='toast-body';body.textContent=String(msg||'');
+    tm.appendChild(head);tm.appendChild(titleEl);tm.appendChild(body);c.appendChild(tm);
+    setTimeout(function(){tm.classList.add('show');},100);
+    tm.onclick=function(){tm.classList.remove('show');setTimeout(function(){tm.remove();},400);};close.onclick=tm.onclick;setTimeout(tm.onclick,6000);
 }
 
 var welcomeShown = false;
@@ -385,9 +297,7 @@ window.unlockSystem = function() {
         scr.classList.remove('active');
         isDesktopActive = true;
         if(!welcomeShown) {
-            var who = (window.NullsecAuth && window.NullsecAuth.getCurrentUser()) || 'user';
-            var guest = (window.NullsecAuth && window.NullsecAuth.isGuest && window.NullsecAuth.isGuest());
-            showNotification(t('welcome') + ' ' + 'nullsec V2', guest ? t('guestSession') : t('welcomeBack') + ', ' + who);
+            showNotification(t('welcome') + ' nullsec V2', 'Workspace ready. No account required.');
             welcomeShown = true;
         }
     }, 600);
@@ -416,7 +326,8 @@ setInterval(updateClock, 1000);
 
 var idleTime = 0;
 function resetIdle() { idleTime = 0; }
-document.addEventListener('mousemove', resetIdle);
+document.addEventListener('pointermove', resetIdle);
+document.addEventListener('pointerdown', resetIdle);
 document.addEventListener('keypress', resetIdle);
 
 setInterval(function() {
@@ -465,7 +376,7 @@ function populateDrawer() {
         d.className = 'drawer-item';
         d.dataset.id = key;
         d.innerHTML = '<img src="' + a.icon + '" style="pointer-events:none;"><span>' + a.title + '</span>';
-        d.onmousedown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
+        d.onpointerdown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
         d.onclick = function(e) {
             if(!DragSystem.isDragMove) { toggleApp(this.dataset.id); toggleAppDrawer(); }
         };
@@ -531,7 +442,7 @@ function openWindow(id) {
         win.style.zIndex = ++highestZ;
 
         var iframeStr = dat.internal ? '<iframe id="frame-' + id + '"></iframe>' : '<iframe id="frame-' + id + '" src="' + dat.path + '"></iframe>';
-        win.innerHTML = '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
+        win.innerHTML = '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
         layer.appendChild(win);
 
         if(dat.internal && id === 'settings') {
@@ -584,10 +495,7 @@ function openWindow(id) {
                         <div class="setting-text"><b>Face Background</b><small>Particle face layer behind desktop</small></div>
                         <label class="switch"><input type="checkbox" id="chk-facebg" onchange="window.parent.toggleFaceBg(this.checked)"><span class="slider"></span></label>
                     </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>A-90 Auto Trigger</b><small>Entity appears randomly on desktop</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-a90" onchange="window.parent.toggleA90Auto(this.checked)"><span class="slider"></span></label>
-                    </div>
+                    
                     <div class="setting-card">
                         <div class="setting-text"><b>Startup Mode</b><small>Choose how Nullsec starts</small></div>
                         <select id="boot-mode-select" onchange="window.parent.updateSysSetting('bootMode',this.value)">
@@ -600,31 +508,14 @@ function openWindow(id) {
                         <div class="setting-text"><b>Idle Lock Screen</b><small>Locks system when away for 3 minutes</small></div>
                         <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
                     </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Redirect Confirmation</b><small>Helps Protect Against GoGuardian tracking!</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-redir" onchange="window.parent.updateSysSetting('redirectConfirm',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
-                        <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (nullsec)</option>
-                            <option value="google">Google</option>
-                            <option value="drive">Google Drive</option>
-                            <option value="canvas">Canvas</option>
-                        </select>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Panic Key</b><small>Instant site redirection shortcut</small></div>
-                        <input type="text" id="panic-input" maxlength="1" style="width:40px; text-align:center; font-weight:bold; font-size:16px;" onkeyup="window.parent.updateSysSetting('panicKey',this.value)">
-                    </div>
+                    
+                    
+                    
                     <script>
                         var prefs = window.parent.sysConfig;
                         document.getElementById('chk-bg').checked = prefs.optBg;
                         document.getElementById('boot-mode-select').value = prefs.bootMode || 'full';
                         document.getElementById('chk-idle').checked = prefs.idleLock;
-                        document.getElementById('chk-redir').checked = prefs.redirectConfirm;
-                        document.getElementById('cloak-select').value = prefs.cloak;
-                        document.getElementById('panic-input').value = prefs.panicKey;
 
                         (function() {
                             var sel = document.getElementById('lang-select');
@@ -648,12 +539,7 @@ function openWindow(id) {
                             }
                         })();
 
-                        (function() {
-                            var chk = document.getElementById('chk-a90');
-                            if(!chk) return;
-                            chk.checked = !!window.parent._a90AutoEnabled;
-                        })();
-                    <\/script>
+                        <\/script>
                 </body>
                 </html>`;
                 f.srcdoc = html;
@@ -781,7 +667,7 @@ function loadDesktop() {
             }
         }
 
-        d.onmousedown = function(ev) {
+        d.onpointerdown = function(ev) {
             ev.stopPropagation();
             if(ev.button === 0) DragSystem.start(ev, d, 'desktop', idx);
         };
@@ -906,8 +792,8 @@ var DragSystem = {
     pImg: document.getElementById('proxy-img'), badge: document.getElementById('folder-badge'),
 
     init: function() {
-        window.addEventListener('mousemove', function(e) { DragSystem.move(e); });
-        window.addEventListener('mouseup', function(e) { DragSystem.end(e); });
+        window.addEventListener('pointermove', function(e) { DragSystem.move(e); });
+        window.addEventListener('pointerup', function(e) { DragSystem.end(e); });
     },
 
     start: function(e, el, type, id) {
@@ -1042,59 +928,24 @@ var isCiriActive = false;
 var holdTimer = null;
 var hasBootCiri = false;
 
-function checkApiKey() {
-    var st = document.getElementById('status-text');
-    var si = document.getElementById('status-icon');
-    if(!st) return;
-    if(SafeStorage.local.getItem('ciri_key')) {
-        st.textContent = "Secure"; st.className = "secure";
-        si.innerHTML = '<svg class="secure-svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>';
-    } else {
-        st.textContent = "Unstable"; st.className = "unstable";
-        si.innerHTML = '<svg class="unstable-svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
-    }
-}
+function checkApiKey(){var st=document.getElementById('status-text'),si=document.getElementById('status-icon');if(st){st.textContent='LOCAL';st.className='secure';}if(si){si.textContent='●';si.setAttribute('aria-label','Local Ollama endpoint');}}
 checkApiKey();
+var CIRI_ENDPOINT='http://127.0.0.1:11434/api/chat',CIRI_MODEL=sysConfig.aiModel||'smollm2:135m-instruct-q3_K_S',CIRI_MODES=['FAST','THINKING','HOMEWORK'],ciriModeIndex=0,ciriBusy=false,ciriHistory=[];
+try{ciriHistory=JSON.parse(SafeStorage.local.getItem('nullsec_ciri_history_v1')||'[]');if(!Array.isArray(ciriHistory))ciriHistory=[];}catch(e){ciriHistory=[];}
+function addCiriMessage(role,content){var area=document.getElementById('chat-history');if(!area)return;var n=document.createElement('div');n.className='message '+(role==='user'?'user':'ciri');n.setAttribute('role','article');n.textContent=String(content||'');area.appendChild(n);area.scrollTop=area.scrollHeight;}
+function renderCiriHistory(){var a=document.getElementById('chat-history');if(!a)return;a.textContent='';if(!ciriHistory.length)addCiriMessage('assistant','I am Ciri, Nullsec’s local AI assistant. Ask questions, request explanations, or work through homework. This build uses Ollama on this device.');else ciriHistory.slice(-30).forEach(function(m){addCiriMessage(m.role,m.content);});}
+function persistCiriHistory(){ciriHistory=ciriHistory.slice(-30);SafeStorage.local.setItem('nullsec_ciri_history_v1',JSON.stringify(ciriHistory));}
+window.cycleMode=function(){ciriModeIndex=(ciriModeIndex+1)%CIRI_MODES.length;var e=document.getElementById('mode-toggle');if(e)e.textContent=CIRI_MODES[ciriModeIndex];};
+window.clearCiriConversation=function(){ciriHistory=[];persistCiriHistory();renderCiriHistory();};
+window.handleSend=async function(){var i=document.getElementById('chat-input'),o=document.getElementById('action-orb'),p=i?i.value.trim():'';if(!p||ciriBusy)return;ciriBusy=true;if(i){i.value='';i.disabled=true;i.style.height='';}ciriHistory.push({role:'user',content:p});persistCiriHistory();addCiriMessage('user',p);if(o)o.classList.add('thinking');var mode=CIRI_MODES[ciriModeIndex],guide=mode==='HOMEWORK'?'Teach homework step by step and explain why each step works.':mode==='THINKING'?'Be structured, careful, and clear about uncertainty.':'Be concise, practical, and accurate.';var messages=[{role:'system',content:'You are Ciri, a general assistant. Help with conversations, homework, explanations, coding, and everyday tasks. '+guide}].concat(ciriHistory.slice(-20));try{var res=await fetch(CIRI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CIRI_MODEL,messages:messages,stream:false})});if(!res.ok)throw Error('Ollama HTTP '+res.status);var data=await res.json(),answer=data&&data.message&&data.message.content?data.message.content.trim():'';if(!answer)throw Error('Empty model response');ciriHistory.push({role:'assistant',content:answer});persistCiriHistory();addCiriMessage('assistant',answer);}catch(err){var msg='Cannot connect to local Ollama at 127.0.0.1:11434. Start Ollama on this device and install '+CIRI_MODEL+'. On a hosted site, localhost means the visitor’s own device. '+err.message;ciriHistory.push({role:'assistant',content:msg});persistCiriHistory();addCiriMessage('assistant',msg);}finally{ciriBusy=false;if(i){i.disabled=false;i.focus();}if(o)o.classList.remove('thinking');}};
+window.openCiri=function(){document.body.classList.add('ciri-active');isCiriActive=true;var i=document.getElementById('chat-input');if(!hasBootCiri){var b=document.getElementById('ciri-boot-screen');if(b)b.style.display='flex';setTimeout(function(){var e=document.getElementById('boot-ciri-text');if(e)e.classList.add('typing');},100);setTimeout(function(){var e=document.getElementById('boot-sub-text');if(e)e.classList.add('show');},400);setTimeout(function(){var e=document.getElementById('boot-loader');if(e)e.style.opacity='1';},650);setTimeout(function(){var e=document.getElementById('boot-status-text');if(e)e.textContent='Ready for local connection';var sp=document.getElementById('boot-spinner');if(sp)sp.style.display='none';setTimeout(function(){if(b){b.style.opacity='0';b.style.filter='blur(8px)';}setTimeout(function(){if(b)b.style.display='none';hasBootCiri=true;if(i)i.focus();},500);},400);},850);}else if(i)i.focus();};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderCiriHistory);else renderCiriHistory();
+var ci=document.getElementById('chat-input');if(ci)ci.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();window.handleSend();}});
+
 
 window.autoGrow = function(el) { el.style.height = "5px"; el.style.height = (el.scrollHeight) + "px"; };
 
-window.addEventListener('keydown', function(e) {
-    if(e.altKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
-        if(!holdTimer && !isCiriActive) {
-            holdTimer = setTimeout(function() {
-                document.body.classList.add('ciri-active');
-                isCiriActive = true;
-                var cInp = document.getElementById('chat-input');
-                if(!hasBootCiri) {
-                    var bs = document.getElementById('ciri-boot-screen');
-                    if(bs) bs.style.display = 'flex';
-                    setTimeout(function(){ document.getElementById('boot-ciri-text').classList.add('typing'); }, 300);
-                    setTimeout(function(){ document.getElementById('boot-sub-text').classList.add('show'); }, 1100);
-                    setTimeout(function() {
-                        document.getElementById('boot-loader').style.opacity = '1';
-                        setTimeout(function() {
-                            document.getElementById('boot-status-text').textContent = "Connection Established.";
-                            document.getElementById('boot-spinner').style.display = 'none';
-                            setTimeout(function() {
-                                bs.style.filter = 'blur(10px)'; bs.style.opacity = '0';
-                                setTimeout(function() {
-                                    bs.style.display = 'none';
-                                    hasBootCiri = true;
-                                    if(cInp) cInp.focus();
-                                }, 800);
-                            }, 1800);
-                        }, 1000);
-                    }, 2200);
-                } else {
-                    setTimeout(function(){ if(cInp) cInp.focus(); }, 100);
-                }
-            }, 2000);
-        }
-    } else if(e.code === 'Escape' && isCiriActive) {
-        closeCiri();
-    }
-});
-
+window.addEventListener('keydown',function(e){if(e.altKey&&(e.code==='KeyS'||e.key.toLowerCase()==='s')&&!holdTimer&&!isCiriActive)holdTimer=setTimeout(window.openCiri,900);else if(e.code==='Escape'&&isCiriActive)closeCiri();});
 window.addEventListener('keyup', function(e) {
     if(e.code === 'KeyS' || e.key.toLowerCase() === 's' || e.key === 'Alt') {
         clearTimeout(holdTimer); holdTimer = null;
@@ -1159,7 +1010,7 @@ setInterval(function() {
     var md = document.querySelectorAll('audio, video');
     for(var i=0; i<md.length; i++) {
         var m = md[i];
-        if(!m.paused && !m.muted && m.volume > 0 && !['boot-video'].includes(m.id)) fnd = m;
+        if(!m.paused && !m.muted && m.volume > 0 ) fnd = m;
     }
     var ifr = document.querySelectorAll('iframe');
     for(var j=0; j<ifr.length; j++) {
@@ -1374,7 +1225,7 @@ function openTerminal() {
     win.style.zIndex = ++highestZ;
 
     win.innerHTML =
-        '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'terminal\')">' +
+        '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'terminal\')">' +
             '<div class="win-title">TERMINAL</div>' +
             '<div class="win-controls">' +
                 '<div class="win-btn btn-min" onclick="minimizeWindow(\'terminal\')"></div>' +
@@ -1715,47 +1566,6 @@ function runTermCommand(raw) {
                 printTerm('Usage: /facebg on | off | toggle', 'warn');
             }
             break;
-
-        case 'a90':
-            if(!window.NullsecA90) {
-                printTerm('A-90 module not loaded.', 'warn');
-                return;
-            }
-            var sub = (args[0] || '').toLowerCase();
-            if(sub === 'trigger' || sub === 'run' || sub === 'start') {
-                if(window.NullsecA90.isActive()) {
-                    printTerm('A-90 is already active.', 'warn');
-                    return;
-                }
-                window.NullsecA90.trigger();
-                printTerm('A-90 triggered.', 'accent');
-                printTerm('Do NOT move when the stop sign appears.', 'dim');
-            } else if(sub === 'stop' || sub === 'kill' || sub === 'killswitch') {
-                window.NullsecA90.disable();
-                printTerm('A-90 terminated.', 'accent');
-            } else if(sub === 'off') {
-                window.NullsecA90.setAutoTrigger(false);
-                window._a90AutoEnabled = false;
-                printTerm('A-90 auto-trigger disabled.', 'accent');
-            } else if(sub === 'on') {
-                window.NullsecA90.setAutoTrigger(true);
-                window._a90AutoEnabled = true;
-                printTerm('A-90 auto-trigger enabled.', 'accent');
-            } else if(sub === 'status') {
-                printTerm('A-90 status: ' + (window.NullsecA90.isActive() ? 'ACTIVE' : 'idle'), 'accent');
-            } else {
-                var status = window.NullsecA90.isActive() ? 'ACTIVE' : 'idle';
-                printTerm('A-90 STATUS: ' + status, 'accent');
-                printTerm('');
-                printTerm('USAGE:', 'accent');
-                printTerm('  /a90 trigger    Invoke A-90 now', 'dim');
-                printTerm('  /a90 stop       Force-kill any active A-90', 'dim');
-                printTerm('  /a90 on         Enable random auto-trigger', 'dim');
-                printTerm('  /a90 off        Disable auto-trigger', 'dim');
-                printTerm('  /a90 status     Show current status', 'dim');
-            }
-            break;
-
         case 'help':
             printTerm('AVAILABLE COMMANDS:', 'accent');
             printTerm('  /run <app>            Launch an app');
@@ -1763,7 +1573,6 @@ function runTermCommand(raw) {
             printTerm('  /games <query>        Find similar titles');
             printTerm('  /list [page]          List every game');
             printTerm('  /facebg on|off        Toggle face background');
-            printTerm('  /a90 trigger|on|off   Control A-90 entity');
             printTerm('  /close [app]          Close a window');
             printTerm('  /apps                 List installed apps');
             printTerm('  /volume <0-100>       Set master volume');
@@ -1863,11 +1672,8 @@ function runTermCommand(raw) {
         case 'time':
             printTerm(new Date().toLocaleTimeString(), 'accent');
             break;
-
         case 'whoami':
-            var who = (window.NullsecAuth && window.NullsecAuth.getCurrentUser()) || 'guest';
-            var guestTag = (window.NullsecAuth && window.NullsecAuth.isGuest && window.NullsecAuth.isGuest()) ? ' (guest session)' : '';
-            printTerm(who + '@nullsec' + guestTag, 'accent');
+            printTerm('local@nullsec', 'accent');
             break;
 
         case 'about':
@@ -1900,16 +1706,6 @@ function runTermCommand(raw) {
                 printTerm('Language → ' + target, 'accent');
             }
             break;
-
-        case 'logout':
-        case 'signout':
-            printTerm('Signing out...', 'accent');
-            setTimeout(function() {
-                if(window.NullsecAuth) window.NullsecAuth.logout();
-                location.reload();
-            }, 700);
-            break;
-
         case '':
             break;
 
@@ -1945,11 +1741,25 @@ function launchGameByTitle(query) {
 function runExe(game) {
     if(!game || !game.url) { printTerm("Game has no URL", "warn"); return; }
     try {
-        var w = window.open('about:blank', '_blank');
+        var target = new URL(game.url, window.location.href);
+        var inlineHtml = target.protocol === 'data:' && target.href.toLowerCase().startsWith('data:text/html');
+        if(target.protocol !== 'https:' && target.protocol !== 'http:' && !inlineHtml) throw new Error('Only HTTP, HTTPS, or inline HTML game links are allowed');
+        var w = window.open(inlineHtml ? 'about:blank' : target.href, '_blank');
         if(!w) { printTerm('Browser blocked the popup. Allow popups for this page.', 'warn'); return; }
-        w.document.open();
-        w.document.write('<html><head><title>' + (game.name || 'Game') + '</title></head><body style="margin:0;background:#000"><iframe src="' + game.url + '" style="border:0;width:100vw;height:100vh" allow="autoplay; fullscreen; gamepad; microphone; camera"></iframe></body></html>');
-        w.document.close();
+        w.opener = null;
+        if(inlineHtml) {
+            var doc = w.document;
+            doc.title = String(game.name || 'Game');
+            doc.documentElement.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+            doc.body.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+            var frame = doc.createElement('iframe');
+            frame.src = target.href;
+            frame.title = String(game.name || 'Game');
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads');
+            frame.allow = 'autoplay; fullscreen; gamepad';
+            frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
+            doc.body.appendChild(frame);
+        }
         printTerm('Game opened in new tab.', 'dim');
     } catch(e) {
         printTerm('Launch error: ' + e.message, 'warn');
