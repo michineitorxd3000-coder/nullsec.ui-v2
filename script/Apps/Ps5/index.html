@@ -1451,14 +1451,18 @@ async function runExe(g) {
         frame.removeAttribute('src');
         frame.removeAttribute('srcdoc');
         if(g.htmlContent) {
-            // Normalize pasted/source HTML, inspect keyboard bindings, and add mobile controls inside the isolated game document.
+            // HTML Runtime: normalize, inspect, instrument, then execute in an isolated browser document.
             frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+            installRuntimeDiagnostics(frame);
             const prepared = prepareGameHTML(String(g.htmlContent));
-            frame.srcdoc = prepared.html;
+            frame.srcdoc = addRuntimeDiagnostics(prepared.html);
             const note = document.querySelector('.game-player-note');
-            if(note) note.textContent = prepared.controls.length
-                ? (prepared.controls.length + ' keyboard controls detected. On phones, use ⚙ to move the touch buttons.')
-                : 'No keyboard controls were detected in this game code. Touch controls may need manual setup.';
+            if(note) {
+                note.dataset.runtimeState = 'loading';
+                note.textContent = prepared.controls.length
+                    ? ('HTML Runtime loading · ' + prepared.controls.length + ' keyboard controls detected. On phones, use ⚙ to move touch buttons.')
+                    : 'HTML Runtime loading · no keyboard controls detected; touch controls may need manual setup.';
+            }
         } else {
             const note = document.querySelector('.game-player-note');
             if(note) note.textContent = 'Website game loaded. Remote websites cannot be inspected for custom touch controls due to browser isolation.';
@@ -1501,6 +1505,7 @@ function killGame() {
     if(frame) {
         frame.src = 'about:blank';
         frame.srcdoc = '';
+        frame.dataset.runtimeDiagnostics = '';
     }
     clearInterval(tInterval);
     startT = null;
@@ -1576,27 +1581,76 @@ function togglePasteArea() {
 }
 
 function normalizeGameHTML(input) {
-    let source = String(input || '').trim();
-    // Remove Markdown fences and transport-level escaping commonly introduced when HTML is pasted into chat.
-    source = source.replace(/^\\?\x60{3}(?:html|htm|javascript|js)?\s*/i, '').replace(/\s*\\?\x60{3}$/, '');
-    source = source.replace(/\\\r?\n/g, '');
-    source = source.replace(/\\(?=[^\w\s])/g, '');
+    let source = String(input || '').replace(/^\\uFEFF/, '').trim();
+    // Unwrap Markdown/chat escaping before the browser parses the document.
+    source = source.replace(/^\\\\?\x60{3}(?:html|htm|javascript|js)?\\s*/i, '').replace(/\\s*\\\\?\x60{3}$/, '');
+    source = source.replace(/\\\\\\r?\\n/g, '');
+    source = source.replace(/\\\\(?=[^\\w\\s])/g, '');
     source = source.replace(/&#x20;|&#32;/gi, ' ');
-    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\b/i.test(source);
-    const looksEncoded = !hasHTML && /&lt;\s*(?:!doctype|html|head|body|canvas|script|main|div)\b/i.test(source);
-    if(looksEncoded) {
+    // Some chat exporters wrap an entire document in PRE/CODE and HTML-escape its tags.
+    if (!/<(?:!doctype|html|head|body|script|canvas|div)\\b/i.test(source) && /&lt;\\s*(?:!doctype|html|head|body|script)\\b/i.test(source)) {
+        const decoder = document.createElement('textarea');
+        decoder.innerHTML = source.replace(/<\\/?(?:pre|code)\\b[^>]*>/gi, '');
+        source = decoder.value;
+    }
+    // Remove an outer PRE/CODE wrapper when it contains literal source markup.
+    source = source.replace(/^\\s*<(?:pre|code)\\b[^>]*>/i, '').replace(/<\\/(?:pre|code)>\\s*$/i, '');
+    const doctypeAt = source.search(/<!doctype\\s+html\\s*>/i);
+    if (doctypeAt > 0) {
+        const prefix = source.slice(0, doctypeAt);
+        if (/^(?:\\s|<!--[^]*?-->)*?(?:<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>\\s*)+$/i.test(prefix)) {
+            source = source.slice(doctypeAt).replace(/(<head\\b[^>]*>)/i, '$1\\n' + prefix);
+        }
+    }
+    const hasMarkup = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\\b/i.test(source);
+    if (!hasMarkup && /&lt;\\s*(?:!doctype|html|head|body|script|canvas|div)\\b/i.test(source)) {
         const decoder = document.createElement('textarea');
         decoder.innerHTML = source;
         source = decoder.value;
     }
-    if(!/<html\b/i.test(source) && !/<(?:!doctype|head|body)\b/i.test(source)) {
-        if(/(?:document\.|window\.|function\s+|=>|const\s+|let\s+|var\s+|class\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
-            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\\/script') + '<\/script></body></html>';
+    if (!/<html\\b/i.test(source) && !/<(?:!doctype|head|body)\\b/i.test(source)) {
+        if (/(?:document\\.|window\\.|function\\s+|=>|const\\s+|let\\s+|var\\s+|class\\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script></body></html>';
         } else {
             source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
         }
     }
+    // Ensure phone layout metadata exists even when the imported page omitted it.
+    if (!/<meta[^>]+name=["']viewport["']/i.test(source)) source = source.replace(/<head\\b[^>]*>/i, '$&<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
     return source;
+}
+
+function installRuntimeDiagnostics(frame) {
+    if (frame.dataset.runtimeDiagnostics === '1') return;
+    frame.dataset.runtimeDiagnostics = '1';
+    frame.addEventListener('load', () => {
+        const note = document.querySelector('.game-player-note');
+        if (note && note.dataset.runtimeState === 'loading') {
+            note.textContent = 'HTML Runtime: document loaded. Waiting for game scripts and assets…';
+            note.dataset.runtimeState = 'loaded';
+        }
+    });
+    window.addEventListener('message', event => {
+        if (event.source !== frame.contentWindow || !event.data || event.data.nullsecRuntime !== true) return;
+        const note = document.querySelector('.game-player-note');
+        if (!note) return;
+        if (event.data.type === 'error') {
+            note.textContent = 'Game script error: ' + String(event.data.message || 'Unknown error').slice(0, 220);
+            note.dataset.runtimeState = 'error';
+        } else if (event.data.type === 'ready') {
+            note.textContent = 'HTML Runtime: game document is running.';
+            note.dataset.runtimeState = 'ready';
+        }
+    });
+}
+
+function addRuntimeDiagnostics(source) {
+    const runtime = `<script>(function(){try{
+      window.addEventListener('error',function(e){parent.postMessage({nullsecRuntime:true,type:'error',message:(e.message||'Script error')+' ('+(e.filename||'inline')+':'+(e.lineno||0)+')'},'*');});
+      window.addEventListener('unhandledrejection',function(e){var r=e.reason;parent.postMessage({nullsecRuntime:true,type:'error',message:'Promise rejected: '+(r&&r.message||r||'unknown')},'*');});
+      document.addEventListener('DOMContentLoaded',function(){parent.postMessage({nullsecRuntime:true,type:'ready'},'*');});
+    }catch(e){}})();<\\/script>`;
+    return /<\\/body\\s*>/i.test(source) ? source.replace(/<\\/body\\s*>/i, runtime+'</body>') : source+runtime;
 }
 
 function analyzeGameControls(source) {
