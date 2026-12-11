@@ -48,3 +48,7 @@ Nullsec is provided "as is", without warranty of any kind, express or implied, t
 By using, modifying, or redistributing material covered by this license, you agree to follow these conditions. If you do not agree, do not use or redistribute the covered material.
 
 This is a project-specific community license, not a representation that every bundled third-party component is open source or freely relicensable.
+
+6. RELEASE IDENTIFICATION
+
+This notice identifies the current project release as Nullsec Desktop v2.1 (`2.1.0`). The preceding project identifier was NULLSEC.UI V2. Earlier published releases should retain the license text and release notes distributed with those versions; this update does not erase their historical identity.
