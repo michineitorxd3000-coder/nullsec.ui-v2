@@ -372,7 +372,8 @@ setInterval(updateClock, 1000);
 
 var idleTime = 0;
 function resetIdle() { idleTime = 0; }
-document.addEventListener('mousemove', resetIdle);
+document.addEventListener('pointermove', resetIdle);
+document.addEventListener('pointerdown', resetIdle);
 document.addEventListener('keypress', resetIdle);
 
 setInterval(function() {
@@ -421,7 +422,7 @@ function populateDrawer() {
         d.className = 'drawer-item';
         d.dataset.id = key;
         d.innerHTML = '<img src="' + a.icon + '" style="pointer-events:none;"><span>' + a.title + '</span>';
-        d.onmousedown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
+        d.onpointerdown = function(e) { DragSystem.start(e, this, 'drawer', this.dataset.id); };
         d.onclick = function(e) {
             if(!DragSystem.isDragMove) { toggleApp(this.dataset.id); toggleAppDrawer(); }
         };
@@ -729,7 +730,7 @@ function loadDesktop() {
             }
         }
 
-        d.onmousedown = function(ev) {
+        d.onpointerdown = function(ev) {
             ev.stopPropagation();
             if(ev.button === 0) DragSystem.start(ev, d, 'desktop', idx);
         };
