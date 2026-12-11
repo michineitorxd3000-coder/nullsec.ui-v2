@@ -1608,7 +1608,7 @@ function analyzeGameControls(source) {
     patterns.forEach((re,pi) => {
         let m;
         while((m=re.exec(source))) {
-            let key = pi===1 ? keyFromCode(m[1]) : pi===2 ? keyFromCodeNum(Number(m[1])) : pi===0 ? m[1] : null;
+            let key = pi===1 ? keyFromCode(m[1]) : pi===2 ? keyFromCodeNum(Number(m[1])) : pi===0 ? (m[1].length===1 ? m[1].toLowerCase() : m[1]) : null;
             if(!key || key.length>12) continue;
             if(['Control','Alt','Meta','Shift'].includes(key)) continue;
             const at=m.index, nearby=source.slice(Math.max(0,at-350),Math.min(source.length,at+350)).toLowerCase();
@@ -1638,7 +1638,7 @@ function injectMobileControls(source, controls) {
       var help=document.createElement('div'); help.className='ns-help'; help.textContent='Drag buttons to move them. Tap ⚙ again to finish.';
       var pad=document.createElement('div'); pad.className='ns-pad';
       root.appendChild(gear);root.appendChild(help);root.appendChild(pad);document.body.appendChild(root);
-      function send(key,type){var code=key.length===1?(key===' '?'Space':'Key'+key.toUpperCase()):key===' '?'Space':key;var keyCode=key.length===1?key.toUpperCase().charCodeAt(0):({Space:32,Enter:13,ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39})[key]||0;var ev=new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true});document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true}));}
+      function send(key,type){var code=key.length===1?(key===' '?'Space':'Key'+key.toUpperCase()):key===' '?'Space':key;var keyCode=key.length===1?key.toUpperCase().charCodeAt(0):({Space:32,Enter:13,ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39})[key]||0;var ev=new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true});document.dispatchEvent(ev);}
       controls.forEach(function(item,i){var b=document.createElement('button');b.type='button';b.className='ns-key';b.textContent=item.label;b.dataset.key=item.key;b.style.order=String(i);var held=false;
         b.addEventListener('pointerdown',function(e){e.preventDefault();if(root.classList.contains('ns-edit'))return;held=true;b.setPointerCapture(e.pointerId);send(item.key,'keydown');});
         function release(){if(held){held=false;send(item.key,'keyup');}}b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
