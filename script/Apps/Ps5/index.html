@@ -1581,42 +1581,30 @@ function togglePasteArea() {
 }
 
 function normalizeGameHTML(input) {
-    let source = String(input || '').replace(/^\\uFEFF/, '').trim();
-    // Unwrap Markdown/chat escaping before the browser parses the document.
-    source = source.replace(/^\\\\?\x60{3}(?:html|htm|javascript|js)?\\s*/i, '').replace(/\\s*\\\\?\x60{3}$/, '');
-    source = source.replace(/\\\\\\r?\\n/g, '');
-    source = source.replace(/\\\\(?=[^\\w\\s])/g, '');
-    source = source.replace(/&#x20;|&#32;/gi, ' ');
-    // Some chat exporters wrap an entire document in PRE/CODE and HTML-escape its tags.
-    if (!/<(?:!doctype|html|head|body|script|canvas|div)\\b/i.test(source) && /&lt;\\s*(?:!doctype|html|head|body|script)\\b/i.test(source)) {
+    let source = String(input || '').replace(/^\uFEFF/, '').trim();
+    source = source.replace(/^\\?\x60{3}(?:html|htm|javascript|js)?\s*/i, '').replace(/\s*\\?\x60{3}$/, '');
+    source = source.replace(/\\\r?\n/g, '').replace(/\\(?=[^\w\s])/g, '').replace(/&#x20;|&#32;/gi, ' ');
+    if (!/<(?:!doctype|html|head|body|script|canvas|div)\b/i.test(source) && /&lt;\s*(?:!doctype|html|head|body|script|canvas|div)\b/i.test(source)) {
         const decoder = document.createElement('textarea');
-        decoder.innerHTML = source.replace(/<\\/?(?:pre|code)\\b[^>]*>/gi, '');
+        decoder.innerHTML = source.replace(/<\/?(?:pre|code)\b[^>]*>/gi, '');
         source = decoder.value;
     }
-    // Remove an outer PRE/CODE wrapper when it contains literal source markup.
-    source = source.replace(/^\\s*<(?:pre|code)\\b[^>]*>/i, '').replace(/<\\/(?:pre|code)>\\s*$/i, '');
-    const doctypeAt = source.search(/<!doctype\\s+html\\s*>/i);
+    source = source.replace(/^\s*<(?:pre|code)\b[^>]*>/i, '').replace(/<\/(?:pre|code)>\s*$/i, '');
+    const doctypeAt = source.search(/<!doctype\s+html\s*>/i);
     if (doctypeAt > 0) {
         const prefix = source.slice(0, doctypeAt);
-        if (/^(?:\\s|<!--[^]*?-->)*?(?:<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>\\s*)+$/i.test(prefix)) {
-            source = source.slice(doctypeAt).replace(/(<head\\b[^>]*>)/i, '$1\\n' + prefix);
+        if (/^(?:\s|<!--[^]*?-->)*?(?:<script\b[^>]*>[\s\S]*?<\/script\s*>\s*)+$/i.test(prefix)) {
+            source = source.slice(doctypeAt).replace(/(<head\b[^>]*>)/i, '$1\n' + prefix);
         }
     }
-    const hasMarkup = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\\b/i.test(source);
-    if (!hasMarkup && /&lt;\\s*(?:!doctype|html|head|body|script|canvas|div)\\b/i.test(source)) {
-        const decoder = document.createElement('textarea');
-        decoder.innerHTML = source;
-        source = decoder.value;
-    }
-    if (!/<html\\b/i.test(source) && !/<(?:!doctype|head|body)\\b/i.test(source)) {
-        if (/(?:document\\.|window\\.|function\\s+|=>|const\\s+|let\\s+|var\\s+|class\\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
-            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script></body></html>';
+    if (!/<html\b/i.test(source) && !/<(?:!doctype|head|body)\b/i.test(source)) {
+        if (/(?:document\.|window\.|function\s+|=>|const\s+|let\s+|var\s+|class\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\\/script') + '<\/script></body></html>';
         } else {
             source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
         }
     }
-    // Ensure phone layout metadata exists even when the imported page omitted it.
-    if (!/<meta[^>]+name=["']viewport["']/i.test(source)) source = source.replace(/<head\\b[^>]*>/i, '$&<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
+    if (!/<meta[^>]+name=["']viewport["']/i.test(source)) source = source.replace(/<head\b[^>]*>/i, '$&<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
     return source;
 }
 
@@ -1645,12 +1633,12 @@ function installRuntimeDiagnostics(frame) {
 }
 
 function addRuntimeDiagnostics(source) {
-    const runtime = `<script>(function(){try{
-      window.addEventListener('error',function(e){parent.postMessage({nullsecRuntime:true,type:'error',message:(e.message||'Script error')+' ('+(e.filename||'inline')+':'+(e.lineno||0)+')'},'*');});
-      window.addEventListener('unhandledrejection',function(e){var r=e.reason;parent.postMessage({nullsecRuntime:true,type:'error',message:'Promise rejected: '+(r&&r.message||r||'unknown')},'*');});
-      document.addEventListener('DOMContentLoaded',function(){parent.postMessage({nullsecRuntime:true,type:'ready'},'*');});
-    }catch(e){}})();<\\/script>`;
-    return /<\\/body\\s*>/i.test(source) ? source.replace(/<\\/body\\s*>/i, runtime+'</body>') : source+runtime;
+    const runtime = '<script>(function(){try{' +
+      'window.addEventListener("error",function(e){parent.postMessage({nullsecRuntime:true,type:"error",message:(e.message||"Script error")+" ("+(e.filename||"inline")+":"+(e.lineno||0)+")"},"*");});' +
+      'window.addEventListener("unhandledrejection",function(e){var r=e.reason;parent.postMessage({nullsecRuntime:true,type:"error",message:"Promise rejected: "+(r&&r.message||r||"unknown")},"*");});' +
+      'document.addEventListener("DOMContentLoaded",function(){parent.postMessage({nullsecRuntime:true,type:"ready"},"*");});' +
+      '}catch(e){}})();<\/script>';
+    return /<\/body\s*>/i.test(source) ? source.replace(/<\/body\s*>/i, runtime+'</body>') : source+runtime;
 }
 
 function analyzeGameControls(source) {
