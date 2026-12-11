@@ -1969,7 +1969,7 @@ function initSoundboardOverlay() {
             '<button class="sfx-control sfx-close" type="button" id="sfx-close" aria-label="Close soundboard" title="Close">×</button>',
           '</div>',
         '</header>',
-        '<iframe class="sfx-embed" id="sfx-embed" title="GenMath soundboard" src="soundboard-embed.html?v=20261210-genmath-sfx-31" allow="autoplay" loading="lazy"></iframe>'
+        '<iframe class="sfx-embed" id="sfx-embed" title="GenMath soundboard" src="soundboard-embed.html?v=20261210-perf-33" allow="autoplay" loading="lazy"></iframe>'
     ].join('');
 
     document.body.appendChild(launcher);
