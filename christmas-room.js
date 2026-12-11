@@ -5,7 +5,7 @@
   var x=c.getContext('2d'),w=0,h=0,d=1,raf=0,last=0,start=performance.now(),snow=[];
   var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function rnd(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);}
-  function resize(){w=innerWidth;h=innerHeight;d=Math.min(devicePixelRatio||1,1.5);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);snow=Array.from({length:110},(_,i)=>({a:rnd(i+1),b:rnd(i+201),r:1+rnd(i+301)*1.5,s:.3+rnd(i+401)}));render(performance.now());}
+  function resize(){w=innerWidth;h=innerHeight;d=Math.min(devicePixelRatio||1,1.5);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);snow=Array.from({length:110},(_,i)=>({a:rnd(i+1),b:rnd(i+201),r:1+rnd(i+301)*1.5,s:.3+rnd(i+401)}));if(!raf)raf=requestAnimationFrame(render);}
   function rect(a,b,q,z,r,fill,stroke){x.beginPath();x.roundRect(a,b,q,z,r);x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke();}}
   function pine(a,b,s){x.fillStyle='#142f2a';for(var k=0;k<4;k++){var yy=b-k*s*.19;x.beginPath();x.moveTo(a,yy-s*.34);x.lineTo(a-s*(.5-k*.08),yy+s*.13);x.lineTo(a+s*(.5-k*.08),yy+s*.13);x.fill();}}
   function outside(t,m){
@@ -16,15 +16,65 @@
     x.strokeStyle='#493326';x.lineWidth=Math.max(7,w*.012);x.strokeRect(a,b,q,z);x.lineWidth=Math.max(5,w*.009);x.beginPath();x.moveTo(a+q/2,b);x.lineTo(a+q/2,b+z);x.moveTo(a,b+z*.53);x.lineTo(a+q,b+z*.53);x.stroke();
   }
   function tree(t,m){
-    var tw=Math.min(w*.43,h*.37),th=Math.min(h*.64,w*.95),cx=w*.835,base=h*.91,top=base-th,elapsed=(t-start)/1000,grow=reduced?1:Math.min(1,elapsed/5),sway=m?Math.sin(t*.00042)*.014:0;
-    x.save();x.translate(cx,base);x.rotate(sway);x.translate(-cx,-base);
-    x.fillStyle='rgba(0,0,0,.32)';x.beginPath();x.ellipse(cx,base,tw*.58,tw*.1,0,0,7);x.fill();
-    var step=Math.max(7,tw/34),rows=38;x.textAlign='center';x.textBaseline='middle';x.font='bold '+Math.max(7,step*.9)+'px monospace';
-    for(var r=0;r<rows;r++){var yy=top+r/(rows-1)*th;if(yy<base-grow*th)continue;var half=tw*.49*r/(rows-1);for(var xx=-half;xx<=half;xx+=step){var seed=r*73+Math.round((xx+tw)*3),v=rnd(seed+17);x.fillStyle=v>.94?'#f5d58c':v>.82?'#72d49a':'rgba(36,143,79,.94)';x.shadowColor=v>.94?'#ffd77c':'rgba(34,190,104,.4)';x.shadowBlur=v>.94?5:1;x.fillText('01*+x'[Math.floor(rnd(seed+7)*5)],cx+xx,yy);}}
+    var tw=Math.min(w*.39,h*.34),th=Math.min(h*.61,w*.88),cx=w*.835,base=h*.91,top=base-th;
+    var elapsed=Math.max(0,(t-start)/1000),grow=reduced?1:Math.min(1,elapsed/6);
+    /* Build once from the base upward. After reaching the star, keep the
+       completed tree and rotate it continuously through full 360° turns. */
+    var angle=m?elapsed*.48:0,spin=Math.cos(angle),side=Math.sin(angle);
+    x.save();
+    x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(cx,base,tw*.57,tw*.095,0,0,Math.PI*2);x.fill();
+    var layers=52,around=54,depth=th*.23;
+    function project(theta,radial,y){
+      var px=Math.cos(theta)*radial, pz=Math.sin(theta)*radial;
+      var rx=px*spin-pz*side, rz=px*side+pz*spin;
+      var perspective=1+rz*.22;
+      return {x:cx+rx*perspective,y:base-y*perspective,z:rz};
+    }
+    x.textAlign='center';x.textBaseline='middle';
+    for(var iy=0;iy<layers;iy++){
+      var fraction=iy/(layers-1),yy=fraction*th;
+      if(yy>grow*th)continue;
+      var radius=(.035+.47*fraction)*tw;
+      for(var ia=0;ia<around;ia++){
+        var theta=ia/around*Math.PI*2 + fraction*1.7;
+        var wave=Math.sin(theta*7+fraction*24)*tw*.009;
+        var p=project(theta,Math.max(2,radius+wave),yy);
+        var seed=iy*97+ia*13, v=rnd(seed+9);
+        var glyph=v>.91?'✦':v>.78?'*':v>.55?'0':'·';
+        var size=Math.max(5,tw*.026)*(1+p.z*.12);
+        x.font='bold '+size+'px monospace';
+        x.fillStyle=v>.94?'#f6d991':v>.82?'#9be5b4':v>.64?'#48b879':'#1c7547';
+        x.shadowColor=v>.9?'#ffd77c':'rgba(53,220,133,.55)';
+        x.shadowBlur=v>.9?8:2;
+        x.fillText(glyph,p.x,p.y);
+      }
+    }
+    /* Red spiral garland is projected around the same rotating 3D cone. */
+    x.beginPath();var first=true;
+    for(var g=0;g<=260;g++){
+      var q=g/260,yy=q*th*grow,theta=q*Math.PI*2*5.3;
+      var radius=(.035+.47*q)*tw*1.035;
+      var p=project(theta,radius,yy);
+      if(first){x.moveTo(p.x,p.y);first=false;}else x.lineTo(p.x,p.y);
+    }
+    x.strokeStyle='#c52f3b';x.lineWidth=Math.max(2.6,tw*.012);x.lineCap='round';
+    x.shadowColor='#ff4650';x.shadowBlur=9;x.stroke();x.shadowBlur=0;
+    /* Warm ornaments travel with the tree as it turns. */
+    for(var j=0;j<22;j++){
+      var q=.12+j*.038,theta=q*Math.PI*2*5.3+((j%3)-1)*.16;
+      var p=project(theta,(.035+.47*q)*tw*1.045,q*th);
+      if(q>grow)continue;
+      x.fillStyle=j%3?'#e5c47c':'#d94a50';x.shadowColor=x.fillStyle;x.shadowBlur=8;
+      x.beginPath();x.arc(p.x,p.y,Math.max(2.8,tw*.014),0,Math.PI*2);x.fill();
+    }
     x.shadowBlur=0;
-    var visible=base-grow*th;x.beginPath();var first=true;for(var gy=base;gy>=Math.max(top,visible);gy-=2.3){var p=(base-gy)/th,half=tw*.49*p,gx=cx+Math.sin(p*Math.PI*6.2)*half*.84;if(first){x.moveTo(gx,gy);first=false;}else x.lineTo(gx,gy);}x.strokeStyle='#b72e35';x.lineWidth=Math.max(2.5,tw*.014);x.lineCap='round';x.shadowColor='#ff3c42';x.shadowBlur=8;x.stroke();x.shadowBlur=0;
-    for(var j=0;j<14;j++){var p=.15+j*.06,yy=base-p*th;if(yy<visible)continue;var ox=cx+(j%2?1:-1)*tw*.49*p*.55;x.fillStyle=j%3?'#c73b40':'#e6c47d';x.shadowColor=x.fillStyle;x.shadowBlur=7;x.beginPath();x.arc(ox,yy,Math.max(2.5,tw*.014),0,7);x.fill();}
-    x.shadowBlur=0;x.fillStyle='#65442b';x.fillRect(cx-tw*.07,base-th*.015,tw*.14,th*.085);if(grow>.99){x.fillStyle='#f8d889';x.shadowColor='#ffd66e';x.shadowBlur=16;x.font='bold '+Math.max(22,tw*.13)+'px serif';x.fillText('✦',cx,top-5);}x.restore();
+    x.fillStyle='#65442b';x.fillRect(cx-tw*.065,base-th*.015,tw*.13,th*.085);
+    if(grow>=1){
+      x.fillStyle='#f8d889';x.shadowColor='#ffd66e';x.shadowBlur=18;
+      x.font='bold '+Math.max(22,tw*.13)+'px serif';
+      x.fillText('✦',cx,top-7);
+    }
+    x.restore();
   }
   function render(t){
     var cfg=window.sysConfig||{},motion=!reduced&&!cfg.optBg&&cfg.interactiveBg!==false;
