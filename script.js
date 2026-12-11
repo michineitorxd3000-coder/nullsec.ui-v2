@@ -44,7 +44,6 @@ var APPS = {
     'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html?v=20261210-mobile-19', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
 
     'settings': {title: 'CONFIG', internal: true, icon: 'https://cdn.iconscout.com/icon/free/png-256/free-apple-settings-icon-svg-download-png-493162.png', pinned: true},
-    'soundboard': {title: 'Soundboard', internal: true, icon: '', pinned: false},
 
 
 
@@ -193,6 +192,7 @@ async function loadDynamicResources() {
     renderUI();
     renderHomeApps();
     initMatrixRain();
+    initSoundboardOverlay();
     applyBrightness();
 }
 
@@ -439,7 +439,7 @@ setInterval(updateSidebarData, 5000);
 
 
 function toggleApp(id) {
-    if(id==='soundboard'){showNotification('Soundboard','Soundboard is the next module to build.');return;}
+    if(id==='soundboard'){toggleSoundboardOverlay();return;}
     if(!APPS[id])return;
     var w = document.getElementById('win-' + id);
     if(w) {
@@ -480,10 +480,6 @@ function openWindow(id) {
         win.innerHTML = '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
         layer.appendChild(win);
 
-        if(dat.internal && id === 'soundboard') {
-            var sf=document.getElementById('frame-'+id);
-            if(sf)sf.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;background:#050807;color:#7dffb0;font:14px ui-monospace,monospace;display:grid;place-items:center;text-align:center}main{padding:32px}h1{color:#00ff9d;letter-spacing:4px}p{color:#78a88e}</style></head><body><main><h1>SOUNDBOARD</h1><p>MODULE RESERVED — BUILD STARTS AFTER THE HOME SCREEN REDESIGN.</p></main></body></html>';
-        }
         if(dat.internal && id === 'settings') {
             var f = document.getElementById('frame-' + id);
             if(f) {
@@ -1895,6 +1891,118 @@ function applyBrightness() {
     dim.style.opacity = opacity;
 }
 
+
+/* ============================================================
+   FLOATING SOUNDBOARD OVERLAY
+   ============================================================ */
+var soundboardOverlayState = { ready:false, dragging:false, offsetX:0, offsetY:0 };
+function initSoundboardOverlay() {
+    if(soundboardOverlayState.ready || !document.body) return;
+    soundboardOverlayState.ready = true;
+    var launcher = document.createElement('button');
+    launcher.id = 'soundboard-launcher';
+    launcher.type = 'button';
+    launcher.className = 'sfx-launcher';
+    launcher.setAttribute('aria-label','Open soundboard overlay');
+    launcher.setAttribute('aria-expanded','false');
+    launcher.innerHTML = '<i class="fas fa-wave-square" aria-hidden="true"></i><span>SFX</span>';
+
+    var panel = document.createElement('section');
+    panel.id = 'soundboard-overlay';
+    panel.className = 'sfx-panel';
+    panel.hidden = true;
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-label','Soundboard overlay');
+    panel.innerHTML = [
+        '<header class="sfx-header" id="sfx-drag-handle">',
+          '<div class="sfx-heading"><span class="sfx-live-dot"></span><div><strong>SOUND DECK</strong><small>FLOATING AUDIO PANEL</small></div></div>',
+          '<div class="sfx-controls">',
+            '<a class="sfx-control" href="https://www.lotsofsounds.com/soundboard" target="_blank" rel="noopener noreferrer" title="Open sound library" aria-label="Open sound library"><i class="fas fa-arrow-up-right-from-square"></i></a>',
+            '<button class="sfx-control" type="button" id="sfx-minimize" aria-label="Minimize soundboard" title="Minimize">−</button>',
+            '<button class="sfx-control sfx-close" type="button" id="sfx-close" aria-label="Close soundboard" title="Close">×</button>',
+          '</div>',
+        '</header>',
+        '<div class="sfx-source-row"><span>CC0 SOUND EFFECTS</span><a href="https://www.lotsofsounds.com/soundboard" target="_blank" rel="noopener noreferrer">LOTS OF SOUNDS ↗</a></div>',
+        '<iframe id="sfx-library-frame" title="Lots of Sounds CC0 soundboard" loading="lazy" allow="autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
+        '<footer class="sfx-footer"><span>DRAG HEADER TO MOVE</span><span>CTRL + SHIFT + S TO TOGGLE</span></footer>'
+    ].join('');
+    document.body.appendChild(launcher);
+    document.body.appendChild(panel);
+
+    var frame = panel.querySelector('#sfx-library-frame');
+    function openPanel() {
+        panel.hidden = false;
+        launcher.setAttribute('aria-expanded','true');
+        launcher.classList.add('is-active');
+        if(frame && !frame.dataset.loaded) {
+            frame.src = 'https://www.lotsofsounds.com/soundboard';
+            frame.dataset.loaded = '1';
+        }
+    }
+    function minimizePanel() {
+        panel.hidden = true;
+        launcher.setAttribute('aria-expanded','false');
+        launcher.classList.remove('is-active');
+    }
+    function closePanel() {
+        minimizePanel();
+        if(frame) {
+            frame.src = 'about:blank';
+            delete frame.dataset.loaded;
+        }
+    }
+    window.toggleSoundboardOverlay = function() {
+        if(panel.hidden) openPanel();
+        else minimizePanel();
+    };
+    launcher.addEventListener('click',function() {
+        if(panel.hidden) openPanel();
+        else minimizePanel();
+    });
+    panel.querySelector('#sfx-minimize').addEventListener('click',minimizePanel);
+    panel.querySelector('#sfx-close').addEventListener('click',closePanel);
+
+    var handle = panel.querySelector('#sfx-drag-handle');
+    handle.addEventListener('pointerdown',function(e) {
+        if(e.target.closest('button,a')) return;
+        var r = panel.getBoundingClientRect();
+        soundboardOverlayState.dragging = true;
+        soundboardOverlayState.offsetX = e.clientX-r.left;
+        soundboardOverlayState.offsetY = e.clientY-r.top;
+        panel.style.left = r.left+'px';
+        panel.style.top = r.top+'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        handle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+    });
+    handle.addEventListener('pointermove',function(e) {
+        if(!soundboardOverlayState.dragging) return;
+        var maxX = Math.max(8,window.innerWidth-panel.offsetWidth-8);
+        var maxY = Math.max(8,window.innerHeight-panel.offsetHeight-8);
+        panel.style.left = Math.max(8,Math.min(maxX,e.clientX-soundboardOverlayState.offsetX))+'px';
+        panel.style.top = Math.max(8,Math.min(maxY,e.clientY-soundboardOverlayState.offsetY))+'px';
+    });
+    function stopDrag(){soundboardOverlayState.dragging=false;}
+    handle.addEventListener('pointerup',stopDrag);
+    handle.addEventListener('pointercancel',stopDrag);
+    window.addEventListener('resize',function(){
+        if(panel.hidden || !panel.style.left) return;
+        var r=panel.getBoundingClientRect();
+        panel.style.left=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,r.left))+'px';
+        panel.style.top=Math.max(8,Math.min(window.innerHeight-panel.offsetHeight-8,r.top))+'px';
+    },{passive:true});
+    document.addEventListener('keydown',function(e){
+        if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='s') {
+            var tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();
+            if(tag==='input'||tag==='textarea'||tag==='select') return;
+            e.preventDefault();
+            window.toggleSoundboardOverlay();
+        }
+        if(e.key==='Escape'&&!panel.hidden) minimizePanel();
+    });
+}
+
 /* NULLSEC DOT-MATRIX FLOATING LOGO */
 (function(){
   function initNullsecDotLogo(){
@@ -1902,14 +2010,14 @@ function applyBrightness() {
     if(!host||host.dataset.dotLogoReady==='1')return;
     host.dataset.dotLogoReady='1';
     var patterns={
-      N:['11011','11111','10111','10111','10111','11111','11011'],
+      N:['10001','11001','10101','10011','10001','10001','10001'],
       U:['11011','11011','11011','11011','11011','11111','01110'],
       L:['11000','11000','11000','11000','11000','11000','11111'],
       S:['01111','11111','11000','01110','00011','11111','11110'],
       E:['11111','11111','11000','11110','11000','11111','11111'],
       C:['01111','11111','11000','11000','11000','11111','01111']
     };
-    var word='NULLSEC',pitch=10,rows=7,letterGap=1;
+    var word='NULLSEC',pitch=11,rows=7,letterGap=2;
     var baseWidth=(word.length*5+(word.length-1)*letterGap)*pitch;
     var baseHeight=rows*pitch;
     var canvas=document.createElement('canvas');
@@ -1991,7 +2099,7 @@ function applyBrightness() {
         d.x+=d.vx;d.y+=d.vy;
         var bob=reduced?0:Math.sin(t*1.15+d.seed)*0.28;
         ctx.beginPath();
-        ctx.arc(d.x,d.y+bob,3.45*scale,0,Math.PI*2);
+        ctx.arc(d.x,d.y+bob,4.0*scale,0,Math.PI*2);
         ctx.fillStyle='#b7ffd4';
         ctx.shadowColor='#00ff88';
         ctx.shadowBlur=8*scale;
