@@ -1,7 +1,0 @@
-LEGACY LICENSE FILE — SEE LICENSE
-
-The former proprietary restrictions in this file are superseded. Nullsec's current permissions, attribution requirements, security rules, third-party material terms, and warranty disclaimer are defined in the repository's LICENSE file:
-
-https://github.com/michineitorxd3000-coder/nullsec.ui-v2/blob/main/LICENSE
-
-Do not rely on the old proprietary terms previously displayed in this file. The LICENSE file is the current project license notice.
