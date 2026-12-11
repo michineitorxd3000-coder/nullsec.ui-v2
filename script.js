@@ -1895,12 +1895,14 @@ function applyBrightness() {
 
 
 /* ============================================================
-   FLOATING SOUNDBOARD — BUILT-IN MEME PADS
+   FLOATING SOUNDBOARD — GENMATH COLLECTION EDITION
+   Loads the tested GenMath soundboard in a themed local wrapper.
    ============================================================ */
 var soundboardOverlayState = { ready:false, dragging:false, offsetX:0, offsetY:0 };
 function initSoundboardOverlay() {
     if(soundboardOverlayState.ready || !document.body) return;
     soundboardOverlayState.ready = true;
+
     var launcher=document.createElement('button');
     launcher.id='soundboard-launcher';
     launcher.type='button';
@@ -1912,131 +1914,28 @@ function initSoundboardOverlay() {
 
     var panel=document.createElement('section');
     panel.id='soundboard-overlay';
-    panel.className='sfx-panel';
+    panel.className='sfx-panel sfx-panel-genmath';
     panel.hidden=true;
     panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-label','Built-in meme soundboard');
-    var pads=[
-        ['airhorn','AIR HORN','1','HYPE'],
-        ['boom','DEEP BOOM','2','IMPACT'],
-        ['trombone','SAD TROMBONE','3','FAIL'],
-        ['rimshot','BA DUM TSS','4','JOKE'],
-        ['scratch','RECORD SCRATCH','Q','REACTION'],
-        ['drama','DUN DUN DUN','W','DRAMA'],
-        ['boing','CARTOON BOING','E','CARTOON'],
-        ['whistleUp','SLIDE WHISTLE UP','R','CARTOON'],
-        ['whistleDown','SLIDE WHISTLE DOWN','A','CARTOON'],
-        ['buzzer','WRONG BUZZER','S','ALERT'],
-        ['ding','CORRECT DING','D','ALERT'],
-        ['pop','POP','F','RANDOM'],
-        ['bonk','BONK','Z','CARTOON'],
-        ['drumroll','DRUMROLL','X','DRAMA'],
-        ['tada','TA-DA','C','WIN'],
-        ['crickets','CRICKETS','V','REACTION']
-    ];
+    panel.setAttribute('aria-label','GenMath soundboard');
+
     panel.innerHTML=[
         '<header class="sfx-header" id="sfx-drag-handle">',
-          '<div class="sfx-heading"><span class="sfx-live-dot"></span><div><strong>SOUND DECK</strong><small>16 BUILT-IN MEME EFFECTS · NO API</small></div></div>',
+          '<div class="sfx-heading"><span class="sfx-live-dot"></span><div><strong>NULLSEC // SOUND DECK</strong><small>GENMATH COLLECTION · AUDIO MODULE</small></div></div>',
           '<div class="sfx-controls">',
             '<button class="sfx-control" type="button" id="sfx-minimize" aria-label="Minimize soundboard" title="Minimize">−</button>',
             '<button class="sfx-control sfx-close" type="button" id="sfx-close" aria-label="Close soundboard" title="Close">×</button>',
           '</div>',
         '</header>',
-        '<div class="sfx-toolbar">',
-          '<button type="button" id="sfx-stop-all">■ STOP ALL</button>',
-          '<label class="sfx-stack"><input id="sfx-stack" type="checkbox" checked> STACK</label>',
-          '<label class="sfx-volume">VOL <input id="sfx-volume" type="range" min="0" max="100" value="75"></label>',
-        '</div>',
-        '<div class="sfx-grid" id="sfx-grid">',
-          pads.map(function(p){return '<button class="sfx-pad" type="button" data-sfx="'+p[0]+'" aria-label="Play '+p[1]+'"><span class="sfx-pad-key">'+p[2]+'</span><span class="sfx-pad-icon">▶</span><strong>'+p[1]+'</strong><small>'+p[3]+'</small></button>';}).join(''),
-        '</div>',
-        '<div class="sfx-status" id="sfx-status" role="status">READY · TAP A PAD OR USE ITS KEY</div>',
-        '<footer class="sfx-footer"><span>DRAG HEADER TO MOVE</span><span>ESC = STOP ALL</span></footer>'
+        '<iframe class="sfx-embed" id="sfx-embed" title="GenMath soundboard" src="soundboard-embed.html?v=20261210-genmath-sfx-31" allow="autoplay" loading="lazy"></iframe>'
     ].join('');
+
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
 
-    var audioCtx=null,master=null,activeNodes=[],padButtons=Array.prototype.slice.call(panel.querySelectorAll('.sfx-pad'));
-    var status=panel.querySelector('#sfx-status');
-    function setStatus(t){status.textContent=t;}
-    function getAudio(){
-        var AC=window.AudioContext||window.webkitAudioContext;
-        if(!AC){setStatus('WEB AUDIO IS NOT AVAILABLE IN THIS BROWSER');return null;}
-        if(!audioCtx){
-            audioCtx=new AC();
-            master=audioCtx.createGain();
-            master.gain.value=Number(panel.querySelector('#sfx-volume').value)/100;
-            master.connect(audioCtx.destination);
-        }
-        if(audioCtx.state==='suspended')audioCtx.resume();
-        return audioCtx;
-    }
-    function track(node){
-        activeNodes.push(node);
-        node.addEventListener('ended',function(){activeNodes=activeNodes.filter(function(n){return n!==node;});},{once:true});
-        return node;
-    }
-    function stopAll(){
-        activeNodes.slice().forEach(function(n){try{n.stop();}catch(e){}});
-        activeNodes=[];
-        padButtons.forEach(function(b){b.classList.remove('is-playing');});
-        setStatus('STOPPED · READY');
-    }
-    function tone(freq,duration,volume,type,endFreq,delay){
-        var ctx=getAudio();if(!ctx)return;
-        var t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
-        o.type=type||'sine';o.frequency.setValueAtTime(Math.max(1,freq),t);
-        if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),t+duration);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002,volume),t+Math.min(.025,duration*.2));
-        g.gain.exponentialRampToValueAtTime(0.0001,t+duration);
-        o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.03);track(o);
-    }
-    function noise(duration,volume,filter,frequency,delay,endFrequency){
-        var ctx=getAudio();if(!ctx)return;
-        var t=ctx.currentTime+(delay||0),length=Math.max(1,Math.floor(ctx.sampleRate*duration));
-        var buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-        for(var i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length*.25);
-        var src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
-        src.buffer=buffer;f.type=filter||'lowpass';f.frequency.setValueAtTime(frequency||1800,t);
-        if(endFrequency)f.frequency.exponentialRampToValueAtTime(Math.max(40,endFrequency),t+duration);
-        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.008);
-        g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-        src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+duration+.02);track(src);
-    }
-    function playEffect(name){
-        var ctx=getAudio();if(!ctx)return;
-        if(!panel.querySelector('#sfx-stack').checked)stopAll();
-        padButtons.forEach(function(b){if(b.dataset.sfx===name)b.classList.add('is-playing');else if(!panel.querySelector('#sfx-stack').checked)b.classList.remove('is-playing');});
-        var map={
-            airhorn:function(){[440,554.37,659.25].forEach(function(f){tone(f,.82,.095,'sawtooth',f*.995);});},
-            boom:function(){tone(105,.72,.8,'sine',38);noise(.28,.18,'lowpass',170,.01,65);},
-            trombone:function(){[392,370,349,261.6].forEach(function(f,i){tone(f,.34,.16,'sawtooth',f*.96,i*.34);});},
-            rimshot:function(){tone(145,.18,.34,'sine',65);tone(95,.24,.28,'triangle',55,.16);noise(.22,.2,'highpass',4200,.34);},
-            scratch:function(){noise(.34,.3,'bandpass',1500,0,500);tone(180,.3,.09,'sawtooth',90,.02);noise(.24,.22,'bandpass',700,.28,2100);},
-            drama:function(){[146.8,146.8,110].forEach(function(f,i){tone(f,.48,.28,'triangle',f*.82,i*.53);});},
-            boing:function(){tone(230,.55,.32,'sine',790);tone(115,.38,.1,'triangle',280,.04);},
-            whistleUp:function(){tone(430,.72,.18,'sine',1450);},
-            whistleDown:function(){tone(1450,.72,.18,'sine',430);},
-            buzzer:function(){tone(105,.52,.28,'square',98);tone(108,.52,.18,'sawtooth',101,.01);},
-            ding:function(){tone(880,.5,.19,'sine',880);tone(1320,.72,.12,'sine',1320,.06);},
-            pop:function(){noise(.075,.32,'highpass',1700);tone(520,.12,.12,'sine',180,.005);},
-            bonk:function(){tone(260,.24,.36,'triangle',72);tone(520,.12,.08,'sine',160,.01);},
-            drumroll:function(){for(var i=0;i<14;i++){noise(.055,.16,'bandpass',900+i*45,i*.075);tone(95+i*2,.06,.09,'sine',70,i*.075);}},
-            tada:function(){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.62,.16,'triangle',f*1.005,i*.13);});},
-            crickets:function(){for(var i=0;i<8;i++){tone(i%2?4700:4200,.055,.055,'sine',i%2?4500:4000,i*.17);tone(5200,.035,.025,'sine',5000,i*.17+.07);}}
-        };
-        var pad=padButtons.find(function(b){return b.dataset.sfx===name;});
-        if(pad){pad.classList.add('is-playing');setStatus('PLAYING · '+pad.querySelector('strong').textContent);}
-        if(map[name])map[name]();
-        window.setTimeout(function(){if(pad)pad.classList.remove('is-playing');},900);
-    }
-    padButtons.forEach(function(b){b.addEventListener('click',function(){playEffect(b.dataset.sfx);});});
-    panel.querySelector('#sfx-stop-all').addEventListener('click',stopAll);
-    panel.querySelector('#sfx-volume').addEventListener('input',function(){if(master)master.gain.value=Number(this.value)/100;});
     function openPanel(){panel.hidden=false;launcher.setAttribute('aria-expanded','true');launcher.classList.add('is-active');}
     function minimizePanel(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.classList.remove('is-active');}
-    function closePanel(){stopAll();minimizePanel();}
+    function closePanel(){minimizePanel();}
     window.toggleSoundboardOverlay=function(){if(!isDesktopActive)return;if(panel.hidden)openPanel();else minimizePanel();};
     launcher.addEventListener('click',function(){if(panel.hidden)openPanel();else minimizePanel();});
     panel.querySelector('#sfx-minimize').addEventListener('click',minimizePanel);
@@ -2067,12 +1966,7 @@ function initSoundboardOverlay() {
     },{passive:true});
     document.addEventListener('keydown',function(e){
         if(panel.hidden)return;
-        var tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();
-        if(tag==='input'||tag==='textarea'||tag==='select')return;
-        if(e.key==='Escape'){e.preventDefault();stopAll();return;}
-        var key=e.key.toLowerCase();
-        var match=padButtons.find(function(b){return b.querySelector('.sfx-pad-key').textContent.toLowerCase()===key;});
-        if(match){e.preventDefault();playEffect(match.dataset.sfx);}
+        if(e.key==='Escape'){minimizePanel();}
     });
 }
 
