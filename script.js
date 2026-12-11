@@ -526,6 +526,25 @@ function openWindow(id) {
                             <option value="lock">Lock Screen Only</option>
                         </select>
                     </div>
+                    <div class="setting-card" style="display:block">
+                        <div class="setting-text"><b>Spoofing Tab</b><small>Changes this NULLSEC browser tab's displayed name and icon. The website address stays the same.</small></div>
+                        <div id="tab-spoof-list" style="display:grid;gap:7px;margin:10px 0"></div>
+                        <button type="button" onclick="openTabSpoofForm()" style="padding:9px 13px;background:#10271d;color:#7dffb0;border:1px solid #1a4a38;cursor:pointer">+ Add section</button>
+                    </div>
+                    <div id="tab-spoof-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:#000b;align-items:center;justify-content:center;padding:16px">
+                        <div style="width:min(420px,100%);background:#08110d;border:1px solid #00ff9d;padding:18px;box-shadow:0 0 24px #00ff9d33">
+                            <h3 style="color:#7dffb0;margin-bottom:14px">NEW TAB PROFILE</h3>
+                            <label style="display:block;color:#9ab7a6;font-size:12px;margin:9px 0 5px">Name of the tab</label>
+                            <input id="tab-spoof-name" type="text" maxlength="48" placeholder="Example: My Workspace" style="width:100%;padding:10px;background:#0b1411;color:#7dffb0;border:1px solid #1a4a38">
+                            <label style="display:block;color:#9ab7a6;font-size:12px;margin:12px 0 5px">Link tab</label>
+                            <input id="tab-spoof-url" type="url" placeholder="https://chatgpt.com" style="width:100%;padding:10px;background:#0b1411;color:#7dffb0;border:1px solid #1a4a38">
+                            <small style="display:block;color:#7a9285;margin:9px 0">The link is used to find that site's favicon. It will not navigate away from NULLSEC or change the address bar.</small>
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:15px">
+                                <button type="button" onclick="closeTabSpoofForm()" style="padding:9px 13px;background:#17221c;color:#b5c9bd;border:1px solid #314438">Cancel</button>
+                                <button type="button" onclick="saveTabSpoofProfile()" style="padding:9px 13px;background:#0c3927;color:#7dffb0;border:1px solid #00ff9d">Save profile</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="setting-card">
                         <div class="setting-text"><b>Idle Lock Screen</b><small>Locks system when away for 3 minutes</small></div>
                         <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
@@ -538,6 +557,16 @@ function openWindow(id) {
                         document.getElementById('chk-bg').checked = prefs.optBg;
                         document.getElementById('boot-mode-select').value = prefs.bootMode || 'full';
                         document.getElementById('chk-idle').checked = prefs.idleLock;
+                        if(window.parent.renderTabSpoofProfiles) window.parent.renderTabSpoofProfiles(document.getElementById('tab-spoof-list'));
+                        function openTabSpoofForm(){document.getElementById('tab-spoof-modal').style.display='flex';}
+                        function closeTabSpoofForm(){document.getElementById('tab-spoof-modal').style.display='none';}
+                        function saveTabSpoofProfile(){
+                            var name=document.getElementById('tab-spoof-name').value.trim(),url=document.getElementById('tab-spoof-url').value.trim();
+                            if(!name||!url){alert('Enter both a tab name and a link.');return;}
+                            if(!window.parent.saveTabSpoofProfile(name,url)){alert('Use a valid HTTP or HTTPS link. You can save up to 10 profiles.');return;}
+                            document.getElementById('tab-spoof-name').value='';document.getElementById('tab-spoof-url').value='';
+                            closeTabSpoofForm();window.parent.renderTabSpoofProfiles(document.getElementById('tab-spoof-list'));
+                        }
 
                         (function() {
                             var sel = document.getElementById('lang-select');
@@ -1788,6 +1817,33 @@ function runExe(game) {
     }
 }
 
+var tabSpoofProfiles=[];
+try{tabSpoofProfiles=JSON.parse(SafeStorage.local.getItem('nullsec_tab_spoof_profiles')||'[]');if(!Array.isArray(tabSpoofProfiles))tabSpoofProfiles=[];}catch(e){tabSpoofProfiles=[];}
+function setTabSpoofAppearance(profile){
+    if(!profile){document.title='nullsec V2';var old=document.querySelector('link[data-nullsec-tab-icon]');if(old)old.remove();return;}
+    document.title=String(profile.name||'NULLSEC').slice(0,48);
+    var icon=document.querySelector('link[data-nullsec-tab-icon]');
+    if(!icon){icon=document.createElement('link');icon.rel='icon';icon.dataset.nullsecTabIcon='1';document.head.appendChild(icon);}
+    try{var site=new URL(profile.url);icon.href='https://www.google.com/s2/favicons?domain_url='+encodeURIComponent(site.origin)+'&sz=64';}catch(e){}
+}
+function saveTabSpoofProfile(name,url){
+    try{var parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol))return false;}catch(e){return false;}
+    if(tabSpoofProfiles.length>=10)return false;
+    tabSpoofProfiles.push({id:'tab_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name:String(name).slice(0,48),url:url});
+    SafeStorage.local.setItem('nullsec_tab_spoof_profiles',JSON.stringify(tabSpoofProfiles));return true;
+}
+function applyTabSpoofProfile(id){var p=tabSpoofProfiles.find(function(x){return x.id===id;});if(p)setTabSpoofAppearance(p);}
+function deleteTabSpoofProfile(id){tabSpoofProfiles=tabSpoofProfiles.filter(function(x){return x.id!==id;});SafeStorage.local.setItem('nullsec_tab_spoof_profiles',JSON.stringify(tabSpoofProfiles));}
+function renderTabSpoofProfiles(container){
+    if(!container)return;container.innerHTML='';
+    if(!tabSpoofProfiles.length){var empty=document.createElement('small');empty.textContent='No saved tab profiles yet.';empty.style.color='#789487';container.appendChild(empty);return;}
+    tabSpoofProfiles.forEach(function(p){var row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;border:1px solid #1a4a38;padding:7px;background:#08110d';
+        var label=document.createElement('span');label.textContent=p.name;label.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#b5e8ca;font-size:12px';
+        var use=document.createElement('button');use.type='button';use.textContent='Apply';use.style.cssText='padding:6px 9px;background:#0c3927;color:#7dffb0;border:1px solid #00ff9d';use.onclick=function(){applyTabSpoofProfile(p.id);};
+        var del=document.createElement('button');del.type='button';del.textContent='×';del.title='Delete profile';del.style.cssText='padding:6px 10px;background:#241014;color:#ff9aaa;border:1px solid #70303b';del.onclick=function(){deleteTabSpoofProfile(p.id);renderTabSpoofProfiles(container);};
+        row.append(label,use,del);container.appendChild(row);
+    });
+}
 function applyVolume() {
     var v = sysConfig.termVolume / 100;
     var media = document.querySelectorAll('audio, video');
