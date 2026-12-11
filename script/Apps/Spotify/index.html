@@ -412,6 +412,10 @@
 
 <script>
     const audio = new Audio();
+    const escapeHTML = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const safeMediaURL = (value) => { try { const u = new URL(String(value || ''), location.href); return u.protocol === 'https:' ? escapeHTML(u.href) : ''; } catch(e) { return ''; } };
+    const readJSON = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value == null ? fallback : value; } catch(e) { return fallback; } };
+
     audio.crossOrigin = "anonymous"; 
     
     // Store all songs fetched during the session to avoid re-fetching
@@ -423,9 +427,9 @@
         isPlaying: false,
         shuffle: false,
         loop: false,
-        userPlaylists: JSON.parse(localStorage.getItem('cinify_playlists')) || [],
-        likedIds: JSON.parse(localStorage.getItem('cinify_liked')) || [],
-        savedSongsCache: JSON.parse(localStorage.getItem('cinify_cache')) || {},
+        userPlaylists: readJSON('cinify_playlists', []),
+        likedIds: readJSON('cinify_liked', []),
+        savedSongsCache: readJSON('cinify_cache', {}),
         ctxTarget: null 
     };
 
@@ -577,11 +581,11 @@
             state.userPlaylists.forEach(pl => {
                 const cover = pl.songs.length > 0 && state.savedSongsCache[pl.songs[0]] ? state.savedSongsCache[pl.songs[0]].cover : '';
                 content += `
-                <div class="card" onclick="app.nav('playlist', '${pl.id}')">
-                    <div class="card-img" style="background-image:url('${cover}'); background-color:#333;">
+                <div class="card" onclick="app.nav('playlist', decodeURIComponent('${encodeURIComponent(String(pl.id))}'))">
+                    <div class="card-img" style="background-image:url('${safeMediaURL(cover)}'); background-color:#333;">
                         ${!cover ? '<i class="fas fa-music" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:50px; color:#777;"></i>' : ''}
                     </div>
-                    <div class="card-title">${pl.name}</div>
+                    <div class="card-title">${escapeHTML(pl.name)}</div>
                     <div class="card-desc">${pl.songs.length} songs</div>
                 </div>`;
             });
@@ -594,12 +598,12 @@
             const songs = await api.search(artistName, 50);
             const cover = songs.length > 0 ? songs[0].cover : '';
             container.innerHTML = `
-                <div class="playlist-banner" style="background-image: linear-gradient(rgba(0,0,0,0.3), #121212), url('${cover}'); background-size:cover; background-position:center 20%;">
+                <div class="playlist-banner" style="background-image: linear-gradient(rgba(0,0,0,0.3), #121212), url('${safeMediaURL(cover)}'); background-size:cover; background-position:center 20%;">
                     <div class="banner-info">
                         <div style="font-size:14px; font-weight:700; display:flex; align-items:center;">Verified Artist 
                             <span class="verified-badge"><i class="fas fa-certificate verified-bg"></i><i class="fas fa-check verified-check"></i></span>
                         </div>
-                        <h1 style="font-size:90px;">${artistName}</h1>
+                        <h1 style="font-size:90px;">${escapeHTML(artistName)}</h1>
                     </div>
                 </div>
                 <div class="content-area">
@@ -620,8 +624,8 @@
                     </div>
                     <div class="banner-info">
                         <div style="font-size:12px; font-weight:700;">PLAYLIST</div>
-                        <h1>${meta.name}</h1>
-                        <div style="color:#d9d9d9;">${meta.desc} • ${songs.length} songs</div>
+                        <h1>${escapeHTML(meta.name)}</h1>
+                        <div style="color:#d9d9d9;">${escapeHTML(meta.desc)} • ${songs.length} songs</div>
                     </div>
                 </div>
                 <div class="content-area">
@@ -643,13 +647,14 @@
         
         createCardHtml: (song) => {
             const safeObj = encodeURIComponent(JSON.stringify(song));
+            const cover = safeMediaURL(song.cover);
             return `
                 <div class="card" onclick='player.playContext([JSON.parse(decodeURIComponent("${safeObj}"))])' oncontextmenu='data.openCtx(event, JSON.parse(decodeURIComponent("${safeObj}")))'>
-                    <div class="card-img" style="background-image:url('${song.cover}')">
+                    <div class="card-img" style="background-image:url('${cover}')">
                         <div class="card-play-btn"><i class="fas fa-play"></i></div>
                     </div>
-                    <div class="card-title">${song.title}</div>
-                    <div class="card-desc">${song.artist}</div>
+                    <div class="card-title">${escapeHTML(song.title)}</div>
+                    <div class="card-desc">${escapeHTML(song.artist)}</div>
                 </div>
             `;
         },
@@ -658,33 +663,23 @@
             return `<table class="song-table">
                 <thead><tr><th style="width:40px">#</th><th>Title</th><th>Album</th><th><i class="far fa-clock"></i></th></tr></thead>
                 <tbody>
-                ${songs.map((s, i) => {
-                    const safeObj = encodeURIComponent(JSON.stringify(s));
+                ${songs.map((song, i) => {
+                    const safeObj = encodeURIComponent(JSON.stringify(song));
+                    const allSongs = encodeURIComponent(JSON.stringify(songs));
                     return `
-                    <tr oncontextmenu='data.openCtx(event, JSON.parse(decodeURIComponent("${safeObj}")))' 
-                        ondblclick='player.playContext(JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(songs))}")), ${i})'>
-                        <td>
-                            <span class="row-num">${i+1}</span>
-                            <i class="fas fa-play row-play" onclick='player.playContext(JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(songs))}")), ${i})'></i>
-                        </td>
-                        <td>
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <img src="${s.cover}" style="width:40px; height:40px; border-radius:4px;">
-                                <div><div style="color:white; font-size:16px;">${s.title}</div><div style="color:#b3b3b3;">${s.artist}</div></div>
-                            </div>
-                        </td>
-                        <td>${s.album}</td>
-                        <td>
-                            <div style="display:flex; align-items:center; justify-content:flex-end; gap:16px;">
-                                <i class="${state.likedIds.includes(s.id)?'fas':'far'} fa-heart heart-btn" 
-                                   data-id="${s.id}"
-                                   style="color:${state.likedIds.includes(s.id)?'#1db954':'#b3b3b3'}; cursor:pointer;"
-                                   onclick='data.toggleLike(JSON.parse(decodeURIComponent("${safeObj}")))'></i>
-                                ${s.duration}
-                            </div>
-                        </td>
-                    </tr>
-                `}).join('')}
+                    <tr oncontextmenu='data.openCtx(event, JSON.parse(decodeURIComponent("${safeObj}")))' ondblclick='player.playContext(JSON.parse(decodeURIComponent("${allSongs}")), ${i})'>
+                        <td><span class="row-num">${i+1}</span><i class="fas fa-play row-play" onclick='player.playContext(JSON.parse(decodeURIComponent("${allSongs}")), ${i})'></i></td>
+                        <td><div style="display:flex;align-items:center;gap:12px;">
+                            <img src="${safeMediaURL(song.cover)}" alt="" style="width:40px;height:40px;border-radius:4px;">
+                            <div><div style="color:white;font-size:16px;">${escapeHTML(song.title)}</div><div style="color:#b3b3b3;">${escapeHTML(song.artist)}</div></div>
+                        </div></td>
+                        <td>${escapeHTML(song.album)}</td>
+                        <td><div style="display:flex;align-items:center;justify-content:flex-end;gap:16px;">
+                            <i class="${state.likedIds.includes(song.id)?'fas':'far'} fa-heart heart-btn" data-id="${escapeHTML(song.id)}" style="color:${state.likedIds.includes(song.id)?'#1db954':'#b3b3b3'};cursor:pointer;" onclick='data.toggleLike(JSON.parse(decodeURIComponent("${safeObj}")))'></i>
+                            ${escapeHTML(song.duration)}
+                        </div></td>
+                    </tr>`;
+                }).join('')}
                 </tbody></table>`;
         },
 
@@ -710,9 +705,11 @@
 
     const data = {
         save: () => {
-            localStorage.setItem('cinify_playlists', JSON.stringify(state.userPlaylists));
-            localStorage.setItem('cinify_liked', JSON.stringify(state.likedIds));
-            localStorage.setItem('cinify_cache', JSON.stringify(state.savedSongsCache));
+            try {
+                localStorage.setItem('cinify_playlists', JSON.stringify(state.userPlaylists));
+                localStorage.setItem('cinify_liked', JSON.stringify(state.likedIds));
+                localStorage.setItem('cinify_cache', JSON.stringify(state.savedSongsCache));
+            } catch(error) { console.warn('Spotify app storage unavailable:', error); data.showToast('Storage is full or unavailable'); }
         },
         toggleLike: (song) => {
             const isLiked = state.likedIds.includes(song.id);
@@ -751,10 +748,10 @@
                     <div class="pl-info"><div class="pl-name">Liked Songs</div><div class="pl-sub">${state.likedIds.length} songs</div></div>
                 </div>
             ` + state.userPlaylists.map(pl => `
-                <div class="pl-row" onclick="app.nav('playlist', '${pl.id}')">
+                <div class="pl-row" onclick="app.nav('playlist', decodeURIComponent('${encodeURIComponent(String(pl.id))}'))">
                     <div class="pl-img"><i class="fas fa-music"></i></div>
-                    <div class="pl-info"><div class="pl-name">${pl.name}</div><div class="pl-sub">${pl.songs.length} songs</div></div>
-                    <i class="fas fa-times pl-delete-btn" onclick="data.deletePlaylist('${pl.id}', event)"></i>
+                    <div class="pl-info"><div class="pl-name">${escapeHTML(pl.name)}</div><div class="pl-sub">${pl.songs.length} songs</div></div>
+                    <i class="fas fa-times pl-delete-btn" onclick="data.deletePlaylist(decodeURIComponent('${encodeURIComponent(String(pl.id))}'), event)"></i>
                 </div>
             `).join('');
         },
@@ -773,7 +770,7 @@
             state.savedSongsCache[song.id] = song;
             const menu = document.getElementById('context-menu');
             const list = document.getElementById('ctx-pl-list');
-            list.innerHTML = state.userPlaylists.map(pl => `<div class="ctx-item" onclick="data.addToPl('${pl.id}')">${pl.name}</div>`).join('');
+            list.innerHTML = state.userPlaylists.map(pl => `<div class="ctx-item" onclick="data.addToPl(decodeURIComponent('${encodeURIComponent(String(pl.id))}'))">${escapeHTML(pl.name)}</div>`).join('');
             if(state.userPlaylists.length === 0) list.innerHTML = `<div class="ctx-item" style="color:#777; cursor:default;">No playlists created</div>`;
             menu.style.display = 'block';
             menu.style.left = `${e.pageX}px`;
