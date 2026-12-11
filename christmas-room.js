@@ -16,7 +16,7 @@
     x.strokeStyle='#493326';x.lineWidth=Math.max(7,w*.012);x.strokeRect(a,b,q,z);x.lineWidth=Math.max(5,w*.009);x.beginPath();x.moveTo(a+q/2,b);x.lineTo(a+q/2,b+z);x.moveTo(a,b+z*.53);x.lineTo(a+q,b+z*.53);x.stroke();
   }
   function tree(t,m){
-    var tw=Math.min(w*.39,h*.34),th=Math.min(h*.61,w*.88),cx=w*.835,base=h*.91,top=base-th;
+    var tw=Math.min(w*.54,h*.42),th=Math.min(h*.70,w*1.05),cx=w*.5,base=h*.94,top=base-th;
     var elapsed=Math.max(0,(t-start)/1000),grow=reduced?1:Math.min(1,elapsed/6);
     /* Build once from the base upward. After reaching the star, keep the
        completed tree and rotate it continuously through full 360° turns. */
