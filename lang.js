@@ -1,7 +1,7 @@
 /* ============================================================
    nullsec // lang.js
    Multilingual UI system.
-   Loads after auth.js / before script.js in index.html.
+   Loads before script.js in index.html.
 
    Public API (window.NullsecLang):
      .list()             → [{code, name, native, speakers}, ...]
@@ -379,17 +379,6 @@
             var key = el.getAttribute('data-i18n');
             var val = STRINGS[code][key] || STRINGS.en[key] || key;
             el.textContent = val;
-        }
-
-        /* If an auth screen exists, re-render its strings */
-        if(window.NullsecAuth && window.NullsecAuth.showAuthScreen) {
-            try {
-                var authScreen = document.getElementById('auth-screen');
-                if(authScreen && authScreen.classList.contains('active')) {
-                    /* Nudge the auth UI to re-read translations if it exposes them */
-                    window.dispatchEvent(new CustomEvent('nullsec-lang-changed', { detail: { code: code } }));
-                }
-            } catch(e) {}
         }
     }
 
