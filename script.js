@@ -254,6 +254,7 @@ document.addEventListener('keydown', function(e) {
 
 var bootTimer = null;
 function startBootSequence() {
+    if(!bootActive)return;
     if(sysConfig.bootMode==='lock'){skipBootSequence();return;}
     var layer=document.getElementById('boot-layer'),content=document.getElementById('boot-content');
     if(content)content.style.display='none';if(layer)layer.classList.add('boot-running');
@@ -267,7 +268,7 @@ function skipBootSequence() {
 var bootHoldTimer=null;
 document.addEventListener('pointerdown',function(e){
     var layer=document.getElementById('boot-layer');
-    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer||!layer.classList.contains('boot-running'))return;
+    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer)return;
     clearTimeout(bootHoldTimer);bootHoldTimer=setTimeout(skipBootSequence,2000);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(bootHoldTimer);bootHoldTimer=null;});});
