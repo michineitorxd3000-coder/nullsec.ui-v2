@@ -1451,10 +1451,17 @@ async function runExe(g) {
         frame.removeAttribute('src');
         frame.removeAttribute('srcdoc');
         if(g.htmlContent) {
-            // Imported files stay sandboxed because their code is user-supplied.
+            // Normalize pasted/source HTML, inspect keyboard bindings, and add mobile controls inside the isolated game document.
             frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
-            frame.srcdoc = String(g.htmlContent);
+            const prepared = prepareGameHTML(String(g.htmlContent));
+            frame.srcdoc = prepared.html;
+            const note = document.querySelector('.game-player-note');
+            if(note) note.textContent = prepared.controls.length
+                ? (prepared.controls.length + ' keyboard controls detected. On phones, use ⚙ to move the touch buttons.')
+                : 'No keyboard controls were detected in this game code. Touch controls may need manual setup.';
         } else {
+            const note = document.querySelector('.game-player-note');
+            if(note) note.textContent = 'Website game loaded. Remote websites cannot be inspected for custom touch controls due to browser isolation.';
             const target = new URL(g.url, window.location.href);
             if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\/html/i.test(target.href))) {
                 throw new Error("Only HTTP, HTTPS, or HTML game content is allowed");
@@ -1568,16 +1575,101 @@ function togglePasteArea() {
     if(el.style.display === 'block') document.getElementById('paste-input').focus();
 }
 
+function normalizeGameHTML(input) {
+    let source = String(input || '').trim();
+    source = source.replace(/^\`\`\`(?:html|htm|javascript|js)?\\s*/i, '').replace(/\\s*\`\`\`$/, '');
+    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\\b/i.test(source);
+    const looksEncoded = !hasHTML && /&lt;\\s*(?:!doctype|html|head|body|canvas|script|main|div)\\b/i.test(source);
+    if(looksEncoded) {
+        const decoder = document.createElement('textarea');
+        decoder.innerHTML = source;
+        source = decoder.value;
+    }
+    if(!/<html\\b/i.test(source) && !/<(?:!doctype|head|body)\\b/i.test(source)) {
+        if(/(?:document\\.|window\\.|function\\s+|=>|const\\s+|let\\s+|var\\s+|class\\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script></body></html>';
+        } else {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
+        }
+    }
+    return source;
+}
+
+function analyzeGameControls(source) {
+    const found = new Map();
+    const patterns = [
+        /(?:event|e|evt|ev)\\.key\\s*={2,3}\\s*['"]([^'"]+)['"]/gi,
+        /(?:event|e|evt|ev)\\.code\\s*={2,3}\\s*['"]((?:Key|Digit)[A-Z0-9]|Arrow(?:Up|Down|Left|Right)|Space|Enter|ShiftLeft|ControlLeft)['"]/gi,
+        /(?:keyCode|which)\\s*={2,3}\\s*(\\d{2,3})/gi,
+        /onkeydown\\s*=\\s*['"][^'"]*?['"]/gi
+    ];
+    const keyFromCode = value => value.startsWith('Key') ? value.slice(3).toLowerCase() : value.startsWith('Digit') ? value.slice(5) : ({ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Space:' '})[value] || value;
+    const keyFromCodeNum = n => ({32:' ',13:'Enter',16:'Shift',17:'Control',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'})[n] || (n>=65&&n<=90?String.fromCharCode(n).toLowerCase():n>=48&&n<=57?String.fromCharCode(n):null);
+    patterns.forEach((re,pi) => {
+        let m;
+        while((m=re.exec(source))) {
+            let key = pi===1 ? keyFromCode(m[1]) : pi===2 ? keyFromCodeNum(Number(m[1])) : pi===0 ? m[1] : null;
+            if(!key || key.length>12) continue;
+            if(['Control','Alt','Meta','Shift'].includes(key)) continue;
+            const at=m.index, nearby=source.slice(Math.max(0,at-350),Math.min(source.length,at+350)).toLowerCase();
+            let label=({ ' ':'Jump','arrowup':'Up','arrowdown':'Down','arrowleft':'Left','arrowright':'Right','w':'Move','a':'Left','s':'Back','d':'Right',' ':'Jump'})[key] || key.toUpperCase();
+            if(/shoot|fire|attack|weapon|bullet/.test(nearby)) label='Shoot';
+            else if(/jump|hop/.test(nearby)) label='Jump';
+            else if(/sprint|run|dash/.test(nearby)) label='Run';
+            else if(/interact|pickup|pick\\s*up|use\\b/.test(nearby)) label='Use';
+            else if(/reload/.test(nearby)) label='Reload';
+            else if(/crouch|slide/.test(nearby)) label='Crouch';
+            else if(/inventory|backpack/.test(nearby)) label='Items';
+            if(!found.has(key)) found.set(key,{key,label});
+        }
+    });
+    return [...found.values()].slice(0,10);
+}
+
+function injectMobileControls(source, controls) {
+    if(!controls.length) return source;
+    const config=JSON.stringify(controls).replace(/</g,'\\\\u003c');
+    const runtime = `<script>(function(){try{
+      if(!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
+      var controls=${config}, root=document.createElement('div'); root.id='nullsec-touch-controls';
+      var style=document.createElement('style'); style.textContent='#nullsec-touch-controls{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:Arial,sans-serif}#nullsec-touch-controls .ns-gear{position:absolute;top:12px;right:12px;pointer-events:auto;width:42px;height:42px;border:1px solid #42e6a0;border-radius:50%;background:#07130fee;color:#b9ffdc;font-size:21px}#nullsec-touch-controls .ns-pad{position:absolute;bottom:8%;right:5%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;max-width:58%;pointer-events:none}#nullsec-touch-controls .ns-key{pointer-events:auto;touch-action:none;min-width:64px;min-height:58px;padding:8px 12px;border:1px solid #42e6a0;border-radius:14px;background:#07130fcc;color:#fff;font-weight:700;font-size:12px;box-shadow:0 3px 14px #0008;user-select:none}#nullsec-touch-controls.ns-edit .ns-key{outline:2px dashed #f6c85f}#nullsec-touch-controls .ns-help{position:absolute;top:60px;right:12px;background:#07130fef;color:#d8ffe9;border:1px solid #42e6a0;border-radius:9px;padding:8px 10px;font-size:11px;display:none}#nullsec-touch-controls.ns-edit .ns-help{display:block}';
+      document.head.appendChild(style);
+      var gear=document.createElement('button'); gear.className='ns-gear'; gear.type='button'; gear.textContent='⚙'; gear.setAttribute('aria-label','Touch control settings');
+      var help=document.createElement('div'); help.className='ns-help'; help.textContent='Drag buttons to move them. Tap ⚙ again to finish.';
+      var pad=document.createElement('div'); pad.className='ns-pad';
+      root.appendChild(gear);root.appendChild(help);root.appendChild(pad);document.body.appendChild(root);
+      function send(key,type){var code=key.length===1?(key===' '?'Space':'Key'+key.toUpperCase()):key===' '?'Space':key;var keyCode=key.length===1?key.toUpperCase().charCodeAt(0):({Space:32,Enter:13,ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39})[key]||0;var ev=new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true});document.dispatchEvent(ev);window.dispatchEvent(new KeyboardEvent(type,{key:key===' '?' ':key,code:code,keyCode:keyCode,which:keyCode,bubbles:true,cancelable:true}));}
+      controls.forEach(function(item,i){var b=document.createElement('button');b.type='button';b.className='ns-key';b.textContent=item.label;b.dataset.key=item.key;b.style.order=String(i);var held=false;
+        b.addEventListener('pointerdown',function(e){e.preventDefault();if(root.classList.contains('ns-edit'))return;held=true;b.setPointerCapture(e.pointerId);send(item.key,'keydown');});
+        function release(){if(held){held=false;send(item.key,'keyup');}}b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
+        var dragging=false,sx=0,sy=0,left=0,top=0;
+        b.addEventListener('pointerdown',function(e){if(!root.classList.contains('ns-edit'))return;dragging=true;sx=e.clientX;sy=e.clientY;var r=b.getBoundingClientRect();left=r.left;top=r.top;b.setPointerCapture(e.pointerId);e.preventDefault();});
+        b.addEventListener('pointermove',function(e){if(!dragging)return;var x=Math.max(0,Math.min(innerWidth-b.offsetWidth,left+e.clientX-sx));var y=Math.max(0,Math.min(innerHeight-b.offsetHeight,top+e.clientY-sy));b.style.position='fixed';b.style.left=x+'px';b.style.top=y+'px';b.style.order='';});
+        b.addEventListener('pointerup',function(){dragging=false;});pad.appendChild(b);
+      });
+      gear.addEventListener('click',function(){root.classList.toggle('ns-edit');gear.textContent=root.classList.contains('ns-edit')?'✓':'⚙';});
+    }catch(err){console.warn('NULLSEC touch controls:',err);}})();<\\/script>`;
+    return /<\\/body\\s*>/i.test(source) ? source.replace(/<\\/body\\s*>/i,runtime+'</body>') : source+runtime;
+}
+
+function prepareGameHTML(input) {
+    const normalized=normalizeGameHTML(input);
+    const controls=analyzeGameControls(normalized);
+    return {html:injectMobileControls(normalized,controls),controls};
+}
+
 function installFromPaste() {
     const ta = document.getElementById('paste-input');
-    const html = ta.value.trim();
-    if(!html) { popMsg("Paste some HTML first", "error"); return; }
+    const source = ta.value.trim();
+    if(!source) { popMsg("Paste some HTML or JavaScript first", "error"); return; }
+    const normalized = normalizeGameHTML(source);
+    const controls = analyzeGameControls(normalized);
     const name = prompt("Game title:") || 'Pasted Game';
-    customData.push({ id: 'c_paste_' + Date.now(), name, desc: "Installed from pasted code", img: "", htmlContent: html, price: 'Free', featured: false });
+    customData.push({ id: 'c_paste_' + Date.now(), name, desc: "Installed game code · " + controls.length + " detected controls", img: "", htmlContent: normalized, price: 'Free', featured: false });
     saveState();
     ta.value = '';
     document.getElementById('paste-container').style.display = 'none';
-    popMsg(`${name} installed!`);
+    popMsg(`${name} installed · ${controls.length} controls detected`);
     renderCards();
 }
 
