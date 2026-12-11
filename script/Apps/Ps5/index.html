@@ -903,14 +903,38 @@ async function fetchGNMathCatalog() {
     });
     return Promise.any(attempts);
 }
-async function fetchGNMathGameHTML(url) {
+async function fetchRemoteGameHTML(url) {
     const controller = new AbortController();
-    const timer = setTimeout(function(){ controller.abort(); }, 9000);
+    const timer = setTimeout(function(){ controller.abort(); }, 14000);
     try {
-        const response = await fetch(url, {signal:controller.signal, cache:"force-cache"});
+        const response = await fetch(url, {signal:controller.signal, cache:"no-cache"});
         if(!response.ok) throw new Error("Game source HTTP " + response.status);
-        return await response.text();
+        const source = await response.text();
+        if(!/<(?:!doctype\\s+html|html|head|body|canvas|script|iframe)\\b/i.test(source)) {
+            throw new Error("The URL returned code or text, not an HTML game document");
+        }
+        return source;
     } finally { clearTimeout(timer); }
+}
+function prepareRemoteGameDocument(source, url) {
+    let html = normalizeGameHTML(source);
+    if(!/<base\\b/i.test(html)) {
+        const base = '<base href="' + escapeHTML(url) + '">';
+        if(/<head\\b[^>]*>/i.test(html)) html = html.replace(/<head\\b[^>]*>/i, function(tag){ return tag + base; });
+        else html = html.replace(/<html\\b[^>]*>/i, function(tag){ return tag + '<head>' + base + '</head>'; });
+    }
+    return prepareGameHTML(html);
+}
+async function loadRemoteHTMLGame(frame, target, note, label) {
+    const source = await fetchRemoteGameHTML(target.href);
+    const prepared = prepareRemoteGameDocument(source, target.href);
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+    installRuntimeDiagnostics(frame);
+    frame.srcdoc = addRuntimeDiagnostics(injectCheckpointAPI(prepared.html));
+    if(note) {
+        note.dataset.runtimeState = 'loading';
+        note.textContent = label + ' HTML Runtime · ' + prepared.controls.length + ' keyboard controls detected. Relative assets use the original game URL.';
+    }
 }
 
 async function loadAllSources() {
@@ -1687,46 +1711,42 @@ async function runExe(g) {
                 throw new Error('GN-MATH game URL failed source validation');
             }
             try {
-                if(note) note.textContent = 'Preparing GN-MATH game for the in-app runtime…';
-                const source = await fetchGNMathGameHTML(target.href);
-                const needsOriginStorage = /\b(?:localStorage|sessionStorage|indexedDB|caches)\b/.test(source);
-                if(needsOriginStorage) {
-                    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
-                    frame.src = target.href;
-                    if(note) note.textContent = 'Loaded in isolated remote mode. This title uses site storage, so custom joystick and checkpoint hooks may not be available.';
-                } else {
-                    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
-                    installRuntimeDiagnostics(frame);
-                    const prepared = prepareGameHTML(source);
-                    frame.srcdoc = addRuntimeDiagnostics(injectCheckpointAPI(prepared.html));
-                    if(note) note.textContent = prepared.controls.length
-                        ? ('GN-MATH HTML Runtime · '+prepared.controls.length+' controls detected. Use ⚙ to reposition mobile controls.')
-                        : 'GN-MATH HTML Runtime · no keyboard controls detected; touch support depends on the game.';
-                }
+                if(note) note.textContent = 'Preparing GN-MATH game for the in-app HTML runtime…';
+                await loadRemoteHTMLGame(frame, target, note, 'GN-MATH');
             } catch(fetchError) {
                 console.warn('GN-MATH source fetch fallback:',fetchError);
                 frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
                 frame.src = target.href;
-                if(note) note.textContent = 'Loaded as a remote game because its source could not be prepared. Custom joystick and checkpoint hooks may be unavailable.';
+                if(note) note.textContent = 'GN-MATH HTML fetch was blocked. Trying the original game URL; this source may not support in-app embedding.';
             }
+
         } else {
             const note = document.querySelector('.game-player-note');
-            if(note) note.textContent = 'Website game loaded. Remote websites cannot be inspected for custom touch controls due to browser isolation.';
             const target = new URL(g.url, window.location.href);
-            if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\/html/i.test(target.href))) {
+            if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\\/html/i.test(target.href))) {
                 throw new Error("Only HTTP, HTTPS, or HTML game content is allowed");
             }
-            if(target.protocol === "data:") {
-                frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
-            } else if(target.origin === window.location.origin) {
-                // Keep same-origin URLs sandboxed so imported links cannot access the NULLSEC shell.
-                frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+            // CDN-hosted .html games must be fetched and parsed as HTML. Some CDNs
+            // serve these files as text/plain in a direct iframe, which displays code.
+            if(target.protocol === 'https:' && target.hostname === 'cdn.jsdelivr.net' && /\\.html?$/i.test(target.pathname)) {
+                if(note) note.textContent = 'Preparing game HTML for the in-app runtime…';
+                try {
+                    await loadRemoteHTMLGame(frame, target, note, 'Game');
+                } catch(fetchError) {
+                    console.warn('Remote HTML preparation failed:', fetchError);
+                    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                    frame.src = target.href;
+                    if(note) note.textContent = 'HTML source could not be prepared. Trying the original URL; this title may not support in-app embedding.';
+                }
             } else {
-                // External game hosts need their own origin/storage and common game APIs.
-                // Cross-origin isolation still prevents them from reading the parent page.
-                frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                if(note) note.textContent = 'Website game loaded. Remote websites cannot be inspected for custom touch controls due to browser isolation.';
+                if(target.protocol === "data:" || target.origin === window.location.origin) {
+                    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads allow-popups');
+                } else {
+                    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-popups-to-escape-sandbox');
+                }
+                frame.src = target.href;
             }
-            frame.src = target.href;
         }
         installCheckpointRestore(frame,g);
         player.style.display = 'flex';
