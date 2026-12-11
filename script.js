@@ -267,7 +267,7 @@ function skipBootSequence() {
 var bootHoldTimer=null;
 document.addEventListener('pointerdown',function(e){
     var layer=document.getElementById('boot-layer');
-    if(!isMobile||!bootActive||!layer||!layer.classList.contains('boot-running'))return;
+    if(!(isMobile || e.pointerType==='touch')||!bootActive||!layer||!layer.classList.contains('boot-running'))return;
     clearTimeout(bootHoldTimer);bootHoldTimer=setTimeout(skipBootSequence,2000);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(bootHoldTimer);bootHoldTimer=null;});});
