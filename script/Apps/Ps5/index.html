@@ -814,8 +814,8 @@ function injectCheckpointAPI(source) {
     'onSaveRequest:function(fn){if(typeof fn==="function")listeners.save.push(fn);},'+
     'onRestore:function(fn){if(typeof fn==="function")listeners.restore.push(fn);},'+
     'load:function(){return new Promise(function(resolve){var id="cp_"+(++seq);pending[id]=resolve;parent.postMessage({nullsecCheckpoint:true,type:"load-request",requestId:id},"*");setTimeout(function(){if(pending[id]){delete pending[id];resolve(null)}},2500);});}};'+
-    '})();<\\/script>';
-    return /<head\\b[^>]*>/i.test(source)?source.replace(/<head\\b[^>]*>/i,function(tag){return tag+bridge;}):bridge+source;
+    '})();<\/script>';
+    return /<head\b[^>]*>/i.test(source)?source.replace(/<head\b[^>]*>/i,function(tag){return tag+bridge;}):bridge+source;
 }
 window.addEventListener('message',function(event){
     var frame=document.getElementById('game-frame'),data=event.data;
@@ -1574,7 +1574,6 @@ async function runExe(g) {
         if(title) title.textContent = String(g.name || "Game");
         activeGame=g;
         checkpointRequested=false;
-        installCheckpointRestore(frame,g);
         frame.removeAttribute('src');
         frame.removeAttribute('srcdoc');
         if(g.htmlContent) {
@@ -1609,6 +1608,7 @@ async function runExe(g) {
             }
             frame.src = target.href;
         }
+        installCheckpointRestore(frame,g);
         player.style.display = 'flex';
         startT = Date.now();
         tickTime();
@@ -1632,7 +1632,7 @@ function killGame() {
         checkpointRequested=true;checkpointClosePending=true;
         var frame=document.getElementById('game-frame');
         if(frame&&frame.contentWindow)frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'save-request'},'*');
-        setTimeout(function(){if(checkpointClosePending)finishKillGame();},350);
+        setTimeout(function(){if(checkpointClosePending){var note=document.querySelector('.game-player-note');if(note)note.textContent='No checkpoint response received · this game may not support checkpoints.';finishKillGame();}},800);
         return;
     }
     finishKillGame();
@@ -1724,7 +1724,7 @@ function normalizeGameHTML(input) {
     }
     if (!/<html\b/i.test(source) && !/<(?:!doctype|head|body)\b/i.test(source)) {
         if (/(?:document\.|window\.|function\s+|=>|const\s+|let\s+|var\s+|class\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
-            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\\/script') + '<\/script></body></html>';
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\/script') + '<\/script></body></html>';
         } else {
             source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
         }
