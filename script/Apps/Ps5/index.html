@@ -348,6 +348,64 @@
  .tab{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    
+/* NULLSEC PS5 app: in-window game playback and phone-first controls. */
+#session-overlay{display:none;position:fixed;inset:0;z-index:15000;background:#020604;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);backdrop-filter:none}
+.game-player-bar{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#07110b;border-bottom:1px solid var(--term-line-hot);flex-shrink:0}
+.game-player-meta{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.game-player-label{color:var(--term-fg-dim);font-size:10px;letter-spacing:2px}
+#game-player-title{color:var(--term-accent);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32vw}
+.session-timer{font-size:11px;margin:0;letter-spacing:1px;color:var(--term-fg-dim);text-shadow:none}
+#game-frame{display:block;flex:1 1 auto;width:100%;height:100%;min-height:0;border:0;background:#000;touch-action:pan-y}
+.game-player-note{flex-shrink:0;padding:6px 12px;background:#050b07;color:var(--term-fg-dim);font-size:10px;text-align:center;border-top:1px solid var(--term-line)}
+#session-overlay .end-btn{padding:10px 14px;min-height:40px;white-space:nowrap;font-size:11px;letter-spacing:1px}
+@media(max-width:760px){
+ html,body,#app{width:100%;height:100%;height:100dvh;min-height:0;max-height:100dvh}
+ .top-bar{min-height:58px;padding:8px 10px;gap:8px;flex-wrap:nowrap;overflow:hidden}
+ .tabs{flex:1 1 auto;min-width:0;gap:16px;overflow-x:auto;overflow-y:hidden;padding:4px 2px;touch-action:pan-x}
+ .tab{flex:0 0 auto;font-size:11px;letter-spacing:1px;min-height:36px;display:flex;align-items:center}
+ .sys-icons{flex:0 0 auto;gap:10px;font-size:14px}
+ #content-area{flex:1 1 auto;min-height:0;overflow:hidden}
+ .home-scroll-view,.grid-view{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .home-scroll-view>div:first-child{height:auto!important;min-height:250px;padding:28px 0 12px!important}
+ .game-info{padding:0 16px;margin:0 0 16px;min-height:0}
+ .game-logo-text{font-size:clamp(22px,7vw,34px);line-height:1.2;overflow-wrap:anywhere}
+ .game-desc{font-size:12px;line-height:1.55;margin-bottom:16px}
+ .play-btn{min-height:46px;padding:12px 20px;font-size:12px;letter-spacing:2px}
+ .section-title{margin:0 0 12px 16px;font-size:12px;letter-spacing:2px}
+ .carousel-container{height:auto;min-height:132px;padding:0 16px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
+ .carousel-track{gap:12px;width:max-content}
+ .card{width:112px;height:112px}
+ .card.active{width:132px;height:132px;transform:translateY(-8px)}
+ .home-row{margin-bottom:24px}
+ .marquee-track{padding-left:16px}
+ .store-top-layout{display:flex;flex-direction:column;gap:12px;padding:0 12px}
+ .store-hero,.store-random-box{width:100%;min-height:180px}
+ .main-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 10px calc(32px + env(safe-area-inset-bottom))}
+ #search-box-container{padding:12px}
+ #search-input{width:100%;min-height:46px;font-size:16px}
+ .source-grid{grid-template-columns:1fr;padding:0 12px}
+ .source-btn{width:100%;min-height:76px;padding:14px;text-align:left;touch-action:manipulation}
+ .sources-header{padding:14px 12px 8px;font-size:13px}
+ .custom-sources-list{padding:0 12px}
+ .nav-modal-content{padding:18px}
+ .nav-modal-content h2{margin-bottom:20px;font-size:14px;letter-spacing:3px}
+ .nav-options{flex-direction:column;align-items:stretch}
+ .nav-btn{width:100%;min-height:76px;padding:14px;flex-direction:row;justify-content:flex-start}
+ #session-overlay{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ .game-player-bar{min-height:54px;padding:6px 8px;gap:8px}
+ .game-player-meta{gap:6px}
+ #game-player-title{max-width:34vw;font-size:11px}
+ #session-overlay .end-btn{min-height:42px;padding:8px 10px;font-size:10px}
+ .game-player-note{font-size:9px;padding:5px 8px}
+}
+@media(max-width:380px){
+ .sys-icons{gap:7px}
+ .sys-icons span{display:none}
+ .tabs{gap:12px}
+ .main-grid{gap:8px;padding-left:8px;padding-right:8px}
+}
+
     </style>
 </head>
 <body>
@@ -548,8 +606,8 @@
     </div>
 </div>
 
-<input type="file" id="file-input" style="display: none;" accept=".html">
-<input type="file" id="import-file-input" style="display: none;" accept=".json,application/json">
+<input type="file" id="file-input" style="display: none;" accept=".html,.htm,text/html" aria-label="Choose an HTML game file">
+<input type="file" id="import-file-input" style="display: none;" accept=".json,application/json" aria-label="Choose a NULLSEC library backup">
 
 <div id="drag-overlay">
     <div class="drag-overlay-content">
@@ -559,10 +617,17 @@
     </div>
 </div>
 
-<div id="session-overlay">
-    <div>NOW PLAYING</div>
-    <div class="session-timer" id="session-timer">00:00:00</div>
-    <button class="end-btn" onclick="killGame()">Close Game</button>
+<div id="session-overlay" aria-label="Game player">
+    <div class="game-player-bar">
+        <div class="game-player-meta">
+            <span class="game-player-label">NOW PLAYING</span>
+            <strong id="game-player-title">Game</strong>
+            <span class="session-timer" id="session-timer">00:00:00</span>
+        </div>
+        <button class="end-btn" type="button" onclick="killGame()">CLOSE GAME</button>
+    </div>
+    <iframe id="game-frame" title="Game player" sandbox="allow-scripts allow-forms allow-pointer-lock allow-downloads" allow="autoplay; fullscreen; gamepad; picture-in-picture"></iframe>
+    <div class="game-player-note">Some websites block embedded playback. Those titles may not work inside NULLSEC.</div>
 </div>
 
 <script>
@@ -749,6 +814,10 @@ function initBoot() {
         bs.style.opacity = '0';
         setTimeout(() => {
             bs.style.visibility = 'hidden';
+            if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                setNavMode('mouse');
+                return;
+            }
             if(!SafeStorage.local.getItem('navSet')) {
                 document.getElementById('nav-modal').style.display = 'flex';
                 hoverNav('keyboard');
@@ -1374,33 +1443,29 @@ async function runExe(g) {
     popMsg("Launching title...");
     try {
         if(!g || (!g.url && !g.htmlContent)) throw new Error("Missing game content");
-        activeWin = window.open("about:blank", "_blank");
-        if(!activeWin) { popMsg("Browser blocked popup.", "error"); return; }
-        activeWin.opener = null;
-        if(g.htmlContent || (g.url && /^data:text\/html/i.test(g.url))) {
-            const doc = activeWin.document;
-            doc.title = String(g.name || "Game");
-            const frame = doc.createElement("iframe");
-            frame.title = String(g.name || "Game");
-            frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-downloads");
-            frame.allow = "autoplay; fullscreen; gamepad";
-            frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
-            if(g.htmlContent) frame.srcdoc = g.htmlContent;
-            else frame.src = g.url;
-            doc.body.style.cssText = "margin:0;background:#000";
-            doc.body.appendChild(frame);
+        const frame = document.getElementById('game-frame');
+        const player = document.getElementById('session-overlay');
+        if(!frame || !player) throw new Error("In-app player is unavailable");
+        const title = document.getElementById('game-player-title');
+        if(title) title.textContent = String(g.name || "Game");
+        frame.removeAttribute('src');
+        frame.srcdoc = "";
+        if(g.htmlContent) {
+            frame.srcdoc = String(g.htmlContent);
         } else {
             const target = new URL(g.url, window.location.href);
-            if(target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Only HTTP and HTTPS game links are allowed");
-            activeWin.location.replace(target.href);
+            if(target.protocol !== "https:" && target.protocol !== "http:" && !(target.protocol === "data:" && /^data:text\/html/i.test(target.href))) {
+                throw new Error("Only HTTP, HTTPS, or HTML game content is allowed");
+            }
+            frame.src = target.href;
         }
-        document.getElementById('session-overlay').style.display = 'flex';
+        player.style.display = 'flex';
         startT = Date.now();
         tickTime();
+        clearInterval(tInterval);
         tInterval = setInterval(tickTime, 1000);
     } catch(err) {
         console.error(err);
-        if(activeWin) { activeWin.close(); activeWin = null; }
         popMsg("Could not launch this title: " + err.message, "error");
     }
 }
@@ -1413,31 +1478,45 @@ function tickTime() {
 }
 
 function killGame() {
-    if(activeWin) activeWin.close();
-    activeWin = null;
+    const frame = document.getElementById('game-frame');
+    if(frame) {
+        frame.src = 'about:blank';
+        frame.srcdoc = '';
+    }
     clearInterval(tInterval);
     startT = null;
-    document.getElementById('session-overlay').style.display = 'none';
+    const player = document.getElementById('session-overlay');
+    if(player) player.style.display = 'none';
 }
 
 document.getElementById('file-input').addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if (f) {
-        const n = prompt("Enter Game Title:", f.name.split('.')[0]);
-        if(!n) return;
-        const r = new FileReader();
-        r.onload = (evt) => {
+    const input = e.target;
+    const f = input.files && input.files[0];
+    if(!f) { input.value = ''; return; }
+    if(!/\.html?$/i.test(f.name) && f.type !== 'text/html') {
+        popMsg("Choose an HTML game file", "error");
+        input.value = '';
+        return;
+    }
+    const n = prompt("Enter Game Title:", f.name.replace(/\.html?$/i, '').replace(/[-_]/g, ' '));
+    if(!n) { input.value = ''; return; }
+    const r = new FileReader();
+    r.onload = (evt) => {
+        try {
             customData.push({
-                id: 'c_' + Date.now(), name: n, desc: "Sideloaded Title",
-                img: "", htmlContent: evt.target.result, price: 'Free', featured: false
+                id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+                name: n, desc: "Sideloaded Title",
+                img: "", htmlContent: String(evt.target.result || ''), price: 'Free', featured: false
             });
             saveState();
-            popMsg("Title Installed!");
+            popMsg("Title installed to your Library");
             renderCards();
-            document.getElementById('file-input').value = '';
-        };
-        r.readAsText(f);
-    }
+        } catch(err) {
+            popMsg("Could not install this file: " + err.message, "error");
+        } finally { input.value = ''; }
+    };
+    r.onerror = () => { popMsg("Could not read that file", "error"); input.value = ''; };
+    r.readAsText(f);
 });
 
 function popMsg(txt, type="info") {
@@ -1594,26 +1673,48 @@ function exportLibrary() {
 }
 
 document.getElementById('import-file-input').addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if(!f) return;
+    const input = e.target;
+    const f = input.files && input.files[0];
+    if(!f) { input.value = ''; return; }
     const r = new FileReader();
-    r.onload = (evt) => {
+    r.onload = async (evt) => {
         try {
             const data = JSON.parse(evt.target.result);
-            if(data.purchased) purchasedIds = [...new Set([...purchasedIds, ...data.purchased])];
-            if(data.home) homeIds = [...new Set([...homeIds, ...data.home])];
-            if(data.custom) customData = [...customData, ...data.custom];
-            if(data.sources) customSources = [...customSources, ...data.sources.filter(s => !customSources.some(c => c.url === s.url || c.id === s.id))];
+            if(!data || typeof data !== 'object' || Array.isArray(data) || data.version !== 1 ||
+               !['purchased','home','custom','sources'].some(k => Array.isArray(data[k]))) {
+                throw new Error('Unsupported backup format');
+            }
+            if(Array.isArray(data.purchased)) purchasedIds = [...new Set([...purchasedIds, ...data.purchased.filter(x => typeof x === 'string')])];
+            if(Array.isArray(data.home)) homeIds = [...new Set([...homeIds, ...data.home.filter(x => typeof x === 'string')])];
+            if(Array.isArray(data.custom)) {
+                const known = new Set(customData.map(x => x && x.id).filter(Boolean));
+                data.custom.forEach(item => {
+                    if(item && typeof item === 'object' && typeof item.name === 'string' &&
+                       (typeof item.htmlContent === 'string' || typeof item.url === 'string') &&
+                       (!item.id || !known.has(item.id))) {
+                        customData.push(item);
+                        if(item.id) known.add(item.id);
+                    }
+                });
+            }
+            if(Array.isArray(data.sources)) {
+                data.sources.forEach(source => {
+                    if(source && typeof source === 'object' && typeof source.name === 'string' &&
+                       !customSources.some(existing => existing.id === source.id || (source.url && existing.url === source.url))) {
+                        customSources.push(source);
+                    }
+                });
+            }
             saveState();
-            popMsg("Library imported!");
+            popMsg("Library imported successfully");
             renderCards();
             refreshSourcesView();
-            loadCustomSources();
+            await loadCustomSources();
         } catch(err) {
-            popMsg("Invalid backup file", "error");
-        }
-        e.target.value = '';
+            popMsg("Invalid or unsupported backup file", "error");
+        } finally { input.value = ''; }
     };
+    r.onerror = () => { popMsg("Could not read that backup", "error"); input.value = ''; };
     r.readAsText(f);
 });
 
