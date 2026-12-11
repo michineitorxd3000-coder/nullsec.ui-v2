@@ -245,7 +245,7 @@ function renderUI() {
 
     for(var id in APPS) {
         if(APPS[id].pinned) {
-            dHTML += '<div class="dock-item" data-id="'+id+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
+            dHTML += '<div class="dock-item" data-id="'+id+'" onpointerdown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
             pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
         }
     }
@@ -313,6 +313,14 @@ function skipBootSequence() {
     var layer=document.getElementById('boot-layer');
     if(layer){layer.style.opacity='0';var lock=document.getElementById('lock-screen');if(lock)lock.classList.add('active');setTimeout(function(){layer.style.display='none';},600);updateClock();}
 }
+var bootHoldTimer=null;
+document.addEventListener('pointerdown',function(e){
+    var layer=document.getElementById('boot-layer');
+    if(!isMobile||!bootActive||!layer||!layer.classList.contains('boot-running'))return;
+    clearTimeout(bootHoldTimer);bootHoldTimer=setTimeout(skipBootSequence,2000);
+});
+['pointerup','pointercancel','pointerleave'].forEach(function(type){document.addEventListener(type,function(){clearTimeout(bootHoldTimer);bootHoldTimer=null;});});
+
 
 function showNotification(title,msg) {
     var c=document.getElementById('toast-container');if(!c)return;
@@ -481,7 +489,7 @@ function openWindow(id) {
         win.style.zIndex = ++highestZ;
 
         var iframeStr = dat.internal ? '<iframe id="frame-' + id + '"></iframe>' : '<iframe id="frame-' + id + '" src="' + dat.path + '"></iframe>';
-        win.innerHTML = '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
+        win.innerHTML = '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
         layer.appendChild(win);
 
         if(dat.internal && id === 'settings') {
@@ -848,8 +856,8 @@ var DragSystem = {
     pImg: document.getElementById('proxy-img'), badge: document.getElementById('folder-badge'),
 
     init: function() {
-        window.addEventListener('mousemove', function(e) { DragSystem.move(e); });
-        window.addEventListener('mouseup', function(e) { DragSystem.end(e); });
+        window.addEventListener('pointermove', function(e) { DragSystem.move(e); });
+        window.addEventListener('pointerup', function(e) { DragSystem.end(e); });
     },
 
     start: function(e, el, type, id) {
@@ -1281,7 +1289,7 @@ function openTerminal() {
     win.style.zIndex = ++highestZ;
 
     win.innerHTML =
-        '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'terminal\')">' +
+        '<div class="win-header" onpointerdown="DragSystem.startWinDrag(event, \'terminal\')">' +
             '<div class="win-title">TERMINAL</div>' +
             '<div class="win-controls">' +
                 '<div class="win-btn btn-min" onclick="minimizeWindow(\'terminal\')"></div>' +
@@ -1797,11 +1805,22 @@ function launchGameByTitle(query) {
 function runExe(game) {
     if(!game || !game.url) { printTerm("Game has no URL", "warn"); return; }
     try {
-        var w = window.open('about:blank', '_blank');
+        var target;
+        try { target = new URL(game.url, window.location.href); } catch(e) { throw new Error('Invalid game URL'); }
+        if(target.protocol !== 'https:' && target.protocol !== 'http:') throw new Error('Only HTTP and HTTPS game links are allowed');
+        var w = window.open('', '_blank', 'noopener');
         if(!w) { printTerm('Browser blocked the popup. Allow popups for this page.', 'warn'); return; }
-        w.document.open();
-        w.document.write('<html><head><title>' + (game.name || 'Game') + '</title></head><body style="margin:0;background:#000"><iframe src="' + game.url + '" style="border:0;width:100vw;height:100vh" allow="autoplay; fullscreen; gamepad; microphone; camera"></iframe></body></html>');
-        w.document.close();
+        var doc = w.document;
+        doc.title = String(game.name || 'Game');
+        doc.documentElement.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+        doc.body.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+        var frame = doc.createElement('iframe');
+        frame.src = target.href;
+        frame.title = String(game.name || 'Game');
+        frame.allow = 'autoplay; fullscreen; gamepad';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
+        doc.body.appendChild(frame);
         printTerm('Game opened in new tab.', 'dim');
     } catch(e) {
         printTerm('Launch error: ' + e.message, 'warn');
