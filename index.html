@@ -2,15 +2,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="nullsec-build" content="20261210-mobile-18">
+  <meta name="nullsec-build" content="20261210-mobile-19">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>nullsec V2</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261210-mobile-18">
-  <link rel="stylesheet" href="terminal.css?v=20261210-mobile-18">
+  <link rel="stylesheet" href="style.css?v=20261210-mobile-19">
+  <link rel="stylesheet" href="terminal.css?v=20261210-mobile-19">
 </head>
 
 <body id="desktop-area" role="application">
@@ -60,6 +60,22 @@
   <div class="hud-day" id="lbl-day">FRIDAY</div>
 </header>
 
+</header>
+
+<main id="home-launcher" aria-label="NULLSEC Home">
+  <div class="home-brand">
+    <div class="home-brand-name">nullsec</div>
+    <div class="home-brand-sub">PERSONAL WORKSPACE</div>
+  </div>
+  <label class="home-search-wrap" for="home-app-search">
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <input id="home-app-search" type="search" placeholder="Search apps..." autocomplete="off" oninput="filterHomeApps(this.value)" aria-label="Search applications">
+  </label>
+  <div id="home-app-grid" class="home-app-grid"></div>
+  <div id="home-app-empty" class="home-app-empty" hidden>No apps match that search.</div>
+</main>
+
+
 <aside id="right-sidebar" aria-label="Quick Access Widget">
   <section class="sidebar__section">
     <h3 class="sidebar__title">Jump Back In!</h3>
@@ -103,48 +119,6 @@
 
 <nav id="dock-container" aria-label="System Taskbar"></nav>
 <section id="windows-layer" aria-live="assertive"></section>
-
-<aside id="start-menu" class="os-menu" aria-label="Start Menu">
-  <div class="start-search-bar">
-    <i class="fas fa-search search-icon" aria-hidden="true"></i>
-    <input type="text" id="start-search-input" placeholder="Search..." aria-label="Search">
-  </div>
-  <header class="pinned-header">
-    <h3>Pinned</h3>
-  </header>
-  <div class="pinned-grid" id="pinned-grid"></div>
-  <footer class="start-footer">
-    <i class="fas fa-power-off power-btn" role="button" tabindex="0" onclick="location.reload()" aria-label="Restart OS"></i>
-  </footer>
-</aside>
-
-<dialog id="app-drawer" aria-label="All Applications" onclick="if(event.target.id==='app-drawer')toggleAppDrawer()">
-  <div class="drawer-search-wrap">
-    <i class="fas fa-search search-icon" aria-hidden="true"></i>
-    <input type="text" class="drawer-search-input" placeholder="Search apps..." onkeyup="filterDrawer(this.value)">
-  </div>
-  <div class="drawer-grid" id="drawer-grid"></div>
-</dialog>
-
-<menu id="app-context-menu" class="os-context-menu" role="menu"></menu>
-
-<menu id="drawer-ctx-menu" class="os-context-menu" role="menu">
-    <li class="ctx-item" id="ctx-pin-app" role="menuitem" tabindex="0"><i class="fas fa-thumbtack fa-fw" aria-hidden="true"></i> Pin to Taskbar</li>
-</menu>
-
-<menu id="dock-ctx-menu" class="os-context-menu" role="menu">
-    <li class="ctx-item" id="ctx-unpin-app" role="menuitem" tabindex="0"><i class="fas fa-unlink fa-fw" aria-hidden="true"></i> Unpin from Taskbar</li>
-</menu>
-
-<menu id="desktop-context-menu" class="os-context-menu" role="menu">
-  <li class="ctx-separator" role="separator"></li>
-  <li class="ctx-row" role="none">
-    <button class="ctx-btn" onclick="toggleDesktopSize(true)" title="Large Icons (Hide Names)"><i class="fas fa-expand-arrows-alt"></i></button>
-    <button class="ctx-btn" onclick="toggleDesktopSize(false)" title="Default Size"><i class="fas fa-compress-arrows-alt"></i></button>
-  </li>
-  <li class="ctx-separator" role="separator"></li>
-  <li class="ctx-item" role="menuitem" tabindex="0" onclick="location.reload()"><i class="fas fa-sync fa-fw"></i> Refresh System</li>
-</menu>
 
 <div id="toast-container" aria-live="polite"></div>
 
@@ -278,8 +252,8 @@
   </div>
 </template>
 
-<script src="lang.js?v=20261210-mobile-18"></script>
-<script src="facebg.js?v=20261210-mobile-18"></script>
-<script src="script.js?v=20261210-mobile-18"></script>
+<script src="lang.js?v=20261210-mobile-19"></script>
+<script src="facebg.js?v=20261210-mobile-19"></script>
+<script src="script.js?v=20261210-mobile-19"></script>
 </body>
 </html>
