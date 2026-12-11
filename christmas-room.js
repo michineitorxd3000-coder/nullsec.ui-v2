@@ -116,7 +116,7 @@
     }
     for(var sidx=0;sidx<NSNOW;sidx++){
       var sp=snow[sidx],sv=project(sp[0],sp[1],sp[2],angle),sx=sv[0]|0,sy=sv[1]|0,vv=(255*Math.max(.5,Math.min(1,.5+.5*(sv[2]+2.2)/4.4)))|0;
-      for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++){var ax=sx+dx,ay=sy+dy;if(ax>=0&&ax<W&&ay>=0&&ay<H){var ox=Math.floor(ax/d),oy=Math.floor(ay/d);if(ox<ow&&oy<oh){var ix=(oy*ow+ox)*4;data[ix]=data[ix+1]=data[ix+2]=vv;}}}
+      for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++){var ax=sx+dx,ay=sy+dy;if(ax>=0&&ax<W&&ay>=0&&ay<H){var ox=ax,oy=ay;if(ox<ow&&oy<oh){var ix=(oy*ow+ox)*4;data[ix]=data[ix+1]=data[ix+2]=vv;}}}
     }
     imageCtx.putImageData(image,0,0);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas._off,0,0,canvas.width,canvas.height);
