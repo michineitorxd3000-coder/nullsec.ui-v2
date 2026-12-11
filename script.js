@@ -130,6 +130,7 @@ function resizeMatrix() {
     matrixCols = Math.floor(matrixCanvas.width / matrixFontSize);
     matrixDrops = [];
     matrixDeflectX=[];matrixDeflectVX=[];matrixSpeedBoost=[];
+    matrixFrameChars.length=matrixFrameX.length=matrixFrameY.length=matrixCols;
     for(var i = 0; i < matrixCols; i++){matrixDrops[i] = Math.random() * -100;matrixDeflectX[i]=0;matrixDeflectVX[i]=0;matrixSpeedBoost[i]=0;}
 }
 
