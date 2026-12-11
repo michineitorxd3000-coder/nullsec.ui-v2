@@ -154,9 +154,6 @@ try { sysConfig = JSON.parse(SafeStorage.local.getItem('cine_sys_config')) || {}
 if(sysConfig.optBg === undefined) sysConfig.optBg = false;
 if(sysConfig.bootMode === undefined) sysConfig.bootMode = 'full';
 if(sysConfig.idleLock === undefined) sysConfig.idleLock = false;
-if(sysConfig.redirectConfirm === undefined) sysConfig.redirectConfirm = false;
-if(!sysConfig.panicKey) sysConfig.panicKey = '`';
-if(!sysConfig.cloak) sysConfig.cloak = 'none';
 if(sysConfig.termVolume === undefined) sysConfig.termVolume = 100;
 if(sysConfig.termBrightness === undefined) sysConfig.termBrightness = 100;
 
@@ -164,38 +161,6 @@ window.updateSysSetting = function(key, value) {
     sysConfig[key] = value;
     SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
 };
-
-var cloaks = {
-    none: {title: "nullsec", icon: ""},
-    google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
-    drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
-    canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
-    classroom: {title: "Classes", icon: "https://ssl.gstatic.com/classroom/favicon.png"}
-};
-
-window.updateCloak = function(key) {
-    sysConfig.cloak = key;
-    SafeStorage.local.setItem('cine_sys_config', JSON.stringify(sysConfig));
-    applyCloak();
-};
-
-function applyCloak() {
-    var k = sysConfig.cloak || 'none';
-    var sel = cloaks[k];
-    var icons = document.querySelectorAll("link[rel*='icon']");
-    for(var i=0; i<icons.length; i++) icons[i].remove();
-    if(sel && k !== 'none') {
-        document.title = sel.title;
-        var n = document.createElement('link');
-        n.type = 'image/x-icon';
-        n.rel = 'shortcut icon';
-        n.href = sel.icon;
-        document.getElementsByTagName('head')[0].appendChild(n);
-    } else {
-        document.title = "nullsec";
-    }
-}
-setInterval(applyCloak, 2000);
 
 var isDesktopActive = false;
 var bootActive = true;
@@ -213,16 +178,7 @@ async function loadDynamicResources() {
     applyBrightness();
 }
 
-window.onbeforeunload = function(e) {
-    if(sysConfig.redirectConfirm) {
-        var msg = "Are you sure you want to leave? This helps block GoGuardian redirects.";
-        e.returnValue = msg;
-        return msg;
-    }
-};
-
 document.addEventListener("DOMContentLoaded", function() {
-    applyCloak();
     loadDynamicResources();
     var bootLayer = document.getElementById('boot-layer');
     if (sysConfig.bootMode === 'lock') {
@@ -293,9 +249,6 @@ document.addEventListener('keydown', function(e) {
         enterCount++;
         if(enterCount >= 2) skipBootSequence();
         setTimeout(function(){ enterCount = 0; }, 500);
-    }
-    if(e.key && sysConfig.panicKey && e.key.toLowerCase() === sysConfig.panicKey.toLowerCase()) {
-        window.location.href = "https://google.com";
     }
 });
 
@@ -554,31 +507,14 @@ function openWindow(id) {
                         <div class="setting-text"><b>Idle Lock Screen</b><small>Locks system when away for 3 minutes</small></div>
                         <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
                     </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Redirect Confirmation</b><small>Helps Protect Against GoGuardian tracking!</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-redir" onchange="window.parent.updateSysSetting('redirectConfirm',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
-                        <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (nullsec)</option>
-                            <option value="google">Google</option>
-                            <option value="drive">Google Drive</option>
-                            <option value="canvas">Canvas</option>
-                        </select>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Panic Key</b><small>Instant site redirection shortcut</small></div>
-                        <input type="text" id="panic-input" maxlength="1" style="width:40px; text-align:center; font-weight:bold; font-size:16px;" onkeyup="window.parent.updateSysSetting('panicKey',this.value)">
-                    </div>
+                    
+                    
+                    
                     <script>
                         var prefs = window.parent.sysConfig;
                         document.getElementById('chk-bg').checked = prefs.optBg;
                         document.getElementById('boot-mode-select').value = prefs.bootMode || 'full';
                         document.getElementById('chk-idle').checked = prefs.idleLock;
-                        document.getElementById('chk-redir').checked = prefs.redirectConfirm;
-                        document.getElementById('cloak-select').value = prefs.cloak;
-                        document.getElementById('panic-input').value = prefs.panicKey;
 
                         (function() {
                             var sel = document.getElementById('lang-select');
