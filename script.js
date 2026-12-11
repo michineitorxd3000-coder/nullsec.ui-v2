@@ -97,87 +97,77 @@ window.toggleFaceBg = function(on) {
    MATRIX RAIN
    ============================================================ */
 var matrixCanvas, matrixCtx, matrixCols, matrixDrops, matrixFontSize = 16, matrixChars = [];
-var matrixDropX=[],matrixDropVX=[],matrixDropVY=[],matrixBaseX=[],matrixBaseSpeed=[];
-var matrixRunning=false,matrixPointer={x:-10000,y:-10000,active:false};
-function initMatrixRain(){
-    matrixCanvas=document.getElementById('matrix-rain');
-    if(!matrixCanvas)return;
-    matrixCtx=matrixCanvas.getContext('2d');
-    var chars="アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    matrixChars=chars.split('');
+var matrixRunning = false;
+var matrixPointer={x:-10000,y:-10000,active:false};
+var matrixDeflectX=[],matrixDeflectVX=[],matrixSpeedBoost=[];
+function initMatrixRain() {
+    matrixCanvas = document.getElementById('matrix-rain');
+    if(!matrixCanvas) return;
+    matrixCtx = matrixCanvas.getContext('2d');
+    var chars = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    matrixChars = chars.split('');
     resizeMatrix();
-    window.addEventListener('resize',resizeMatrix);
+    window.addEventListener('resize', resizeMatrix);
     window.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen'){matrixPointer.x=e.clientX;matrixPointer.y=e.clientY;matrixPointer.active=true;}});
     window.addEventListener('pointerleave',function(){matrixPointer.active=false;});
-    matrixRunning=true;
+    matrixRunning = true;
     requestAnimationFrame(drawMatrix);
 }
-function resizeMatrix(){
-    if(!matrixCanvas)return;
-    var dpr=Math.min(window.devicePixelRatio||1,1.25);
-    matrixCanvas.width=Math.floor(window.innerWidth*dpr);
-    matrixCanvas.height=Math.floor(window.innerHeight*dpr);
-    matrixCanvas.style.width=window.innerWidth+'px';
-    matrixCanvas.style.height=window.innerHeight+'px';
-    matrixCtx.setTransform(dpr,0,0,dpr,0,0);
-    matrixCols=Math.floor(window.innerWidth/matrixFontSize);
-    matrixDrops=[];matrixDropX=[];matrixDropVX=[];matrixDropVY=[];matrixBaseX=[];matrixBaseSpeed=[];
-    for(var i=0;i<matrixCols;i++){
-        var x=i*matrixFontSize;
-        matrixBaseX[i]=x;matrixDropX[i]=x;matrixDrops[i]=Math.random()*-window.innerHeight;
-        matrixDropVX[i]=0;matrixDropVY[i]=9.6;matrixBaseSpeed[i]=9.6+Math.random()*1.8;
-    }
+
+function resizeMatrix() {
+    if(!matrixCanvas) return;
+    matrixCanvas.width = window.innerWidth;
+    matrixCanvas.height = window.innerHeight;
+    matrixCols = Math.floor(matrixCanvas.width / matrixFontSize);
+    matrixDrops = [];
+    matrixDeflectX=[];matrixDeflectVX=[];matrixSpeedBoost=[];
+    for(var i = 0; i < matrixCols; i++){matrixDrops[i] = Math.random() * -100;matrixDeflectX[i]=0;matrixDeflectVX[i]=0;matrixSpeedBoost[i]=0;}
 }
-function drawMatrix(){
-    if(!matrixRunning)return;
-    if(sysConfig&&sysConfig.optBg){matrixCtx.clearRect(0,0,window.innerWidth,window.innerHeight);requestAnimationFrame(drawMatrix);return;}
+
+function drawMatrix() {
+    if(!matrixRunning) return;
+    if(sysConfig && sysConfig.optBg) {
+        matrixCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        requestAnimationFrame(drawMatrix);
+        return;
+    }
     var interactive=!!(sysConfig&&sysConfig.interactiveBg);
-    matrixCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    matrixCtx.font=matrixFontSize+"px 'JetBrains Mono', monospace";
-    matrixCtx.textBaseline="top";
-    var radius=52,tailLength=5;
-    for(var i=0;i<matrixDrops.length;i++){
-        var x=matrixDropX[i],y=matrixDrops[i],dx=x-matrixPointer.x,dy=y-matrixPointer.y;
-        if(interactive&&matrixPointer.active&&Math.abs(dx)<radius&&Math.abs(dy)<radius&&matrixDropVY[i]>=matrixBaseSpeed[i]-0.2&&Math.abs(matrixDropVX[i])<0.25){
-            var dist=Math.sqrt(dx*dx+dy*dy)||1;
-            if(dist<radius){
-                matrixDropVX[i]=(dx===0?(i%2?1:-1):Math.sign(dx))*(4.2+(radius-dist)/radius*2.2);
-                matrixDropVY[i]=-3.2;
+    matrixCtx.fillStyle = "rgba(0, 0, 0, 0.07)";
+    matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    matrixCtx.font = matrixFontSize + "px 'JetBrains Mono', monospace";
+    matrixCtx.textBaseline = "top";
+    for(var i = 0; i < matrixDrops.length; i++) {
+        var char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        var x = i * matrixFontSize + matrixDeflectX[i];
+        var y = matrixDrops[i] * matrixFontSize;
+        if(interactive&&matrixPointer.active&&matrixSpeedBoost[i]===0){
+            var dx=x-matrixPointer.x,dy=y-matrixPointer.y;
+            if(Math.abs(dx)<30&&Math.abs(dy)<30){
+                matrixDeflectVX[i]=(dx===0?(i%2?1:-1):Math.sign(dx))*3.2;
+                matrixSpeedBoost[i]=24;
             }
         }
-        if(matrixDropVY[i]<matrixBaseSpeed[i]||Math.abs(matrixDropVX[i])>0.25){
-            matrixDropX[i]+=matrixDropVX[i];
-            matrixDrops[i]+=matrixDropVY[i];
-            matrixDropVY[i]=Math.min(matrixBaseSpeed[i]+3.5,matrixDropVY[i]+0.78);
-            matrixDropVX[i]*=0.965;
-        }else{
-            matrixDrops[i]+=matrixBaseSpeed[i];
+        if(matrixSpeedBoost[i]>0){
+            matrixDeflectX[i]+=matrixDeflectVX[i];
+            matrixDeflectVX[i]*=0.88;
+            matrixSpeedBoost[i]--;
+        }else if(Math.abs(matrixDeflectX[i])>0.5){
+            matrixDeflectX[i]*=0.88;
+            if(Math.abs(matrixDeflectX[i])<0.5){matrixDeflectX[i]=0;matrixDeflectVX[i]=0;}
         }
-        x=matrixDropX[i];y=matrixDrops[i];
-        for(var t=tailLength;t>=1;t--){
-            var ty=y-t*matrixFontSize;
-            if(ty>-matrixFontSize&&ty<window.innerHeight){
-                matrixCtx.globalAlpha=(tailLength-t+1)/(tailLength+1)*0.72;
-                matrixCtx.fillStyle="#00ff9d";
-                matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,ty);
-            }
-        }
-        matrixCtx.globalAlpha=1;
-        matrixCtx.fillStyle="#c8ffe0";
-        matrixCtx.shadowColor="#00ff9d";
-        matrixCtx.shadowBlur=5;
-        matrixCtx.fillText(matrixChars[Math.floor(Math.random()*matrixChars.length)],x,y);
-        matrixCtx.shadowBlur=0;
-        if(y>window.innerHeight+tailLength*matrixFontSize||x<-80||x>window.innerWidth+80){
-            matrixDropX[i]=matrixBaseX[i];
-            matrixDrops[i]=Math.random()*-160;
-            matrixDropVX[i]=0;
-            matrixDropVY[i]=matrixBaseSpeed[i];
-        }
+        matrixCtx.fillStyle = "#c8ffe0";
+        matrixCtx.shadowColor = "#00ff9d";
+        matrixCtx.shadowBlur = 8;
+        matrixCtx.fillText(char, x, y);
+        matrixCtx.shadowBlur = 0;
+        matrixCtx.fillStyle = "#00ff9d";
+        matrixCtx.fillText(char, x, y - matrixFontSize);
+        if(y > matrixCanvas.height && Math.random() > 0.975){matrixDrops[i] = 0;matrixDeflectX[i]=0;matrixDeflectVX[i]=0;matrixSpeedBoost[i]=0;}
+        matrixDrops[i] += matrixSpeedBoost[i]>0 ? 0.82 : 0.6;
     }
-    matrixCtx.globalAlpha=1;
     requestAnimationFrame(drawMatrix);
 }
+
 /* ============================================================ */
 
 var sysConfig = {};
