@@ -1902,12 +1902,12 @@ function applyBrightness() {
     if(!host||host.dataset.dotLogoReady==='1')return;
     host.dataset.dotLogoReady='1';
     var patterns={
-      N:['10001','11001','10101','10011','10001','10001','10001'],
-      U:['10001','10001','10001','10001','10001','10001','01110'],
-      L:['10000','10000','10000','10000','10000','10000','11111'],
-      S:['01111','10000','10000','01110','00001','00001','11110'],
-      E:['11111','10000','10000','11110','10000','10000','11111'],
-      C:['01111','10000','10000','10000','10000','10000','01111']
+      N:['11011','11111','10111','10111','10111','11111','11011'],
+      U:['11011','11011','11011','11011','11011','11111','01110'],
+      L:['11000','11000','11000','11000','11000','11000','11111'],
+      S:['01111','11111','11000','01110','00011','11111','11110'],
+      E:['11111','11111','11000','11110','11000','11111','11111'],
+      C:['01111','11111','11000','11000','11000','11111','01111']
     };
     var word='NULLSEC',pitch=10,rows=7,letterGap=1;
     var baseWidth=(word.length*5+(word.length-1)*letterGap)*pitch;
@@ -1917,10 +1917,10 @@ function applyBrightness() {
     canvas.setAttribute('role','img');
     canvas.setAttribute('aria-label','NULLSEC');
     canvas.setAttribute('aria-hidden','false');
-    host.textContent='';
-    host.style.width='100%';
-    host.style.minHeight='70px';
-    host.appendChild(canvas);
+    /* Preserve the original title element's dimensions and layout. */
+    host.style.color='transparent';
+    host.style.textShadow='none';
+    document.body.appendChild(canvas);
     var ctx=canvas.getContext('2d');
     if(!ctx)return;
     var dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
@@ -1935,22 +1935,19 @@ function applyBrightness() {
       li++;
     });
     function layout(){
-      var w=window.innerWidth,h=window.innerHeight;
+      var w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
       dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
       canvas.width=Math.round(w*dpr);
       canvas.height=Math.round(h*dpr);
-      canvas.style.width='100vw';
-      canvas.style.height='100dvh';
-      canvas.style.position='fixed';
-      canvas.style.inset='0';
-      canvas.style.maxWidth='none';
-      canvas.style.pointerEvents='none';
-      canvas.style.zIndex='1';
+      canvas.style.width=w+'px';
+      canvas.style.height=h+'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
       var r=host.getBoundingClientRect();
-      scale=Math.min(1,(window.innerWidth*0.90)/baseWidth);
-      originX=(r.left+r.width/2)-(baseWidth*scale/2);
-      originY=(r.top+r.height/2)-(baseHeight*scale/2);
+      /* Fit the dot word to the title's original layout box, with a little breathing room. */
+      scale=Math.min(1,(Math.max(120,r.width-12))/baseWidth,(Math.max(60,r.height-4))/baseHeight);
+      var visualWidth=baseWidth*scale,visualHeight=baseHeight*scale;
+      originX=r.left+(r.width-visualWidth)/2;
+      originY=r.top+(r.height-visualHeight)/2;
       dots.forEach(function(d){
         var ax=originX+d.gx*scale,ay=originY+d.gy*scale;
         if(!d.initialized){d.x=ax;d.y=ay;d.initialized=true;}
@@ -1959,8 +1956,7 @@ function applyBrightness() {
     }
     function pointerMove(e){
       if(e.pointerType==='touch')return;
-      var px=e.clientX,py=e.clientY;
-      var now=performance.now();
+      var px=e.clientX,py=e.clientY,now=performance.now();
       var dt=pointerMove.lastTime?Math.max(8,now-pointerMove.lastTime):16;
       var dx=pointerMove.lastTime?(px-pointerMove.lastX)*(16/dt):0;
       var dy=pointerMove.lastTime?(py-pointerMove.lastY)*(16/dt):0;
@@ -1981,20 +1977,21 @@ function applyBrightness() {
       });
     }
     window.addEventListener('resize',layout,{passive:true});
+    window.addEventListener('scroll',layout,{passive:true});
     document.addEventListener('pointermove',pointerMove,{passive:true});
     layout();
     function draw(){
-      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      var w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
+      ctx.clearRect(0,0,w,h);
       var t=performance.now()*0.001;
       dots.forEach(function(d){
-        /* The spring runs continuously. When the pointer stops, every dot returns home. */
         d.vx+=(d.ax-d.x)*0.075;
         d.vy+=(d.ay-d.y)*0.075;
         d.vx*=0.84;d.vy*=0.84;
         d.x+=d.vx;d.y+=d.vy;
         var bob=reduced?0:Math.sin(t*1.15+d.seed)*0.28;
         ctx.beginPath();
-        ctx.arc(d.x,d.y+bob,2.9*scale,0,Math.PI*2);
+        ctx.arc(d.x,d.y+bob,3.45*scale,0,Math.PI*2);
         ctx.fillStyle='#b7ffd4';
         ctx.shadowColor='#00ff88';
         ctx.shadowBlur=8*scale;
