@@ -611,3 +611,27 @@ details.thought-process summary::before { content: "::"; color: var(--term-accen
  .sfx-panel-genmath{height:min(78dvh,720px);min-height:360px;bottom:112px}
  .sfx-panel-genmath .sfx-embed{min-height:0}
 }
+
+
+/* Adaptive low-FPS fallback: only enabled when the system detects sustained frame drops. */
+body.performance-mode #right-sidebar .sidebar__card,
+body.performance-mode #dock-container,
+body.performance-mode .window,
+body.performance-mode #ciri-backdrop,
+body.performance-mode .os-menu,
+body.performance-mode .sfx-panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+body.performance-mode .desktop-app,
+body.performance-mode .dock-item,
+body.performance-mode .home-app-tile,
+body.performance-mode .sidebar__card {
+    transition-duration: .12s !important;
+}
+body.performance-mode .desktop-app:hover .d-icon,
+body.performance-mode .f-app:hover,
+body.performance-mode .drawer-item:hover {
+    filter: none !important;
+}
