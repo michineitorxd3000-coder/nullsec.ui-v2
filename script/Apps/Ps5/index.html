@@ -1578,20 +1578,20 @@ function togglePasteArea() {
 function normalizeGameHTML(input) {
     let source = String(input || '').trim();
     // Remove Markdown fences and transport-level escaping commonly introduced when HTML is pasted into chat.
-    source = source.replace(/^\\?`\\?`\\?`(?:html|htm|javascript|js)?\\s*/i, '').replace(/\\s*\\?`\\?`\\?`$/, '');
-    source = source.replace(/\\\\\\r?\\n/g, '');
-    source = source.replace(/\\\\([<>])/g, '$1').replace(/\\\\([.:/()[\\]{}])/g, '$1');
+    source = source.replace(/^\\?\x60{3}(?:html|htm|javascript|js)?\s*/i, '').replace(/\s*\\?\x60{3}$/, '');
+    source = source.replace(/\\\r?\n/g, '');
+    source = source.replace(/\\(?=[^\w\s])/g, '');
     source = source.replace(/&#x20;|&#32;/gi, ' ');
-    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\\b/i.test(source);
-    const looksEncoded = !hasHTML && /&lt;\\s*(?:!doctype|html|head|body|canvas|script|main|div)\\b/i.test(source);
+    const hasHTML = /<(?:!doctype|html|head|body|canvas|script|main|div|section)\b/i.test(source);
+    const looksEncoded = !hasHTML && /&lt;\s*(?:!doctype|html|head|body|canvas|script|main|div)\b/i.test(source);
     if(looksEncoded) {
         const decoder = document.createElement('textarea');
         decoder.innerHTML = source;
         source = decoder.value;
     }
-    if(!/<html\\b/i.test(source) && !/<(?:!doctype|head|body)\\b/i.test(source)) {
-        if(/(?:document\\.|window\\.|function\\s+|=>|const\\s+|let\\s+|var\\s+|class\\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
-            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script></body></html>';
+    if(!/<html\b/i.test(source) && !/<(?:!doctype|head|body)\b/i.test(source)) {
+        if(/(?:document\.|window\.|function\s+|=>|const\s+|let\s+|var\s+|class\s+)/.test(source) && !/<[a-z][^>]*>/i.test(source)) {
+            source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta charset="utf-8"><title>Game</title></head><body style="margin:0;background:#000"><script>' + source.replace(/<\/script/gi, '<\\/script') + '<\/script></body></html>';
         } else {
             source = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"></head><body>' + source + '</body></html>';
         }
