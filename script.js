@@ -1804,25 +1804,25 @@ function launchGameByTitle(query) {
 function runExe(game) {
     if(!game || !game.url) { printTerm("Game has no URL", "warn"); return; }
     try {
-        var target;
-        try { target = new URL(game.url, window.location.href); } catch(e) { throw new Error('Invalid game URL'); }
+        var target = new URL(game.url, window.location.href);
         var inlineHtml = target.protocol === 'data:' && target.href.toLowerCase().startsWith('data:text/html');
         if(target.protocol !== 'https:' && target.protocol !== 'http:' && !inlineHtml) throw new Error('Only HTTP, HTTPS, or inline HTML game links are allowed');
-        var w = window.open('', '_blank');
+        var w = window.open(inlineHtml ? 'about:blank' : target.href, '_blank');
         if(!w) { printTerm('Browser blocked the popup. Allow popups for this page.', 'warn'); return; }
         w.opener = null;
-        var doc = w.document;
-        doc.title = String(game.name || 'Game');
-        doc.documentElement.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
-        doc.body.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
-        var frame = doc.createElement('iframe');
-        frame.src = target.href;
-        frame.title = String(game.name || 'Game');
-        frame.allow = 'autoplay; fullscreen; gamepad';
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        if(inlineHtml) frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads');
-        frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
-        doc.body.appendChild(frame);
+        if(inlineHtml) {
+            var doc = w.document;
+            doc.title = String(game.name || 'Game');
+            doc.documentElement.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+            doc.body.style.cssText = 'margin:0;width:100%;height:100%;background:#000';
+            var frame = doc.createElement('iframe');
+            frame.src = target.href;
+            frame.title = String(game.name || 'Game');
+            frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-pointer-lock allow-downloads');
+            frame.allow = 'autoplay; fullscreen; gamepad';
+            frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
+            doc.body.appendChild(frame);
+        }
         printTerm('Game opened in new tab.', 'dim');
     } catch(e) {
         printTerm('Launch error: ' + e.message, 'warn');
