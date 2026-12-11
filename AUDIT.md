@@ -41,6 +41,8 @@
 
 ### Security and compatibility
 - Hardened notification rendering to use DOM text nodes instead of interpolating notification text into HTML.
+- Escaped remote music metadata and playlist labels, restricted artwork URLs to HTTPS, validated persisted playlist data, and handled storage write failures.
+- Escaped imported game catalog metadata, restricted artwork URLs to HTTPS or image data URLs, and sandboxed locally imported HTML games.
 - Hardened the main game launcher to allow only HTTP(S) URLs or inline HTML data URLs; inline HTML runs in a sandboxed iframe.
 - Hardened the game-library launcher: remote games open as top-level URLs, while imported HTML is isolated in a sandboxed iframe.
 - Tightened Electron BrowserWindow settings: context isolation, disabled Node integration, sandboxing, web security, and a smaller minimum window size.
@@ -52,6 +54,9 @@
 - Static scans of the active core files found no remaining A-90, `NullsecAuth`, `auth.js`, boot-video, or old stealth-setting references.
 - Confirmed the A-90 module, auth module, boot MP4 assets, old app wrappers, and named backup/checkpoint files are absent from the preview branch tree.
 - Confirmed the GitHub connector accepted the file writes and subsequent reads.
+- Parsed the main JavaScript files and inline scripts in the game library, Ciri, Spotify, and Web Launcher without syntax errors.
+- Checked CSS brace balance and verified all local app paths and local script references resolve in the preview branch tree.
+- Scanned key source files for common hard-coded API-key/token patterns; no matches were found.
 
 ## Not yet verified — do not treat as release-ready
 
