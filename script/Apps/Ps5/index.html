@@ -1799,6 +1799,8 @@ async function runExe(g) {
         const title = document.getElementById('game-player-title');
         if(title) title.textContent = String(g.name || "Game");
         activeGame=g;
+        activeCheckpointSlot=1;
+        renderCheckpointSlots();
         checkpointRequested=false;
         frame.removeAttribute('src');
         frame.removeAttribute('srcdoc');
@@ -2229,8 +2231,7 @@ function collectLibrarySaveStates() {
     const ids = new Set([...(Array.isArray(purchasedIds) ? purchasedIds : []), ...customData.map(g => g && g.id).filter(Boolean)]);
     const output = {};
     ids.forEach(id => {
-        const game = getAll().find(g => g && String(g.id) === String(id));
-        if(!game) return;
+        const game = getAll().find(g => g && String(g.id) === String(id)) || {id:String(id),name:String(id)};
         const slots = readGameSlots(game);
         if(Object.keys(slots).length) output[String(id)] = slots;
     });
