@@ -661,8 +661,12 @@
             <select id="checkpoint-slot" class="checkpoint-slot-select" aria-label="Save slot" onchange="setCheckpointSlot(this.value)">
                 <option value="1">SLOT 01 · EMPTY</option><option value="2">SLOT 02 · EMPTY</option><option value="3">SLOT 03 · EMPTY</option><option value="4">SLOT 04 · EMPTY</option><option value="5">SLOT 05 · EMPTY</option><option value="6">SLOT 06 · EMPTY</option><option value="7">SLOT 07 · EMPTY</option><option value="8">SLOT 08 · EMPTY</option><option value="9">SLOT 09 · EMPTY</option><option value="10">SLOT 10 · EMPTY</option>
             </select>
+            <select id="checkpoint-generation" class="checkpoint-slot-select" aria-label="Save generation" onchange="setCheckpointGeneration(this.value)">
+                <option value="current">LATEST SAVE</option><option value="previous">PREVIOUS SAVE</option>
+            </select>
             <button class="checkpoint-btn" type="button" onclick="saveCurrentCheckpoint()">SAVE</button>
             <button class="checkpoint-btn" type="button" onclick="reloadCheckpoint()">LOAD</button>
+            <button class="checkpoint-btn" type="button" onclick="deleteLastCheckpoint()">DELETE LAST SAVE</button>
             <button class="end-btn" type="button" onclick="killGame()">CLOSE GAME</button>
         </div>
     </div>
@@ -814,20 +818,31 @@ function readGameSlots(game) {
         var raw = SafeStorage.local.getItem(checkpointKey(game));
         if(raw) {
             var parsed = JSON.parse(raw);
-            if(parsed && parsed.version === 2 && parsed.slots && typeof parsed.slots === 'object') return parsed.slots;
+            if(parsed && parsed.version === 2 && parsed.slots && typeof parsed.slots === 'object') {
+                Object.keys(parsed.slots).forEach(function(key) {
+                    var entry=parsed.slots[key];
+                    if(entry && Object.prototype.hasOwnProperty.call(entry,'state') && !entry.current) {
+                        parsed.slots[key]={current:entry,previous:null};
+                    }
+                });
+                return parsed.slots;
+            }
         }
         var legacy = JSON.parse(SafeStorage.local.getItem(legacyCheckpointKey(game)) || 'null');
         if(legacy && legacy.state !== undefined) {
-            var migrated = {'1': legacy};
+            var migrated = {'1': {current:legacy,previous:null}};
             SafeStorage.local.setItem(checkpointKey(game), JSON.stringify({version:2,gameId:String(game.id),slots:migrated}));
             return migrated;
         }
     } catch(e) { console.warn('Could not read save slots:', e); }
     return {};
 }
-function readGameCheckpoint(game, slot) {
+function readGameCheckpoint(game, slot, generation) {
     var slots = readGameSlots(game);
-    return slots[String(Math.max(1,Math.min(MAX_CHECKPOINT_SLOTS,Number(slot)||1)))] || null;
+    var entry=slots[String(Math.max(1,Math.min(MAX_CHECKPOINT_SLOTS,Number(slot)||1)))] || null;
+    if(entry && Object.prototype.hasOwnProperty.call(entry,'state')) entry={current:entry,previous:null};
+    if(!entry) return null;
+    return generation==='previous' ? (entry.previous || null) : (entry.current || null);
 }
 function writeGameCheckpoint(game, state, slot) {
     try {
@@ -836,14 +851,13 @@ function writeGameCheckpoint(game, state, slot) {
         if(typeof serialized !== 'string' || serialized.length > 1500000) throw new Error('Save state exceeds 1.5 MB');
         var slots = readGameSlots(game);
         var index = Math.max(1,Math.min(MAX_CHECKPOINT_SLOTS,Number(slot)||1));
-        slots[String(index)] = {
-            version:1,
-            gameId:String(game.id),
-            gameName:String(game.name || 'Game'),
-            slot:index,
-            savedAt:new Date().toISOString(),
-            state:JSON.parse(serialized)
+        var existing=slots[String(index)] || {};
+        if(existing && Object.prototype.hasOwnProperty.call(existing,'state')) existing={current:existing,previous:null};
+        var next={
+            version:1,gameId:String(game.id),gameName:String(game.name || 'Game'),
+            slot:index,savedAt:new Date().toISOString(),state:JSON.parse(serialized)
         };
+        slots[String(index)] = {current:next,previous:existing.current || null};
         SafeStorage.local.setItem(checkpointKey(game), JSON.stringify({version:2,gameId:String(game.id),gameName:String(game.name||'Game'),slots:slots}));
         renderCheckpointSlots();
         return true;
@@ -857,14 +871,52 @@ function renderCheckpointSlots() {
     if(!select) return;
     var slots = activeGame ? readGameSlots(activeGame) : {};
     Array.from(select.options).forEach(function(option) {
-        var n = Number(option.value), saved = slots[String(n)];
-        option.textContent = 'SLOT ' + String(n).padStart(2,'0') + (saved ? ' · SAVED' : ' · EMPTY');
+        var n=Number(option.value),entry=slots[String(n)]||{};
+        var hasCurrent=!!(entry.current||entry.state),hasPrevious=!!entry.previous;
+        option.textContent='SLOT '+String(n).padStart(2,'0')+(hasCurrent?' · SAVED'+(hasPrevious?' + PREVIOUS':''):' · EMPTY');
     });
     select.value = String(activeCheckpointSlot);
+    renderCheckpointGeneration();
+}
+function renderCheckpointGeneration() {
+    var select=document.getElementById('checkpoint-generation');
+    if(!select)return;
+    var entry=activeGame?readGameSlots(activeGame)[String(activeCheckpointSlot)]||{}:{};
+    if(entry.state)entry={current:entry,previous:null};
+    Array.from(select.options).forEach(function(option){
+        if(option.value==='current')option.disabled=!entry.current;
+        if(option.value==='previous')option.disabled=!entry.previous;
+        if(option.value==='previous')option.textContent=entry.previous?'PREVIOUS SAVE · '+new Date(entry.previous.savedAt).toLocaleString():'PREVIOUS SAVE · EMPTY';
+        if(option.value==='current')option.textContent=entry.current?'LATEST SAVE · '+new Date(entry.current.savedAt).toLocaleString():'LATEST SAVE · EMPTY';
+    });
+    if(select.value==='previous'&&!entry.previous)select.value='current';
 }
 function setCheckpointSlot(value) {
     activeCheckpointSlot = Math.max(1,Math.min(MAX_CHECKPOINT_SLOTS,Number(value)||1));
     renderCheckpointSlots();
+}
+function setCheckpointGeneration(value) {
+    var entry=activeGame?readGameSlots(activeGame)[String(activeCheckpointSlot)]||{}:{};
+    if(entry.state)entry={current:entry,previous:null};
+    if(value==='previous'&&!entry.previous)value='current';
+    if(value==='current'&&!entry.current&&entry.previous)value='previous';
+    var select=document.getElementById('checkpoint-generation');
+    if(select)select.value=value;
+}
+function deleteLastCheckpoint() {
+    if(!activeGame){popMsg('Launch a game first','error');return;}
+    var slots=readGameSlots(activeGame),entry=slots[String(activeCheckpointSlot)];
+    if(entry&&entry.state)entry={current:entry,previous:null};
+    if(!entry||!entry.previous){popMsg('No previous save exists in this slot','error');return;}
+    if(!confirm('Delete the previous save for this game slot? The latest save will remain.'))return;
+    entry.previous=null;
+    slots[String(activeCheckpointSlot)]=entry;
+    try {
+        SafeStorage.local.setItem(checkpointKey(activeGame),JSON.stringify({version:2,gameId:String(activeGame.id),gameName:String(activeGame.name||'Game'),slots:slots}));
+        var gen=document.getElementById('checkpoint-generation');if(gen)gen.value='current';
+        renderCheckpointSlots();
+        popMsg('Previous save deleted');
+    } catch(e) { popMsg('Could not delete previous save: '+e.message,'error'); }
 }
 function setCheckpointMode(mode) {
     checkpointMode = mode === 'manual' ? 'manual' : 'auto';
@@ -952,12 +1004,14 @@ function requestCheckpointSave(closeAfterSave) {
 function saveCurrentCheckpoint() { requestCheckpointSave(false); }
 function reloadCheckpoint() {
     if(!activeGame) { popMsg('Launch a game first','error'); return; }
-    var saved=readGameCheckpoint(activeGame,activeCheckpointSlot);
-    if(!saved) { popMsg('Slot '+activeCheckpointSlot+' is empty for this game','error'); return; }
+    var generation=document.getElementById('checkpoint-generation');
+    var which=generation?generation.value:'current';
+    var saved=readGameCheckpoint(activeGame,activeCheckpointSlot,which);
+    if(!saved) { popMsg('The selected save does not exist in this slot','error'); return; }
     var frame=document.getElementById('game-frame');
     if(frame && frame.contentWindow) {
         frame.contentWindow.postMessage({nullsecCheckpoint:true,type:'restore',state:saved.state,savedAt:saved.savedAt},'*');
-        popMsg('Loading Slot '+String(activeCheckpointSlot).padStart(2,'0'));
+        popMsg('Loading '+(which==='previous'?'previous':'latest')+' save · Slot '+String(activeCheckpointSlot).padStart(2,'0'));
     }
 }
 function killGame() {
@@ -1870,6 +1924,9 @@ async function runExe(g) {
             }
         }
         installCheckpointRestore(frame,g);
+        var generationSelect=document.getElementById('checkpoint-generation');
+        if(generationSelect)generationSelect.value='current';
+        renderCheckpointSlots();
         player.style.display = 'flex';
         startT = Date.now();
         tickTime();
@@ -2251,11 +2308,19 @@ function importLibrarySaveStates(saveStates) {
         for(let slot=1;slot<=MAX_CHECKPOINT_SLOTS;slot++) {
             const record = incoming[String(slot)];
             if(record && typeof record === 'object' && Object.prototype.hasOwnProperty.call(record,'state')) {
-                current[String(slot)] = {
+                var normalized={
                     version:1, gameId:String(id), gameName:String(record.gameName || game.name || 'Game'),
                     slot:slot, savedAt:typeof record.savedAt === 'string' ? record.savedAt : new Date().toISOString(),
                     state:record.state
                 };
+                if(record.current || record.previous) {
+                    current[String(slot)]={
+                        current:record.current||null,
+                        previous:record.previous||null
+                    };
+                } else {
+                    current[String(slot)]={current:normalized,previous:null};
+                }
             }
         }
         if(Object.keys(current).length) {
