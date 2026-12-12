@@ -683,7 +683,7 @@
             <option value="manual">Manual Save</option>
         </select>
     </div>
-    <p class="settings-help">Auto Save stores the latest checkpoint a compatible game sends when you close it. Manual Save stores only when you press SAVE. LOAD restores the saved checkpoint. Games must support the NULLSEC checkpoint API; games that do not expose their state cannot be rewound by the launcher.</p>
+    <p class="settings-help">Each of the 10 slots keeps the latest save and one previous save. Saving again moves the latest save into Previous and replaces the older Previous save. Choose Latest or Previous, then press LOAD to restore it. DELETE LAST SAVE removes only the Previous save. Auto Save requests a checkpoint before closing. Games must support the NULLSEC checkpoint API; games that do not expose their state cannot be rewound by the launcher.</p>
     <p class="settings-help">Mobile controls remain available: NULLSEC detects keyboard actions, creates touch buttons, and lets you reposition them with the ⚙ control inside compatible HTML games.</p>
     <button class="settings-close" type="button" onclick="closeGameSettings()">DONE</button>
 </dialog>
@@ -890,6 +890,7 @@ function renderCheckpointGeneration() {
         if(option.value==='current')option.textContent=entry.current?'LATEST SAVE · '+new Date(entry.current.savedAt).toLocaleString():'LATEST SAVE · EMPTY';
     });
     if(select.value==='previous'&&!entry.previous)select.value='current';
+    if(select.value==='current'&&!entry.current&&entry.previous)select.value='previous';
 }
 function setCheckpointSlot(value) {
     activeCheckpointSlot = Math.max(1,Math.min(MAX_CHECKPOINT_SLOTS,Number(value)||1));
